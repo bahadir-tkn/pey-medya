@@ -12,7 +12,7 @@ const $  = (s, p = document) => p.querySelector(s);
 const $$ = (s, p = document) => [...p.querySelectorAll(s)];
 const REDUCE = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const COARSE = window.matchMedia('(pointer: coarse)').matches;
-const WA_NUMBER = '905000000000';
+const INSTA_URL = 'https://www.instagram.com/peymedya/?hl=tr';
 const MAIL_TO = 'iletisim@peymedya.com';
 
 /* ──────────────────────────────────────────
@@ -281,7 +281,7 @@ function trJoin(arr) { return arr.length < 2 ? arr.join('') : arr.slice(0, -1).j
 function initPlanner() {
   const svcWrap = $('#plService'), goalWrap = $('#plGoal');
   if (!svcWrap || !goalWrap) return;
-  const list = $('#plList'), text = $('#plText'), wa = $('#plWa'), form = $('#plForm');
+  const list = $('#plList'), text = $('#plText'), formBtn = $('#plForm'), mailBtn = $('#plMail'), instaBtn = $('#plInsta');
   const chosen = new Set(); let goal = '';
 
   function render() {
@@ -293,11 +293,24 @@ function initPlanner() {
     if (!sv.length) msg = 'Soldan ihtiyacın olan hizmetleri ve hedefini seç; brief metnin burada oluşsun.';
     else msg = `Merhaba Pey Medya, ${goal ? goal.toLocaleLowerCase('tr') + ' hedefiyle ' : ''}${trJoin(sv)} konusunda destek almak istiyorum. Detayları konuşabilir miyiz?`;
     text.textContent = msg;
-    wa.href = `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(sv.length ? msg : 'Merhaba Pey Medya, projem hakkında görüşmek istiyorum.')}`;
     const q = new URLSearchParams();
     if (sv.length) q.set('hizmet', sv.join('|')); if (goal) q.set('hedef', goal);
-    form.href = 'iletisim.html' + (q.toString() ? '?' + q.toString() : '');
+    if (formBtn) formBtn.href = 'iletisim.html' + (q.toString() ? '?' + q.toString() : '');
+    if (mailBtn) mailBtn.href = `mailto:${MAIL_TO}?subject=${encodeURIComponent('Pey Medya — Proje Talebi')}&body=${encodeURIComponent(msg)}`;
   }
+
+  if (instaBtn) {
+    instaBtn.addEventListener('click', async (e) => {
+      e.preventDefault();
+      try { await navigator.clipboard.writeText(text.textContent); } catch {}
+      instaBtn.textContent = 'Kopyalandı! Instagram Açılıyor...';
+      setTimeout(() => {
+        instaBtn.innerHTML = 'Instagram DM\'den İlet <svg class="ico ico-go"><use href="#i-arrow"/></svg>';
+      }, 2200);
+      window.open(INSTA_URL, '_blank', 'noopener');
+    });
+  }
+
   $$('.chip', svcWrap).forEach(c => c.addEventListener('click', () => {
     const on = c.getAttribute('aria-pressed') !== 'true';
     c.setAttribute('aria-pressed', String(on)); on ? chosen.add(c.dataset.v) : chosen.delete(c.dataset.v); render();
@@ -445,38 +458,55 @@ function initContactForm() {
   chips.forEach(c => c.addEventListener('click', () => c.setAttribute('aria-pressed', String(c.getAttribute('aria-pressed') !== 'true'))));
 
   const val = {
-    fName:  v => v.trim().length >= 2,
-    fPhone: v => v.replace(/\D/g, '').length >= 10,
-    fEmail: v => !v.trim() || /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim()),
-    fMsg:   v => v.trim().length >= 5,
+    fName:    v => v.trim().length >= 2,
+    fContact: v => v.trim().length >= 3,
+    fMsg:     v => v.trim().length >= 5,
   };
-  const fields = Object.keys(val).map(id => $('#' + id));
-  fields.forEach(f => f.addEventListener('input', () => f.closest('.field').classList.remove('has-error')));
+  const fields = Object.keys(val).map(id => $('#' + id)).filter(Boolean);
+  fields.forEach(f => f.addEventListener('input', () => f.closest('.field')?.classList.remove('has-error')));
 
   form.addEventListener('submit', (e) => {
     e.preventDefault();
     let firstBad = null;
     fields.forEach(f => {
-      const ok = val[f.id](f.value);
-      f.closest('.field').classList.toggle('has-error', !ok);
+      const ok = val[f.id] ? val[f.id](f.value) : true;
+      f.closest('.field')?.classList.toggle('has-error', !ok);
       if (!ok && !firstBad) firstBad = f;
     });
     if (firstBad) { firstBad.focus(); return; }
 
     const services = chips.filter(c => c.getAttribute('aria-pressed') === 'true').map(c => c.dataset.v);
-    const company = $('#fCompany').value.trim(), email = $('#fEmail').value.trim();
+    const company = ($('#fCompany')?.value || '').trim();
+    const contact = ($('#fContact')?.value || '').trim();
+    const name = $('#fName').value.trim();
+    const msg = $('#fMsg').value.trim();
+
     const lines = [
       'Merhaba Pey Medya,', '',
-      `Ad Soyad: ${$('#fName').value.trim()}`,
+      `Ad Soyad: ${name}`,
       company ? `Marka / Şirket: ${company}` : null,
-      `Telefon: ${$('#fPhone').value.trim()}`,
-      email ? `E-posta: ${email}` : null,
-      services.length ? `İlgilendiğim hizmetler: ${services.join(', ')}` : null,
-      '', `Hedefim: ${$('#fMsg').value.trim()}`,
+      contact ? `İletişim Bilgisi: ${contact}` : null,
+      services.length ? `İlgilendiğim Hizmetler: ${services.join(', ')}` : null,
+      '', `Hedefim / Mesajım: ${msg}`,
     ].filter(l => l !== null);
     const body = lines.join('\n');
-    $('#doneWa').href = `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(body)}`;
-    $('#doneMail').href = `mailto:${MAIL_TO}?subject=${encodeURIComponent('Proje Talebi — ' + $('#fName').value.trim())}&body=${encodeURIComponent(body)}`;
+
+    const mail = $('#doneMail');
+    if (mail) mail.href = `mailto:${MAIL_TO}?subject=${encodeURIComponent('Proje Talebi — ' + name)}&body=${encodeURIComponent(body)}`;
+
+    const insta = $('#doneInsta');
+    if (insta) {
+      insta.onclick = async (ev) => {
+        ev.preventDefault();
+        try { await navigator.clipboard.writeText(body); } catch {}
+        insta.textContent = 'Kopyalandı! Instagram Açılıyor...';
+        setTimeout(() => {
+          insta.innerHTML = 'Instagram DM\'den İlet <svg class="ico ico-go"><use href="#i-arrow"/></svg>';
+        }, 2200);
+        window.open(INSTA_URL, '_blank', 'noopener');
+      };
+    }
+
     form.classList.add('is-done');
     form.scrollIntoView({ behavior: REDUCE ? 'auto' : 'smooth', block: 'center' });
   });
