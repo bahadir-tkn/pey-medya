@@ -3,434 +3,149 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>İletişim &amp; Teklif Al — Pey Medya</title>
-  <meta name="description" content="Pey Medya ile iletişime geçin. WhatsApp, Instagram veya form aracılığıyla projenizi anlatın, ücretsiz teklif alın.">
-  <meta name="theme-color" content="#07080F">
+  <title>İletişim — Pey Medya | Projenizi Anlatın</title>
+  <meta name="description" content="Pey Medya ile iletişime geçin: WhatsApp, Instagram veya e-posta ile projenizi anlatın, size özel çözümü birlikte belirleyelim.">
+  <meta name="theme-color" content="#FFFFFF">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="tr_TR">
+  <meta property="og:site_name" content="Pey Medya">
+  <meta property="og:title" content="İletişim — Pey Medya | Projenizi Anlatın">
+  <meta property="og:description" content="Pey Medya ile iletişime geçin: WhatsApp, Instagram veya e-posta ile projenizi anlatın, size özel çözümü birlikte belirleyelim.">
+  <meta property="og:image" content="assets/posts/pey-dijital-dunya.jpg">
+  <link rel="icon" href="assets/favicon.png" type="image/png">
+  <script>document.documentElement.classList.add('js')</script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,400;1,600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
-  <style>
-    /* FAQ accordion */
-    .faq-block {
-      padding: clamp(64px, 8vw, 100px) 0;
-      background: var(--bg-dark-2);
-      border-top: 1px solid var(--border);
-    }
-
-    .faq-list {
-      max-width: 720px;
-      margin: 48px auto 0;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-
-    .faq-item {
-      background: var(--bg-dark-card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      overflow: hidden;
-      transition: border-color 0.3s;
-    }
-
-    .faq-item.is-open { border-color: var(--border-bright); }
-
-    .faq-question {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 16px;
-      padding: 20px 24px;
-      cursor: pointer;
-      font-size: 15px;
-      font-weight: 600;
-      color: var(--text-primary);
-      list-style: none;
-      user-select: none;
-      transition: color 0.2s;
-    }
-
-    .faq-question::-webkit-details-marker { display: none; }
-
-    .faq-question:hover { color: var(--sky); }
-
-    .faq-icon {
-      width: 28px;
-      height: 28px;
-      border-radius: 50%;
-      background: rgba(61, 107, 255, 0.1);
-      border: 1px solid rgba(61, 107, 255, 0.25);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-      font-size: 16px;
-      color: var(--electric);
-      transition: transform 0.3s var(--ease), background 0.3s;
-    }
-
-    .faq-item.is-open .faq-icon {
-      transform: rotate(45deg);
-      background: rgba(61, 107, 255, 0.2);
-    }
-
-    .faq-answer {
-      max-height: 0;
-      overflow: hidden;
-      transition: max-height 0.4s var(--ease), padding 0.3s;
-    }
-
-    .faq-item.is-open .faq-answer {
-      max-height: 300px;
-    }
-
-    .faq-answer-inner {
-      padding: 0 24px 22px;
-      font-size: 14.5px;
-      color: var(--text-muted);
-      line-height: 1.75;
-    }
-
-    /* Map placeholder */
-    .map-section {
-      padding: clamp(64px, 8vw, 100px) 0;
-      background: var(--bg-dark);
-      border-top: 1px solid var(--border);
-    }
-
-    .map-placeholder {
-      width: 100%;
-      height: 300px;
-      background: var(--bg-dark-panel);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-direction: column;
-      gap: 12px;
-      margin-top: 40px;
-      overflow: hidden;
-      position: relative;
-    }
-
-    .map-grid-bg {
-      position: absolute;
-      inset: 0;
-      background-image:
-        linear-gradient(rgba(61,107,255,0.05) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(61,107,255,0.05) 1px, transparent 1px);
-      background-size: 40px 40px;
-    }
-
-    .map-pin {
-      position: relative;
-      z-index: 2;
-      font-size: 40px;
-      animation: iconFloat 3s ease-in-out infinite alternate;
-    }
-
-    .map-label {
-      position: relative;
-      z-index: 2;
-      font-size: 14px;
-      font-weight: 600;
-      color: var(--text-muted);
-    }
-  </style>
-</head>
+  </head>
 <body>
-
-  <!-- Top Bar -->
-  <div class="top-notice">
-    <span>📞 İletişime Geçin — Ücretsiz Danışmanlık</span>
-    <div class="top-notice-links">
-      <span>WhatsApp · Instagram · E-posta</span>
-      <a href="https://www.instagram.com/peymedya/?hl=tr" target="_blank" rel="noopener">@peymedya</a>
-    </div>
-  </div>
-
-  <!-- Navigation -->
-  <header class="site-nav is-scrolled" id="siteNav">
-    <div class="container nav-container">
-      <a href="index.html" class="nav-brand" aria-label="Pey Medya Ana Sayfa">
-        <img src="assets/logo-exact-original.png" alt="Pey Medya Logo" class="nav-brand-logo">
+  <a class="sr-only" href="#main">İçeriğe geç</a>
+  <header class="nav" id="siteNav">
+    <div class="container nav-inner">
+      <a href="index.html" class="brand" aria-label="Pey Medya — Ana Sayfa">
+        <img src="assets/logo-nav.png" alt="Pey Medya" width="260" height="139">
       </a>
-      <nav aria-label="Ana Menü">
+      <nav aria-label="Ana menü">
         <ul class="nav-menu" id="navMenu">
           <li><a href="index.html" class="nav-link">Ana Sayfa</a></li>
           <li><a href="hizmetler.html" class="nav-link">Hizmetler</a></li>
           <li><a href="referanslar.html" class="nav-link">Referanslar</a></li>
-          <li><a href="iletisim.html" class="nav-link is-active">İletişim</a></li>
-          <li class="mobile-cta-item">
-            <a href="iletisim.html" class="btn-primary"><span>Teklif Al</span><span aria-hidden="true">→</span></a>
-          </li>
+          <li><a href="iletisim.html" class="nav-link is-active" aria-current="page">İletişim</a></li>
+          <li class="mobile-cta"><a href="iletisim.html" class="btn btn--primary">Projeni Başlat <svg class="ico ico-go" aria-hidden="true"><use href="#i-arrow"/></svg></a></li>
         </ul>
       </nav>
       <div class="nav-actions">
-        <a href="iletisim.html" class="btn-primary"><span>Teklif Al</span><span aria-hidden="true">→</span></a>
-        <button class="nav-toggle" id="navToggle" aria-label="Menüyü Aç" aria-expanded="false">
-          <span></span><span></span>
-        </button>
+        <a href="iletisim.html" class="btn btn--primary btn--sm">Projeni Başlat <svg class="ico ico-go" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+        <button class="nav-toggle" id="navToggle" aria-label="Menüyü aç" aria-expanded="false" aria-controls="navMenu"><span></span><span></span></button>
       </div>
     </div>
   </header>
 
-  <main>
-
-    <!-- Page Hero -->
+  <main id="main">
     <section class="page-hero">
+      <i class="vf-corner tl" aria-hidden="true"></i><i class="vf-corner tr" aria-hidden="true"></i>
       <div class="container">
-        <div class="section-badge">İletişim</div>
-        <h1 class="section-title" style="margin-top:16px;">Haydi <span>Konuşalım.</span></h1>
-        <p class="section-desc">
-          Projenizi anlatın, size en uygun çözümü birlikte belirleyelim.
-          İlk görüşme ücretsizdir.
-        </p>
-        <div class="page-hero-line"></div>
+        <div class="rec" aria-hidden="true"><span class="rec-dot"></span>REC</div>
+        <span class="eyebrow">İletişim</span>
+        <h1 class="h1">Haydi <em>konuşalım.</em></h1>
+        <p class="lead">Projenizi anlatın, size en uygun çözümü birlikte belirleyelim. İlk görüşme ücretsizdir.</p>
       </div>
     </section>
 
-    <!-- İletişim Ana Bölümü -->
-    <section style="padding:clamp(64px,8vw,100px) 0;background:var(--bg-dark);">
-      <div class="container">
-        <div class="contact-page-layout">
-
-          <!-- Sol: İletişim Kanalları -->
-          <div class="contact-info-block reveal-left">
-
-            <div>
-              <div class="section-badge" style="margin-bottom:16px;">Hızlı Ulaşım</div>
-              <h2 style="font-size:clamp(22px,3vw,34px);font-weight:800;line-height:1.2;letter-spacing:-0.02em;color:var(--text-primary);margin-bottom:12px;">
-                Size En Hızlı Nasıl Ulaşalım?
-              </h2>
-              <p style="font-size:15px;color:var(--text-muted);line-height:1.75;max-width:44ch;">
-                WhatsApp, Instagram DM veya e-posta ile ulaşabilirsiniz.
-                Genellikle aynı gün içinde geri dönüş yapıyoruz.
-              </p>
-            </div>
-
-            <a href="https://wa.me/905000000000?text=Merhaba%20Pey%20Medya%2C%20proje%20hakk%C4%B1nda%20bilgi%20almak%20istiyorum."
-               target="_blank" rel="noopener" class="contact-channel-card"
-               style="text-decoration:none;">
-              <div class="channel-icon wa">💬</div>
-              <div class="channel-info">
-                <span class="channel-name">WhatsApp</span>
-                <span class="channel-handle">+90 500 000 00 00</span>
-              </div>
-              <span style="margin-left:auto;color:var(--text-muted);font-size:20px;">→</span>
-            </a>
-
-            <a href="https://www.instagram.com/peymedya/?hl=tr"
-               target="_blank" rel="noopener" class="contact-channel-card"
-               style="text-decoration:none;">
-              <div class="channel-icon ig">📸</div>
-              <div class="channel-info">
-                <span class="channel-name">Instagram DM</span>
-                <span class="channel-handle">@peymedya</span>
-              </div>
-              <span style="margin-left:auto;color:var(--text-muted);font-size:20px;">→</span>
-            </a>
-
-            <a href="mailto:iletisim@peymedya.com" class="contact-channel-card" style="text-decoration:none;">
-              <div class="channel-icon em">✉️</div>
-              <div class="channel-info">
-                <span class="channel-name">E-posta</span>
-                <span class="channel-handle">iletisim@peymedya.com</span>
-              </div>
-              <span style="margin-left:auto;color:var(--text-muted);font-size:20px;">→</span>
-            </a>
-
-            <!-- Hızlı Bilgi Kartları -->
-            <div style="margin-top:8px;display:grid;grid-template-columns:1fr 1fr;gap:12px;">
-              <div style="padding:18px;background:var(--bg-dark-card);border:1px solid var(--border);border-radius:var(--radius);">
-                <div style="font-size:22px;margin-bottom:6px;">🕐</div>
-                <div style="font-size:12px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:var(--text-muted);margin-bottom:4px;">Yanıt Süresi</div>
-                <div style="font-size:16px;font-weight:800;color:var(--text-primary);">Aynı Gün</div>
-              </div>
-              <div style="padding:18px;background:var(--bg-dark-card);border:1px solid var(--border);border-radius:var(--radius);">
-                <div style="font-size:22px;margin-bottom:6px;">🆓</div>
-                <div style="font-size:12px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:var(--text-muted);margin-bottom:4px;">İlk Görüşme</div>
-                <div style="font-size:16px;font-weight:800;color:var(--text-primary);">Ücretsiz</div>
-              </div>
-            </div>
-
+    <section class="section">
+      <div class="container contact-grid">
+        <div class="reveal">
+          <span class="eyebrow">Hızlı Ulaşım</span>
+          <h2 class="h2" style="margin:16px 0 14px;font-size:clamp(26px,3vw,38px)">Size en hızlı <em>nasıl</em> ulaşalım?</h2>
+          <p class="lead">WhatsApp, Instagram DM veya e-posta ile ulaşabilirsiniz. Mesajınıza en kısa sürede dönüş yapıyoruz.</p>
+          <div class="channels">
+            <a class="channel" href="https://wa.me/905000000000?text=Merhaba%20Pey%20Medya%2C%20proje%20hakk%C4%B1nda%20bilgi%20almak%20istiyorum." target="_blank" rel="noopener"><span class="channel-ic"><svg class="ico" aria-hidden="true"><use href="#i-chat"/></svg></span><span><small>WhatsApp</small><b>+90 500 000 00 00</b></span><span class="go"><svg class="ico" aria-hidden="true"><use href="#i-arrow"/></svg></span></a>
+            <a class="channel" href="https://www.instagram.com/peymedya/?hl=tr" target="_blank" rel="noopener"><span class="channel-ic"><svg class="ico" aria-hidden="true"><use href="#i-instagram"/></svg></span><span><small>Instagram DM</small><b>@peymedya</b></span><span class="go"><svg class="ico" aria-hidden="true"><use href="#i-arrow"/></svg></span></a>
+            <a class="channel" href="mailto:iletisim@peymedya.com"><span class="channel-ic"><svg class="ico" aria-hidden="true"><use href="#i-mail"/></svg></span><span><small>E-posta</small><b>iletisim@peymedya.com</b></span><span class="go"><svg class="ico" aria-hidden="true"><use href="#i-arrow"/></svg></span></a>
           </div>
-
-          <!-- Sağ: Detaylı Brief Formu -->
-          <form class="contact-form" id="briefForm" novalidate style="max-width:100%;" class="reveal-right">
-            <h3>Projenizi Anlatın</h3>
-            <p style="font-size:13.5px;color:var(--text-muted);margin-top:-8px;line-height:1.6;">
-              Formu doldurun, en kısa sürede size özel bir teklif hazırlayalım.
-            </p>
-
-            <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
-              <div class="form-group">
-                <label class="form-label" for="inpName">Adınız Soyadınız *</label>
-                <input type="text" id="inpName" name="name" class="form-input"
-                       placeholder="Örn: Burak Yılmaz" required autocomplete="name">
-              </div>
-              <div class="form-group">
-                <label class="form-label" for="inpCompany">Marka / Şirket</label>
-                <input type="text" id="inpCompany" name="company" class="form-input"
-                       placeholder="Örn: Studio Nova" autocomplete="organization">
-              </div>
-            </div>
-
-            <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
-              <div class="form-group">
-                <label class="form-label" for="inpPhone">Telefon *</label>
-                <input type="tel" id="inpPhone" name="phone" class="form-input"
-                       placeholder="05XX XXX XX XX" required autocomplete="tel">
-              </div>
-              <div class="form-group">
-                <label class="form-label" for="inpEmail">E-posta</label>
-                <input type="email" id="inpEmail" name="email" class="form-input"
-                       placeholder="info@marka.com" autocomplete="email">
-              </div>
-            </div>
-
-            <div class="form-group">
-              <label class="form-label">Hangi Hizmetlere İhtiyacınız Var?</label>
-              <div class="chips-picker">
-                <button type="button" class="chip-item">Meta &amp; Ads Reklam</button>
-                <button type="button" class="chip-item">Prodüksiyon &amp; Video</button>
-                <button type="button" class="chip-item">Sosyal Medya Yönetimi</button>
-                <button type="button" class="chip-item">Kurumsal Kimlik</button>
-                <button type="button" class="chip-item">Web &amp; E-Ticaret</button>
-                <button type="button" class="chip-item">Kreatif Kampanya</button>
-              </div>
-            </div>
-
-            <div class="form-group">
-              <label class="form-label" for="inpBudget">Aylık Reklam Bütçesi (varsa)</label>
-              <select id="inpBudget" name="budget" class="form-input" style="cursor:pointer;">
-                <option value="" disabled selected>Seçiniz...</option>
-                <option value="0-15k">₺0 – ₺15.000</option>
-                <option value="15k-50k">₺15.000 – ₺50.000</option>
-                <option value="50k-150k">₺50.000 – ₺150.000</option>
-                <option value="150k+">₺150.000+</option>
-                <option value="bilmiyorum">Henüz bilmiyorum</option>
-              </select>
-            </div>
-
-            <div class="form-group">
-              <label class="form-label" for="inpMessage">Kısaca Hedefiniz *</label>
-              <textarea id="inpMessage" name="message" class="form-textarea" required
-                        placeholder="Neredesiniz ve nereye ulaşmak istiyorsunuz? Ne kadar süredir aktifsiniz?"></textarea>
-            </div>
-
-            <button type="submit" class="form-submit-btn">
-              <span>Teklif Talep Et</span>
-              <span aria-hidden="true">→</span>
-            </button>
-            <div class="form-feedback-note" id="formNote" role="status" aria-live="polite"></div>
-          </form>
-
+          <div class="info-cards">
+            <div class="info-card"><svg class="ico" aria-hidden="true"><use href="#i-clock"/></svg><small>Dönüş süresi</small><b>En kısa sürede</b></div>
+            <div class="info-card"><svg class="ico" aria-hidden="true"><use href="#i-bulb"/></svg><small>İlk görüşme</small><b>Ücretsiz</b></div>
+          </div>
         </div>
+
+        <form class="form reveal" style="--i:1" id="briefForm" novalidate>
+          <div class="form-fields">
+            <h3>Projenizi anlatın</h3>
+            <p>Formu doldurun; bilgilerinizi WhatsApp veya e-posta ile tek tıkla bize iletin.</p>
+            <div class="row-2">
+              <div class="field"><label for="fName">Adınız Soyadınız *</label><input class="input" id="fName" name="name" type="text" placeholder="Örn: Burak Yılmaz" autocomplete="name" required><span class="err">Lütfen adınızı yazın.</span></div>
+              <div class="field"><label for="fCompany">Marka / Şirket</label><input class="input" id="fCompany" name="company" type="text" placeholder="Örn: Studio Nova" autocomplete="organization"></div>
+            </div>
+            <div class="row-2">
+              <div class="field"><label for="fPhone">Telefon *</label><input class="input" id="fPhone" name="phone" type="tel" placeholder="05XX XXX XX XX" autocomplete="tel" required><span class="err">Geçerli bir telefon numarası girin.</span></div>
+              <div class="field"><label for="fEmail">E-posta</label><input class="input" id="fEmail" name="email" type="email" placeholder="info@marka.com" autocomplete="email"><span class="err">E-posta adresi geçerli görünmüyor.</span></div>
+            </div>
+            <div class="field"><span class="lbl">Hangi hizmetlere ihtiyacınız var?</span><div class="chips" id="fServices" role="group" aria-label="Hizmetler"><button type="button" class="chip" aria-pressed="false" data-v="Sosyal Medya Yönetimi">Sosyal Medya Yönetimi</button><button type="button" class="chip" aria-pressed="false" data-v="Prodüksiyon">Prodüksiyon</button><button type="button" class="chip" aria-pressed="false" data-v="Reklam Yönetimi">Reklam Yönetimi</button><button type="button" class="chip" aria-pressed="false" data-v="Grafik Tasarım">Grafik Tasarım</button><button type="button" class="chip" aria-pressed="false" data-v="Web Site">Web Site</button><button type="button" class="chip" aria-pressed="false" data-v="Yazılım Çözümleri">Yazılım Çözümleri</button></div></div>
+            <div class="field"><label for="fMsg">Kısaca hedefiniz *</label><textarea class="textarea" id="fMsg" name="message" placeholder="Şu an neredesiniz, nereye ulaşmak istiyorsunuz?" required></textarea><span class="err">Lütfen kısaca hedefinizi yazın.</span></div>
+            <button type="submit" class="btn btn--primary" style="align-self:flex-start">Talebi Hazırla <svg class="ico ico-go" aria-hidden="true"><use href="#i-arrow"/></svg></button>
+            <span class="note">Bu form bilgilerinizi tarayıcınızdan WhatsApp veya e-postaya aktarır; sunucuda saklanmaz.</span>
+          </div>
+          <div class="form-done" id="formDone" role="status" aria-live="polite">
+            <span class="okic"><svg class="ico" aria-hidden="true"><use href="#i-check"/></svg></span>
+            <h3>Talebiniz hazır!</h3>
+            <p class="lead" style="font-size:15.5px">Aşağıdan size en uygun kanalı seçerek mesajı bize iletebilirsiniz.</p>
+            <div class="done-actions">
+              <a class="btn btn--primary" id="doneWa" href="#" target="_blank" rel="noopener">WhatsApp ile Gönder <svg class="ico ico-go" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+              <a class="btn btn--ghost" id="doneMail" href="#">E-posta ile Gönder</a>
+            </div>
+            <button type="button" class="link-arrow" id="formEdit" style="margin-top:6px">← Bilgileri düzenle</button>
+          </div>
+        </form>
       </div>
     </section>
 
-    <!-- SSS -->
-    <section class="faq-block">
+    <section class="section section--soft">
       <div class="container">
-        <div class="section-head reveal">
-          <div class="section-badge">SSS</div>
-          <h2 class="section-title">Sık Sorulan <span>Sorular</span></h2>
+        <div class="section-head section-head--center">
+          <span class="eyebrow reveal">SSS</span>
+          <h2 class="h2 reveal" style="--i:1">Sık sorulan <em>sorular</em>.</h2>
         </div>
-
-        <div class="faq-list">
-
-          <div class="faq-item">
-            <div class="faq-question" tabindex="0" role="button" aria-expanded="false">
-              <span>Minimum bütçe var mı?</span>
-              <span class="faq-icon">+</span>
-            </div>
-            <div class="faq-answer">
-              <div class="faq-answer-inner">
-                Reklam yönetimi için minimum aylık ₺15.000 medya bütçesi öneriyoruz.
-                Prodüksiyon ve sosyal medya hizmetleri için ayrı paketlerimiz mevcut —
-                iletişime geçerek ihtiyacınıza uygun bir yapıyı birlikte belirleyelim.
-              </div>
-            </div>
+        <div class="faq">
+          <div class="faq-item reveal" style="--i:0">
+            <button type="button" class="faq-q" aria-expanded="false" aria-controls="faq-a0" id="faq-q0"><span>Bütçe nasıl belirleniyor?</span><span class="pm"><svg class="ico" aria-hidden="true"><use href="#i-plus"/></svg></span></button>
+            <div class="faq-a" id="faq-a0" role="region" aria-labelledby="faq-q0"><div><p>Her markanın ihtiyacı farklıdır. İlk görüşmede hedeflerinizi dinler, ihtiyacınıza uygun hizmet kapsamını ve bütçeyi birlikte netleştiririz.</p></div></div>
           </div>
-
-          <div class="faq-item">
-            <div class="faq-question" tabindex="0" role="button" aria-expanded="false">
-              <span>Sözleşme süresi ne kadar?</span>
-              <span class="faq-icon">+</span>
-            </div>
-            <div class="faq-answer">
-              <div class="faq-answer-inner">
-                Genellikle 3 aylık başlangıç dönemiyle çalışıyoruz. Bu süre reklam algoritmalarının
-                öğrenmesi ve optimize sonuçlar üretmesi için en verimli zaman dilimidir.
-                3 ay sonrası aylık devam seçeneği sunulmaktadır.
-              </div>
-            </div>
+          <div class="faq-item reveal" style="--i:1">
+            <button type="button" class="faq-q" aria-expanded="false" aria-controls="faq-a1" id="faq-q1"><span>Hangi hizmetleri birlikte alabilirim?</span><span class="pm"><svg class="ico" aria-hidden="true"><use href="#i-plus"/></svg></span></button>
+            <div class="faq-a" id="faq-a1" role="region" aria-labelledby="faq-q1"><div><p>Prodüksiyon, sosyal medya yönetimi, reklam yönetimi, grafik tasarım, web site ve yazılım hizmetlerimizi tek tek veya 360° paket olarak birlikte alabilirsiniz.</p></div></div>
           </div>
-
-          <div class="faq-item">
-            <div class="faq-question" tabindex="0" role="button" aria-expanded="false">
-              <span>Prodüksiyon çekimleri nerede yapılıyor?</span>
-              <span class="faq-icon">+</span>
-            </div>
-            <div class="faq-answer">
-              <div class="faq-answer-inner">
-                Çekimler kendi stüdyomuzda veya markanızın mekânında gerçekleştirilmektedir.
-                Ekipman, ışık ve çekim kadrosu tamamen bize aittir. Tüm üretim sürecini içeride yönetiyoruz.
-              </div>
-            </div>
+          <div class="faq-item reveal" style="--i:2">
+            <button type="button" class="faq-q" aria-expanded="false" aria-controls="faq-a2" id="faq-q2"><span>Prodüksiyon çekimleri nerede yapılıyor?</span><span class="pm"><svg class="ico" aria-hidden="true"><use href="#i-plus"/></svg></span></button>
+            <div class="faq-a" id="faq-a2" role="region" aria-labelledby="faq-q2"><div><p>Çekimler stüdyoda veya markanızın mekânında gerçekleştirilir. Planlama, çekim ve kurgu sürecini tek ekiple yönetiriz.</p></div></div>
           </div>
-
-          <div class="faq-item">
-            <div class="faq-question" tabindex="0" role="button" aria-expanded="false">
-              <span>Raporlama nasıl yapılıyor?</span>
-              <span class="faq-icon">+</span>
-            </div>
-            <div class="faq-answer">
-              <div class="faq-answer-inner">
-                Her ay sonunda detaylı performans raporu sunuyoruz. Raporda reklam harcaması,
-                erişim, tıklama, dönüşüm, ROAS ve aylık karşılaştırmalar yer alır.
-                Dilediğiniz zaman canlı kampanya paneline erişim imkânı da sağlanabilir.
-              </div>
-            </div>
+          <div class="faq-item reveal" style="--i:0">
+            <button type="button" class="faq-q" aria-expanded="false" aria-controls="faq-a3" id="faq-q3"><span>Raporlama nasıl yapılıyor?</span><span class="pm"><svg class="ico" aria-hidden="true"><use href="#i-plus"/></svg></span></button>
+            <div class="faq-a" id="faq-a3" role="region" aria-labelledby="faq-q3"><div><p>Düzenli aralıklarla performans raporu paylaşır; erişim, etkileşim ve dönüşüm verilerini sizinle birlikte değerlendiririz.</p></div></div>
           </div>
-
-          <div class="faq-item">
-            <div class="faq-question" tabindex="0" role="button" aria-expanded="false">
-              <span>Hangi sektörlerde çalışıyorsunuz?</span>
-              <span class="faq-icon">+</span>
-            </div>
-            <div class="faq-answer">
-              <div class="faq-answer-inner">
-                Moda, e-ticaret, gastronomi, sağlık, hizmet sektörü ve B2B dahil pek çok alanda
-                deneyimimiz bulunmaktadır. Sektöre özel strateji geliştirme konusunda ilk görüşmede
-                detaylı konuşabiliriz.
-              </div>
-            </div>
+          <div class="faq-item reveal" style="--i:1">
+            <button type="button" class="faq-q" aria-expanded="false" aria-controls="faq-a4" id="faq-q4"><span>Hangi sektörlerle çalışıyorsunuz?</span><span class="pm"><svg class="ico" aria-hidden="true"><use href="#i-plus"/></svg></span></button>
+            <div class="faq-a" id="faq-a4" role="region" aria-labelledby="faq-q4"><div><p>Moda, e-ticaret, gastronomi, sağlık, hizmet ve B2B gibi pek çok alanda içerik ve reklam çalışması yürütebiliriz. Sektöre özel yaklaşımı ilk görüşmede konuşuruz.</p></div></div>
           </div>
-
+          <div class="faq-item reveal" style="--i:2">
+            <button type="button" class="faq-q" aria-expanded="false" aria-controls="faq-a5" id="faq-q5"><span>Süreç nasıl başlıyor?</span><span class="pm"><svg class="ico" aria-hidden="true"><use href="#i-plus"/></svg></span></button>
+            <div class="faq-a" id="faq-a5" role="region" aria-labelledby="faq-q5"><div><p>Formu doldurun veya WhatsApp'tan yazın. İhtiyacınızı dinleyip size özel bir plan hazırlayalım.</p></div></div>
+          </div>
         </div>
       </div>
     </section>
-
   </main>
 
-  <!-- FOOTER -->
-  <footer class="site-footer">
+  <footer class="footer">
     <div class="container">
       <div class="footer-top">
         <div class="footer-brand">
-          <div class="footer-logo-card">
-            <img src="assets/logo-exact-original.png" alt="Pey Medya" class="footer-logo-img">
-          </div>
-          <p class="footer-motto">Peyderpey<br><span>daha ileri.</span></p>
-          <p style="font-size:14px;color:var(--text-muted);max-width:36ch;margin-top:8px;line-height:1.7;">
-            Markaların dijitaldeki yaratıcı gücü. Prodüksiyon, reklam, içerik ve web tek çatı altında.
-          </p>
+          <img src="assets/logo-light-footer.png" alt="Pey Medya" width="320" height="171">
+          <p class="footer-motto">Peyderpey daha ileri.</p>
+          <p>Markaların dijitaldeki yaratıcı gücü. Prodüksiyon, reklam, içerik, tasarım ve yazılım tek çatı altında.</p>
         </div>
-        <div class="footer-links-col">
+        <div class="footer-links">
           <h4>Sayfalar</h4>
           <ul>
             <li><a href="index.html">Ana Sayfa</a></li>
@@ -439,8 +154,19 @@
             <li><a href="iletisim.html">İletişim</a></li>
           </ul>
         </div>
-        <div class="footer-links-col">
-          <h4>İletişim &amp; Takip</h4>
+        <div class="footer-links">
+          <h4>Hizmetler</h4>
+          <ul>
+            <li><a href="hizmetler.html#sosyal">Sosyal Medya Yönetimi</a></li>
+            <li><a href="hizmetler.html#produksiyon">Prodüksiyon</a></li>
+            <li><a href="hizmetler.html#reklam">Reklam Yönetimi</a></li>
+            <li><a href="hizmetler.html#tasarim">Grafik Tasarım</a></li>
+            <li><a href="hizmetler.html#web">Web Site</a></li>
+            <li><a href="hizmetler.html#yazilim">Yazılım Çözümleri</a></li>
+          </ul>
+        </div>
+        <div class="footer-links">
+          <h4>İletişim</h4>
           <ul>
             <li><a href="https://www.instagram.com/peymedya/?hl=tr" target="_blank" rel="noopener">Instagram: @peymedya</a></li>
             <li><a href="https://wa.me/905000000000" target="_blank" rel="noopener">WhatsApp Destek</a></li>
@@ -448,9 +174,9 @@
           </ul>
         </div>
       </div>
-      <div class="footer-bottom-bar">
-        <span>© <span class="current-year"></span> Pey Medya. Tüm hakları saklıdır.</span>
-        <span>Prodüksiyon · Reklam · İçerik · Web</span>
+      <div class="footer-bottom">
+        <span>© <span id="year">2026</span> Pey Medya. Tüm hakları saklıdır.</span>
+        <span>Fikri kadraja alıyoruz.</span>
       </div>
     </div>
   </footer>
