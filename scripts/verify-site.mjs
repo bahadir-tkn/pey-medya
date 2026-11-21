@@ -253,7 +253,7 @@ async function run() {
       const st = res.st;
       const maxOp = Math.max(...res.boxes.map((b) => b.op));
       const visBoxes = res.boxes.filter((b) => b.op > 0.05);
-      console.log(`[${label}] p=${st.smoothScrollP.toFixed(3)} explode=${st.explodeT.toFixed(2)} cam=${JSON.stringify({ l: Math.round(st.cameraBounds.left), r: Math.round(st.cameraBounds.right), t: Math.round(st.cameraBounds.top), b: Math.round(st.cameraBounds.bottom) })} panels=${visBoxes.map((v) => `${v.i}:${v.op.toFixed(2)}`).join(',') || 'none'}`);
+      console.log(`[${label}] p=${st.smoothScrollP.toFixed(3)} set=${st.setpieceActive} yaw=${st.cameraYaw.toFixed(2)} beam=${st.beamActive} cam=${JSON.stringify({ l: Math.round(st.cameraBounds.left), r: Math.round(st.cameraBounds.right), t: Math.round(st.cameraBounds.top), b: Math.round(st.cameraBounds.bottom) })} panels=${visBoxes.map((v) => `${v.i}:${v.op.toFixed(2)}`).join(',') || 'none'}`);
 
       if (expectPlateauPanel >= 0) {
         if (visBoxes.length !== 1 || visBoxes[0].i !== expectPlateauPanel || visBoxes[0].op < 0.85) {
@@ -306,16 +306,46 @@ async function run() {
     }
     await checkMotionHealth('Desktop Index');
 
+    const framesOk = await evalJS(`(() => {
+      const f = window.PEY_STUDIO_FRAMES;
+      return Boolean(f && ['kadraj', 'peyderpey', 'hizmet360', 'meta', 'yazilim'].every((k) => typeof f[k] === 'string' && f[k].startsWith('data:image/jpeg;base64,')));
+    })()`);
+    if (!framesOk) errors.push('Desktop Index missing PEY_STUDIO_FRAMES keys');
+
     await setAndVerify('Desktop Beat1 Intro', 0.00, 350, '01-beat1-intro.png', -2);
-    await setAndVerify('Desktop Ch1 Settled', 0.02, 2300, '02-beat2-ch1.png', 0);
+    const ch1 = await setAndVerify('Desktop Ch1 Settled', 0.02, 2300, '02-beat2-ch1.png', 0);
     await setAndVerify('Desktop Corridor 0->1', 0.185, 2300, '03-corridor-0to1.png', -2);
-    const ch2 = await setAndVerify('Desktop Ch2 Optics', 0.30, 2300, '04-ch2-optics.png', 1);
-    if (ch2 && ch2.st.explodeT < 0.7) errors.push(`Expected Ch2 explodeT > 0.7, got ${ch2.st.explodeT}`);
-    const c12 = await setAndVerify('Desktop Corridor 1->2', 0.415, 2300, '05-corridor-1to2.png', -2);
-    if (c12 && c12.st.explodeT > 0.02) errors.push(`Expected Corridor 1->2 explodeT == 0, got ${c12.st.explodeT}`);
-    await setAndVerify('Desktop Ch3 Strategy', 0.53, 2300, '06-ch3-strategy.png', 2);
-    await setAndVerify('Desktop Ch4 Peyderpey', 0.75, 2300, '07-ch4-peyderpey.png', 3);
-    await setAndVerify('Desktop Ch5 360', 0.95, 2300, '08-ch5-360.png', 4);
+    const ch2 = await setAndVerify('Desktop Ch2 Production', 0.30, 2300, '04-ch2-optics.png', 1);
+    await setAndVerify('Desktop Corridor 1->2', 0.415, 2300, '05-corridor-1to2.png', -2);
+    const ch3 = await setAndVerify('Desktop Ch3 Strategy', 0.53, 2300, '06-ch3-strategy.png', 2);
+    const ch4 = await setAndVerify('Desktop Ch4 Peyderpey', 0.75, 2300, '07-ch4-peyderpey.png', 3);
+    const ch5 = await setAndVerify('Desktop Ch5 360', 0.95, 2300, '08-ch5-360.png', 4);
+
+    for (const [nm, res, expSet] of [
+      ['Ch1', ch1, 'hero'],
+      ['Ch2', ch2, 'storyboard'],
+      ['Ch3', ch3, 'reticle'],
+      ['Ch4', ch4, 'peyderpey'],
+      ['Ch5', ch5, 'orbit']
+    ]) {
+      if (!res || !res.st) continue;
+      if (!res.st.beamActive) errors.push(`Desktop ${nm} expected beamActive === true`);
+      if (Math.abs(res.st.cameraYaw) < 0.55) errors.push(`Desktop ${nm} expected |cameraYaw| >= 0.55, got ${res.st.cameraYaw}`);
+      if (res.st.setpieceActive !== expSet) errors.push(`Desktop ${nm} expected setpieceActive="${expSet}", got "${res.st.setpieceActive}"`);
+    }
+
+    // Kare Çek butonu takeCount kontrolü
+    const takeCheck = await evalJS(`(() => {
+      const before = window.__PEY_DEBUG.getState().takeCount;
+      document.getElementById('triggerFlashBtn')?.click();
+      const after = window.__PEY_DEBUG.getState().takeCount;
+      return { before, after };
+    })()`);
+    if (!takeCheck || takeCheck.after !== takeCheck.before + 1) {
+      errors.push(`Kare Cek button did not increment takeCount: ${JSON.stringify(takeCheck)}`);
+    } else {
+      console.log(`[Desktop Take] takeCount ${takeCheck.before} -> ${takeCheck.after}`);
+    }
 
     // ==================== 2. INDEX ALT BÖLÜMLER & ETKİLEŞİMLER ====================
     await evalJS(`(() => {
@@ -341,7 +371,8 @@ async function run() {
       if (window.PEY_SCROLL_TO) window.PEY_SCROLL_TO('#portfolyo', { immediate: true, offset: -72 });
       if (window.ScrollTrigger) window.ScrollTrigger.update();
     })()`);
-    await new Promise((r) => setTimeout(r, 400));
+    await new Promise((r) => setTimeout(r, 950));
+    await captureFullScreenshot('09b-index-screening.png', null);
     await evalJS(`(() => {
       if (window.PEY_SCROLL_TO) window.PEY_SCROLL_TO('#planlayici', { immediate: true, offset: -72 });
       if (window.ScrollTrigger) window.ScrollTrigger.update();
@@ -462,11 +493,15 @@ async function run() {
     await checkMotionHealth('Offline file:///');
     const offlineState = await evalJS(`(() => {
       window.__PEY_DEBUG.forceSettle(0.30, 2300);
-      return window.__PEY_DEBUG.getState();
+      const f = window.PEY_STUDIO_FRAMES;
+      return {
+        st: window.__PEY_DEBUG.getState(),
+        framesOk: Boolean(f && ['kadraj', 'peyderpey', 'hizmet360', 'meta', 'yazilim'].every((k) => typeof f[k] === 'string' && f[k].startsWith('data:image/jpeg;base64,')))
+      };
     })()`);
-    console.log('[Offline file:///] explodeT=' + (offlineState ? offlineState.explodeT.toFixed(2) : 'null'));
-    if (!offlineState || offlineState.explodeT < 0.7) {
-      errors.push(`Offline file:/// Ch2 check failed: ${JSON.stringify(offlineState)}`);
+    console.log(`[Offline file:///] set=${offlineState?.st?.setpieceActive} beam=${offlineState?.st?.beamActive} framesOk=${offlineState?.framesOk}`);
+    if (!offlineState || !offlineState.framesOk || !offlineState.st?.beamActive || offlineState.st?.setpieceActive !== 'storyboard') {
+      errors.push(`Offline file:/// Live Studio check failed: ${JSON.stringify(offlineState)}`);
     }
 
     ws.close();

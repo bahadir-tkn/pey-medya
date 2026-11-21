@@ -365,11 +365,11 @@
      4. VİZÖR TELEMETRİ & KÖŞE ÇERÇEVELERİ
      -------------------------------------------------------------------------- */
   const CHAPTER_META = [
-    '35mm · f/1.4 · ISO 100',
-    '50mm · MACRO · 11-BLADE',
-    '85mm · f/2.0 · AF-C',
-    '24mm · f/2.8 · TRACK',
-    '360° · f/1.2 · MASTER'
+    'SAHNE 01 · 35MM F/1.4',
+    'SAHNE 02 · 50MM STÜDYO',
+    'SAHNE 03 · 85MM HEDEF',
+    'SAHNE 04 · 24MM TAKİP',
+    'SAHNE 05 · 360° ORBİT'
   ];
 
   function setChapterMeta(chIdx) {
@@ -384,8 +384,8 @@
     const brackets = document.querySelectorAll('.vf-corners i');
     if (!brackets.length) return;
     gsap.fromTo(brackets,
-      { scale: 1.24, borderColor: '#1832B8' },
-      { scale: 1, borderColor: 'rgba(24, 50, 184, 0.38)', duration: 0.55, ease: 'power3.out', clearProps: 'transform,borderColor' }
+      { scale: 1.24, borderColor: '#DFC79F' },
+      { scale: 1, borderColor: 'rgba(223, 199, 159, 0.34)', duration: 0.55, ease: 'power3.out', clearProps: 'transform,borderColor' }
     );
   }
 

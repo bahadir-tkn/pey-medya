@@ -1,6 +1,7 @@
 /* ============================================================================
-   Pey Medya — Alt Sayfalar Fotogerçekçi 3D Kamera (monolith-3d.js)
-   Ana sayfadaki yüksek detaylı gerçek 3D kamera modelini + PBR dokuları kullanır.
+   Pey Medya — Alt Sayfalar Canlı Sinema Stüdyosu Kamerası (monolith-3d.js)
+   - Obsidian aydınlatma + lens eksenine bağlı volumetrik ışık konisi & toz partikülleri
+   - Kamera metne/başlığa dönük durur; tıklanınca deklanşör flaşı & ışın darbesi verir
    ============================================================================ */
 (() => {
   'use strict';
@@ -11,6 +12,51 @@
   const REDUCE = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   function clamp01(v) { return Math.max(0, Math.min(1, v)); }
+
+  function createBeamConeTexture() {
+    const c = document.createElement('canvas');
+    c.width = 128; c.height = 512;
+    const ctx = c.getContext('2d');
+    const g = ctx.createLinearGradient(0, 0, 0, 512);
+    g.addColorStop(0.00, 'rgba(255, 255, 255, 0.00)');
+    g.addColorStop(0.06, 'rgba(255, 255, 255, 0.86)');
+    g.addColorStop(0.20, 'rgba(255, 255, 255, 0.94)');
+    g.addColorStop(0.46, 'rgba(255, 255, 255, 0.42)');
+    g.addColorStop(0.74, 'rgba(255, 255, 255, 0.10)');
+    g.addColorStop(0.92, 'rgba(255, 255, 255, 0.00)');
+    g.addColorStop(1.00, 'rgba(255, 255, 255, 0.00)');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, 128, 512);
+    return new T.CanvasTexture(c);
+  }
+
+  function createAnamorphicFlareTexture() {
+    const c = document.createElement('canvas');
+    c.width = 512; c.height = 128;
+    const ctx = c.getContext('2d');
+    const g = ctx.createRadialGradient(256, 64, 2, 256, 64, 252);
+    g.addColorStop(0.0, 'rgba(255, 255, 255, 1.0)');
+    g.addColorStop(0.18, 'rgba(170, 204, 255, 0.72)');
+    g.addColorStop(0.55, 'rgba(68, 122, 255, 0.20)');
+    g.addColorStop(1.0, 'rgba(68, 122, 255, 0.0)');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, 512, 128);
+    return new T.CanvasTexture(c);
+  }
+
+  function createSoftRadialTexture(r, g, b) {
+    const c = document.createElement('canvas');
+    c.width = 256; c.height = 256;
+    const ctx = c.getContext('2d');
+    const grad = ctx.createRadialGradient(128, 128, 0, 128, 128, 128);
+    grad.addColorStop(0, `rgba(${r}, ${g}, ${b}, 1)`);
+    grad.addColorStop(0.32, `rgba(${r}, ${g}, ${b}, 0.56)`);
+    grad.addColorStop(0.68, `rgba(${r}, ${g}, ${b}, 0.14)`);
+    grad.addColorStop(1, `rgba(${r}, ${g}, ${b}, 0)`);
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, 256, 256);
+    return new T.CanvasTexture(c);
+  }
 
   function initSubpageCamera() {
     const wrap = document.getElementById('subpageHero3d');
@@ -32,7 +78,7 @@
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.setClearColor(0x000000, 0);
     if (T.ACESFilmicToneMapping) renderer.toneMapping = T.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.15;
+    renderer.toneMappingExposure = 1.24;
 
     const scene = new T.Scene();
 
@@ -50,17 +96,25 @@
     const cam = new T.PerspectiveCamera(32, 1, 0.1, 40);
     cam.position.set(0, 0, 8.2);
 
-    scene.add(new T.AmbientLight('#fffcf7', 1.75));
-    scene.add(new T.HemisphereLight('#ffffff', '#ddd8cd', 1.35));
-    const key = new T.DirectionalLight('#fffdf8', 2.9);
-    key.position.set(4.8, 5.8, 5.6);
+    // Obsidian Sinema Stüdyo 3 Nokta + Rim + Saç Işıkları
+    scene.add(new T.AmbientLight('#C8D6F8', 0.95));
+    scene.add(new T.HemisphereLight('#DCE8FF', '#090F22', 1.15));
+
+    const key = new T.DirectionalLight('#FFF5E4', 3.4);
+    key.position.set(4.8, 6.0, 5.8);
     scene.add(key);
-    const fill = new T.DirectionalLight('#eef2ff', 1.3);
-    fill.position.set(-4.5, 2.0, 4.0);
-    scene.add(fill);
-    const rim = new T.DirectionalLight('#4868ff', 1.75);
-    rim.position.set(-5.0, 2.4, -2.6);
+
+    const rim = new T.DirectionalLight('#3C6BFF', 4.2);
+    rim.position.set(-5.2, 2.8, -2.6);
     scene.add(rim);
+
+    const hair = new T.DirectionalLight('#F0D9AA', 2.6);
+    hair.position.set(1.4, 5.0, 2.2);
+    scene.add(hair);
+
+    const fill = new T.DirectionalLight('#9EB8FF', 1.45);
+    fill.position.set(-4.6, 1.4, 4.8);
+    scene.add(fill);
 
     const flashBurst = new T.PointLight('#fff6d8', 0, 18, 2.0);
     scene.add(flashBurst);
@@ -75,6 +129,102 @@
     const camRoot = rig.cameraRoot;
     const recoilGroup = rig.cameraImpulseGroup;
     scene.add(camRoot);
+
+    // Lens eksenine bağlı yumuşak iç içe volumetrik projeksiyon ışık konileri
+    const beamGroup = new T.Group();
+    rig.lensAxisGroup.add(beamGroup);
+
+    const beamTex = createBeamConeTexture();
+    const beamLayerSpecs = [
+      { r: 2.05, h: 6.2, color: '#6E9BFF', baseOp: 0.036 },
+      { r: 1.52, h: 5.9, color: '#8BB0FF', baseOp: 0.052 },
+      { r: 1.05, h: 5.5, color: '#B5CEFF', baseOp: 0.082 },
+      { r: 0.60, h: 5.0, color: '#E4EEFF', baseOp: 0.130 }
+    ];
+    const beamLayers = beamLayerSpecs.map((spec) => {
+      const mat = new T.MeshBasicMaterial({
+        map: beamTex,
+        color: spec.color,
+        transparent: true,
+        opacity: spec.baseOp,
+        blending: T.AdditiveBlending,
+        depthWrite: false,
+        side: T.DoubleSide
+      });
+      const mesh = new T.Mesh(new T.ConeGeometry(spec.r, spec.h, 36, 1, true), mat);
+      mesh.rotation.x = -Math.PI / 2;
+      mesh.position.z = 1.48 + spec.h * 0.5;
+      beamGroup.add(mesh);
+      return { mesh, mat, baseOp: spec.baseOp };
+    });
+    const outerCone = beamLayers[0].mesh;
+    const outerConeMat = beamLayers[0].mat;
+
+    const flareStreakMat = new T.MeshBasicMaterial({
+      map: createAnamorphicFlareTexture(),
+      color: '#C7DCFF',
+      transparent: true,
+      opacity: 0.52,
+      blending: T.AdditiveBlending,
+      depthWrite: false,
+      side: T.DoubleSide
+    });
+    const lensFlareStreak = new T.Mesh(new T.PlaneGeometry(2.2, 0.22), flareStreakMat);
+    lensFlareStreak.position.z = 1.56;
+    beamGroup.add(lensFlareStreak);
+
+    const flareGlowMat = new T.MeshBasicMaterial({
+      map: createSoftRadialTexture(175, 208, 255),
+      transparent: true,
+      opacity: 0.40,
+      blending: T.AdditiveBlending,
+      depthWrite: false,
+      side: T.DoubleSide
+    });
+    const lensFlareGlow = new T.Mesh(new T.PlaneGeometry(1.05, 1.05), flareGlowMat);
+    lensFlareGlow.position.z = 1.55;
+    beamGroup.add(lensFlareGlow);
+
+    // 60 adet süzülen ışık tozu partikülü
+    const DUST_COUNT = 60;
+    const dustBasePos = new Float32Array(DUST_COUNT * 3);
+    const dustLivePos = new Float32Array(DUST_COUNT * 3);
+    const dustPhases = new Float32Array(DUST_COUNT);
+    for (let i = 0; i < DUST_COUNT; i++) {
+      const t = Math.random();
+      const z = 1.80 + t * 4.5;
+      const maxR = 0.20 + t * 1.25;
+      const r = Math.sqrt(Math.random()) * maxR;
+      const ang = Math.random() * Math.PI * 2;
+      const x = Math.cos(ang) * r;
+      const y = Math.sin(ang) * r;
+      dustBasePos[i * 3] = x;
+      dustBasePos[i * 3 + 1] = y;
+      dustBasePos[i * 3 + 2] = z;
+      dustLivePos[i * 3] = x;
+      dustLivePos[i * 3 + 1] = y;
+      dustLivePos[i * 3 + 2] = z;
+      dustPhases[i] = Math.random() * Math.PI * 2;
+    }
+    const dustGeo = new T.BufferGeometry();
+    const dustAttr = new T.BufferAttribute(dustLivePos, 3);
+    dustGeo.setAttribute('position', dustAttr);
+    const dustMat = new T.PointsMaterial({
+      map: createSoftRadialTexture(232, 240, 255),
+      size: 0.08,
+      color: '#E8F0FF',
+      transparent: true,
+      opacity: 0.52,
+      blending: T.AdditiveBlending,
+      depthWrite: false
+    });
+    beamGroup.add(new T.Points(dustGeo, dustMat));
+
+    const lensSpot = new T.SpotLight('#82AAFF', 34, 22, Math.PI * 0.26, 0.72, 1.15);
+    lensSpot.position.set(0, 0, 1.55);
+    lensSpot.target.position.set(0, 0, 7.5);
+    beamGroup.add(lensSpot);
+    beamGroup.add(lensSpot.target);
 
     let w = 1440, h = 420, isMobile = false;
     function resize() {
@@ -94,7 +244,7 @@
     let smoothMX = 0, smoothMY = 0;
     let flashTime = -999;
     let recoilZ = 0, recoilRX = 0;
-    let explodeT = 0;
+    let beamFlashBoost = 0;
 
     wrap.addEventListener('pointermove', (e) => {
       if (REDUCE || e.pointerType === 'touch') return;
@@ -111,6 +261,7 @@
       flashTime = performance.now();
       recoilZ = -0.15;
       recoilRX = -0.05;
+      beamFlashBoost = 1.0;
       if (flashVeil && !REDUCE) {
         flashVeil.classList.remove('is-flashing');
         void flashVeil.offsetWidth;
@@ -119,6 +270,9 @@
       if (window.PEY_MOTION && window.PEY_MOTION.pulseViewfinder) {
         window.PEY_MOTION.pulseViewfinder();
       }
+    }
+    if (flashVeil) {
+      flashVeil.addEventListener('animationend', () => flashVeil.classList.remove('is-flashing'));
     }
 
     const raycaster = new T.Raycaster();
@@ -140,7 +294,7 @@
       camRoot.updateMatrixWorld(true);
       const xs = [-1.76, 1.28];
       const ys = [-0.92, 1.50];
-      const zs = [-0.90, 2.08 + explodeT * 2.66];
+      const zs = [-0.90, 2.08];
       let minX = 1e9, maxX = -1e9, minY = 1e9, maxY = -1e9;
       for (let ix = 0; ix < 2; ix++) {
         for (let iy = 0; iy < 2; iy++) {
@@ -165,19 +319,23 @@
     function applyPose(now) {
       const dt = Math.min(0.05, Math.max(0.001, (now - lastNow) / 1000));
       lastNow = now;
+      const nowSec = now * 0.001;
       const damp = REDUCE ? 1 : 1 - Math.exp(-5.0 * dt);
       const dampRec = REDUCE ? 1 : 1 - Math.exp(-8.5 * dt);
+      const dampBeam = REDUCE ? 1 : 1 - Math.exp(-6.0 * dt);
 
       if (REDUCE) {
         smoothMX = 0;
         smoothMY = 0;
         recoilZ = 0;
         recoilRX = 0;
+        beamFlashBoost = 0;
       } else {
         smoothMX += (mouseX - smoothMX) * damp;
         smoothMY += (mouseY - smoothMY) * damp;
         recoilZ += (0 - recoilZ) * dampRec;
         recoilRX += (0 - recoilRX) * dampRec;
+        beamFlashBoost += (0 - beamFlashBoost) * dampBeam;
       }
       recoilGroup.position.z = recoilZ;
       recoilGroup.rotation.x = recoilRX;
@@ -185,17 +343,10 @@
       const wrapRect = wrap.getBoundingClientRect();
       const heroP = REDUCE ? 0 : clamp01(-wrapRect.top / Math.max(1, wrap.offsetHeight));
 
-      if (!REDUCE) {
-        explodeT = heroP * 0.28;
-        rig.setExplode(explodeT, now * 0.001);
-        rig.setDialSpin(heroP * 1.6);
-      } else {
-        explodeT = 0;
-        rig.setExplode(0, 0);
-        rig.setDialSpin(0);
-      }
+      rig.setExplode(0, nowSec);
+      rig.setDialSpin(REDUCE ? 0 : heroP * 2.2);
 
-      let posX, posY, scaleVal;
+      let posX, posY, scaleVal, rotX, rotY;
       if (isMobile) {
         const camZ = 0.1;
         const visH = 2 * Math.tan((cam.fov * Math.PI / 180) / 2) * (cam.position.z - camZ);
@@ -204,26 +355,47 @@
         posX = 0;
         posY = ndcY * (visH / 2);
         scaleVal = Math.min(0.40, (175 / Math.max(420, h)) * (visH / 2.42));
+        rotX = 0.28 - smoothMY * 0.08 + heroP * 0.08;
+        rotY = -0.18 + smoothMX * 0.12 + heroP * 0.16;
       } else {
-        const scrollDrift = Math.min(heroP * 0.32, 0.30);
-        posX = (w > 1200 ? 1.95 : 1.58) + smoothMX * 0.14;
-        posY = -0.16 - smoothMY * 0.10 - scrollDrift;
-        scaleVal = 0.66;
+        const scrollDrift = Math.min(heroP * 0.28, 0.26);
+        posX = (w > 1200 ? 2.15 : 1.78) + smoothMX * 0.12;
+        posY = -0.14 - smoothMY * 0.08 - scrollDrift;
+        scaleVal = 0.62;
+        rotX = 0.06 - smoothMY * 0.10 + heroP * 0.10;
+        rotY = -0.82 + smoothMX * 0.16 + heroP * 0.24;
       }
 
       camRoot.position.set(posX, posY, 0.1);
       camRoot.scale.setScalar(scaleVal);
-      camRoot.rotation.set(
-        0.08 - smoothMY * 0.12 + heroP * 0.10,
-        -0.44 + smoothMX * 0.18 + heroP * 0.28,
-        0
-      );
+      camRoot.rotation.set(rotX, rotY, 0);
+
+      const boostMul = 1 + beamFlashBoost * 1.15;
+      const mobScale = window.innerWidth < 768 ? 0.62 : 1.0;
+      const shimmer = REDUCE ? 1 : 1 + Math.sin(nowSec * 2.2) * 0.05;
+      beamLayers.forEach((layer) => {
+        layer.mat.opacity = clamp01(layer.baseOp * mobScale * shimmer * boostMul);
+      });
+      flareStreakMat.opacity = clamp01(0.52 * mobScale * boostMul);
+      flareGlowMat.opacity = clamp01(0.40 * mobScale * boostMul);
+      lensSpot.intensity = 34 * boostMul;
+
+      if (!REDUCE) {
+        for (let i = 0; i < DUST_COUNT; i++) {
+          const idx3 = i * 3;
+          const ph = dustPhases[i];
+          dustLivePos[idx3]     = dustBasePos[idx3]     + Math.sin(nowSec * 0.55 + ph) * 0.07;
+          dustLivePos[idx3 + 1] = dustBasePos[idx3 + 1] + Math.cos(nowSec * 0.48 + ph * 1.3) * 0.07;
+          dustLivePos[idx3 + 2] = dustBasePos[idx3 + 2] + Math.sin(nowSec * 0.35 + ph * 0.7) * 0.12;
+        }
+        dustAttr.needsUpdate = true;
+      }
 
       const since = (now - flashTime) / 1000;
       const fEnv = !REDUCE && since >= 0 && since < 0.9 ? Math.pow(Math.max(0, 1 - since / 0.85), 2.8) : 0;
-      rig.setFlashVisual(fEnv, now * 0.001);
+      rig.setFlashVisual(fEnv, nowSec);
       flashBurst.position.set(camRoot.position.x, camRoot.position.y + 1.5, camRoot.position.z + 1.2);
-      flashBurst.intensity = fEnv * 28.0;
+      flashBurst.intensity = fEnv * 32.0;
     }
 
     renderFrame = function (now, manualStep) {
@@ -267,7 +439,9 @@
       renderer.render(scene, cam);
       return {
         cameraBounds: getCameraScreenBounds(),
-        viewport: { w, h, isMobile }
+        viewport: { w, h, isMobile },
+        beamActive: beamLayers.some((l) => l.mesh.visible && l.mat.opacity > 0.05),
+        cameraYaw: camRoot.rotation.y
       };
     };
 
@@ -278,13 +452,13 @@
       out.width = wrap.clientWidth || 1440;
       out.height = wrap.clientHeight || 420;
       const ctx = out.getContext('2d');
-      ctx.fillStyle = '#F6F4EF';
+      ctx.fillStyle = '#060A16';
       ctx.fillRect(0, 0, out.width, out.height);
       ctx.drawImage(canvas, 0, 0, out.width, out.height);
       const head = wrap.querySelector('.subpage-hero-copy, .container');
       if (head) {
         const r = head.getBoundingClientRect();
-        ctx.fillStyle = '#0B1228';
+        ctx.fillStyle = '#F7F5F0';
         ctx.font = '800 32px sans-serif';
         ctx.fillText((head.innerText || '').trim().split('\n')[0] || 'Subpage', Math.max(40, r.left), Math.max(80, r.top + 40));
       }

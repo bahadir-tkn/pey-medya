@@ -1,13 +1,14 @@
 /* ============================================================================
-   Pey Medya — Gerçek 3D Kamera & Kusursuz Scroll-Driven Stüdyo Koreografisi
-   (scroll-world-3d.js)
-   - Kullanıcı tarafından sağlanan yüksek detaylı 3D kamera modeli + 2K PBR dokular
-   - Kesintisiz Beat 1 (Tam kadraj kamera) -> Flash -> Beat 2 ("Peyderpey" duvar)
-   - Yazı-kamera ve yazı-yazı çakışmasını önleyen katı koridor/plato zarfları
-   - Bölüm 2: Eksenel ayrışan gerçek objektif halkaları + 11 yapraklı iris + CMOS sensör
-   - Bölüm 3: Üst kadran animasyonları & dinamik gimbal açısal dönüş
-   - Bölüm 4: Yükselen 4 kademeli "PEYDERPEY" mimari bloklar
-   - Bölüm 5: 360° pirinç & kobalt yörünge halkaları
+   Pey Medya — Canlı Çekim Stüdyosu 3D Koreografisi (scroll-world-3d.js)
+   - "Kamera ürün değil — Kamera yönetmen!"
+   - Obsidian sinema platosu, 3 nokta stüdyo + güçlü kobalt/altın rim aydınlatma
+   - Lens optik eksenine bağlı çok katmanlı volumetrik ışık konisi + anamorfik flare + toz partikülleri
+   - Gerçek Pey Medya afişlerini taşıyan 3D prodüksiyon setleri:
+     Sahne 01: Motor (Kameranın sahneyi aydınlatan ana çekimi)
+     Sahne 02: Prodüksiyon (Kavisli 3D Storyboard Monitör Duvarı)
+     Sahne 03: Strateji (Volumetrik ışık koridorunda 3D optik hedefleme nişangahı)
+     Sahne 04: Peyderpey (4 basamaklı stüdyo mimarisi + altın yükseliş eğrisi + kristal küre)
+     Sahne 05: 360° Güç (Yörüngede dönen 4 kampanya ekranı & kobalt/altın halkalar)
    ============================================================================ */
 (() => {
   'use strict';
@@ -36,34 +37,38 @@
   const hudDots = Array.from(document.querySelectorAll('[data-ch-jump]'));
   const panels = Array.from(document.querySelectorAll('[data-ch-panel]'));
   const panelBoxes = panels.map((p) => p.querySelector('.chapter-box'));
+  const scrollHint = document.getElementById('scrollHint');
+  const takeToast = document.getElementById('takeToast');
 
   const CHAPTERS = [
-    { name: 'Kadraj',    p: 0.05 },
-    { name: 'Optik',     p: 0.30 },
-    { name: 'Strateji',  p: 0.53 },
-    { name: 'Peyderpey', p: 0.75 },
-    { name: '360° Güç',  p: 0.95 }
+    { name: 'Motor',       p: 0.05 },
+    { name: 'Prodüksiyon', p: 0.30 },
+    { name: 'Strateji',    p: 0.53 },
+    { name: 'Peyderpey',   p: 0.75 },
+    { name: '360° Güç',    p: 0.95 }
   ];
 
   // Doğrulanmış "Peyderpey" duvar sloganları
   const SLOGANS = [
     {
-      kicker: 'PEYDERPEY · MARKA FELSEFESİ',
+      kicker: 'KADRAJ AÇILDI · PEYDERPEY',
       html: 'Peyderpey <em>büyür,</em><br>birlikte güçleniriz.',
-      sub: 'Bir fikir. Bir strateji. Bir marka. Bir sonraki seviye.'
+      sub: 'Fikirle başlar. Doğru stratejiyle şekillenir, her adımda markanızı bir sonraki seviyeye taşırız.'
     },
     {
-      kicker: 'PEYDERPEY · 360° STÜDYO',
+      kicker: 'CANLI ÇEKİM · 360° STÜDYO',
       html: 'Peyderpey <em>daha</em> ileri.',
       sub: 'Fikirden sonuca sizi peyderpey taşıyoruz. Tek ekip, güçlü sonuç.'
     },
     {
-      kicker: 'PEYDERPEY · DİJİTAL SİSTEM',
-      html: 'Peyderpey <em>kazanç,</em><br>ölçülebilir sonuç.',
+      kicker: 'ÖLÇÜLEBİLİR BÜYÜME · DİJİTAL SİSTEM',
+      html: 'Peyderpey <em>kazanç,</em><br>kalıcı marka.',
       sub: 'Sizi görünür kılmaktan fazlasını yapıp işletmenize değer katıyoruz.'
     }
   ];
   let sloganIdx = 0;
+  let takeCount = 1;
+  let takeToastTimer = 0;
 
   function setSlogan(idx) {
     const s = SLOGANS[idx % SLOGANS.length];
@@ -73,20 +78,23 @@
   }
 
   /* --------------------------------------------------------------------------
-     1. STÜDYO ARKA DUVARI & DOKU ÜRETİCİLERİ
+     1. OBSİDİAN SİNEMA STÜDYOSU DOKULARI & AFİŞ YÜKLEYİCİ
      -------------------------------------------------------------------------- */
-  function createLightWallTexture() {
+  function createCinemaCycloramaTexture() {
     const c = document.createElement('canvas');
     c.width = 1024; c.height = 1024;
     const ctx = c.getContext('2d');
-    const bg = ctx.createLinearGradient(0, 0, 1024, 1024);
-    bg.addColorStop(0.0, '#FFFFFF');
-    bg.addColorStop(0.5, '#F8F6F1');
-    bg.addColorStop(1.0, '#ECE7DC');
-    ctx.fillStyle = bg;
+
+    const rad = ctx.createRadialGradient(512, 460, 40, 512, 512, 680);
+    rad.addColorStop(0.0, '#132048');
+    rad.addColorStop(0.42, '#091024');
+    rad.addColorStop(0.82, '#050914');
+    rad.addColorStop(1.0, '#03050C');
+    ctx.fillStyle = rad;
     ctx.fillRect(0, 0, 1024, 1024);
 
-    ctx.strokeStyle = 'rgba(11, 18, 40, 0.025)';
+    // İnce stüdyo kadraj ızgarası
+    ctx.strokeStyle = 'rgba(223, 199, 159, 0.035)';
     ctx.lineWidth = 1;
     for (let x = 0; x <= 1024; x += 128) {
       ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, 1024); ctx.stroke();
@@ -96,10 +104,38 @@
     }
     const t = new T.CanvasTexture(c);
     if (T.SRGBColorSpace) t.colorSpace = T.SRGBColorSpace;
-    t.wrapS = T.RepeatWrapping || 1000;
-    t.wrapT = T.RepeatWrapping || 1000;
-    t.repeat.set(2, 2);
     return t;
+  }
+
+  function createBeamConeTexture() {
+    const c = document.createElement('canvas');
+    c.width = 128; c.height = 512;
+    const ctx = c.getContext('2d');
+    const g = ctx.createLinearGradient(0, 0, 0, 512);
+    g.addColorStop(0.00, 'rgba(255, 255, 255, 0.00)');
+    g.addColorStop(0.06, 'rgba(255, 255, 255, 0.85)');
+    g.addColorStop(0.18, 'rgba(255, 255, 255, 0.94)');
+    g.addColorStop(0.42, 'rgba(255, 255, 255, 0.42)');
+    g.addColorStop(0.70, 'rgba(255, 255, 255, 0.10)');
+    g.addColorStop(0.92, 'rgba(255, 255, 255, 0.00)');
+    g.addColorStop(1.00, 'rgba(255, 255, 255, 0.00)');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, 128, 512);
+    return new T.CanvasTexture(c);
+  }
+
+  function createAnamorphicFlareTexture() {
+    const c = document.createElement('canvas');
+    c.width = 512; c.height = 128;
+    const ctx = c.getContext('2d');
+    const g = ctx.createRadialGradient(256, 64, 2, 256, 64, 252);
+    g.addColorStop(0.0, 'rgba(255, 255, 255, 1.0)');
+    g.addColorStop(0.18, 'rgba(170, 204, 255, 0.72)');
+    g.addColorStop(0.55, 'rgba(68, 122, 255, 0.20)');
+    g.addColorStop(1.0, 'rgba(68, 122, 255, 0.0)');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, 512, 128);
+    return new T.CanvasTexture(c);
   }
 
   function createSoftRadialTexture(r, g, b) {
@@ -108,36 +144,90 @@
     const ctx = c.getContext('2d');
     const grad = ctx.createRadialGradient(128, 128, 0, 128, 128, 128);
     grad.addColorStop(0, `rgba(${r}, ${g}, ${b}, 1)`);
-    grad.addColorStop(0.35, `rgba(${r}, ${g}, ${b}, 0.55)`);
-    grad.addColorStop(0.7, `rgba(${r}, ${g}, ${b}, 0.14)`);
+    grad.addColorStop(0.32, `rgba(${r}, ${g}, ${b}, 0.58)`);
+    grad.addColorStop(0.68, `rgba(${r}, ${g}, ${b}, 0.14)`);
     grad.addColorStop(1, `rgba(${r}, ${g}, ${b}, 0)`);
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, 256, 256);
     return new T.CanvasTexture(c);
   }
 
-  function createStepPlaqueTexture(num, title) {
+  function createStageFloorRingTexture() {
+    const c = document.createElement('canvas');
+    c.width = 512; c.height = 512;
+    const ctx = c.getContext('2d');
+    const glow = ctx.createRadialGradient(256, 256, 12, 256, 256, 250);
+    glow.addColorStop(0.0, 'rgba(72, 118, 255, 0.22)');
+    glow.addColorStop(0.55, 'rgba(24, 50, 184, 0.08)');
+    glow.addColorStop(1.0, 'rgba(6, 10, 22, 0.0)');
+    ctx.fillStyle = glow;
+    ctx.fillRect(0, 0, 512, 512);
+
+    ctx.strokeStyle = 'rgba(223, 199, 159, 0.22)';
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(256, 256, 188, 0, Math.PI * 2); ctx.stroke();
+    ctx.strokeStyle = 'rgba(98, 146, 255, 0.24)';
+    ctx.setLineDash([8, 10]);
+    ctx.beginPath(); ctx.arc(256, 256, 232, 0, Math.PI * 2); ctx.stroke();
+    return new T.CanvasTexture(c);
+  }
+
+  function createStepPlaqueTexture(num, title, isCobalt) {
     const c = document.createElement('canvas');
     c.width = 256; c.height = 128;
     const ctx = c.getContext('2d');
-    ctx.fillStyle = '#faf8f3';
+    ctx.fillStyle = isCobalt ? '#122994' : '#0B1228';
     ctx.fillRect(0, 0, 256, 128);
-    ctx.strokeStyle = 'rgba(24, 50, 184, 0.35)';
+    ctx.strokeStyle = isCobalt ? 'rgba(223, 199, 159, 0.72)' : 'rgba(223, 199, 159, 0.38)';
     ctx.lineWidth = 4;
     ctx.strokeRect(6, 6, 244, 116);
-    ctx.fillStyle = '#1832B8';
-    ctx.font = '800 26px monospace';
-    ctx.fillText(num, 22, 48);
-    ctx.fillStyle = '#0B1228';
+    ctx.fillStyle = '#DFC79F';
+    ctx.font = '800 24px monospace';
+    ctx.fillText(num, 22, 46);
+    ctx.fillStyle = '#F7F5F0';
     ctx.font = '800 28px "Poppins", sans-serif';
-    ctx.fillText(title, 22, 90);
+    ctx.fillText(title, 22, 92);
     const t = new T.CanvasTexture(c);
     if (T.SRGBColorSpace) t.colorSpace = T.SRGBColorSpace;
     return t;
   }
 
+  function loadFrameTex(key, fallbackTitle) {
+    const c = document.createElement('canvas');
+    c.width = 320; c.height = 400;
+    const ctx = c.getContext('2d');
+    const bg = ctx.createLinearGradient(0, 0, 320, 400);
+    bg.addColorStop(0, '#0E1938');
+    bg.addColorStop(1, '#060A16');
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, 320, 400);
+    ctx.strokeStyle = 'rgba(223, 199, 159, 0.55)';
+    ctx.lineWidth = 4;
+    ctx.strokeRect(12, 12, 296, 376);
+    ctx.fillStyle = '#DFC79F';
+    ctx.font = '700 18px monospace';
+    ctx.fillText('PEY MEDYA', 28, 56);
+    ctx.fillStyle = '#F7F5F0';
+    ctx.font = '800 26px "Poppins", sans-serif';
+    ctx.fillText(fallbackTitle || 'STÜDYO', 28, 210);
+
+    const tex = new T.CanvasTexture(c);
+    if (T.SRGBColorSpace) tex.colorSpace = T.SRGBColorSpace;
+
+    const src = window.PEY_STUDIO_FRAMES && window.PEY_STUDIO_FRAMES[key];
+    if (src) {
+      const img = new Image();
+      img.onload = () => {
+        ctx.drawImage(img, 0, 0, 320, 400);
+        tex.needsUpdate = true;
+      };
+      img.src = src;
+    }
+    return tex;
+  }
+
   /* --------------------------------------------------------------------------
-     2. THREE.JS RENDERER & STÜDYO AYDINLATMASI
+     2. THREE.JS RENDERER & OBSİDİAN SİNEMA AYDINLATMASI
      -------------------------------------------------------------------------- */
   const renderer = new T.WebGLRenderer({
     canvas,
@@ -146,14 +236,14 @@
     powerPreference: 'high-performance'
   });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setClearColor(0x000000, 0);
   renderer.setSize(sticky.clientWidth || 1440, sticky.clientHeight || 900, false);
   renderer.shadowMap.enabled = true;
   if (T.PCFSoftShadowMap) renderer.shadowMap.type = T.PCFSoftShadowMap;
   if (T.ACESFilmicToneMapping) renderer.toneMapping = T.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.15;
+  renderer.toneMappingExposure = 1.24;
 
   const scene = new T.Scene();
-  scene.background = new T.Color('#F6F4EF');
 
   if (T.PMREMGenerator && T.RoomEnvironment) {
     try {
@@ -169,16 +259,17 @@
   const viewCam = new T.PerspectiveCamera(32, 1.6, 0.1, 45);
   viewCam.position.set(0, 0, 9.0);
 
-  scene.add(new T.AmbientLight('#FAF8F3', 1.7));
-  scene.add(new T.HemisphereLight('#FFFFFF', '#DDD8CD', 1.35));
+  // 3 Nokta + Saç/Rim Stüdyo Aydınlatması (Siyah gövdeyi arka plandan bıçak gibi ayırır)
+  scene.add(new T.AmbientLight('#C8D6F8', 0.92));
+  scene.add(new T.HemisphereLight('#DCE8FF', '#090F22', 1.12));
 
-  const keyLight = new T.DirectionalLight('#FFFDF8', 3.0);
-  keyLight.position.set(5.2, 6.6, 6.2);
+  const keyLight = new T.DirectionalLight('#FFF5E4', 3.4);
+  keyLight.position.set(4.8, 6.2, 6.0);
   keyLight.castShadow = true;
   keyLight.shadow.mapSize.width = 1024;
   keyLight.shadow.mapSize.height = 1024;
   keyLight.shadow.camera.near = 0.5;
-  keyLight.shadow.camera.far = 20;
+  keyLight.shadow.camera.far = 22;
   keyLight.shadow.camera.left = -4.5;
   keyLight.shadow.camera.right = 4.5;
   keyLight.shadow.camera.top = 4.5;
@@ -186,22 +277,22 @@
   keyLight.shadow.bias = -0.0004;
   scene.add(keyLight);
 
-  const fillLight = new T.DirectionalLight('#EEF2FF', 1.35);
-  fillLight.position.set(-5.0, 2.2, 4.5);
-  scene.add(fillLight);
-
-  const rimLight = new T.DirectionalLight('#4868FF', 1.8);
-  rimLight.position.set(-5.4, 3.2, -3.0);
+  const rimLight = new T.DirectionalLight('#3C6BFF', 4.4);
+  rimLight.position.set(-5.2, 3.0, -2.8);
   scene.add(rimLight);
 
-  const floorBounce = new T.DirectionalLight('#EAE3D2', 1.0);
-  floorBounce.position.set(0, -5, 2.5);
-  scene.add(floorBounce);
+  const hairLight = new T.DirectionalLight('#F0D9AA', 2.6);
+  hairLight.position.set(1.5, 5.2, 2.2);
+  scene.add(hairLight);
 
-  // Xenon Flaş Duvar Aydınlatması
-  const wallFlashSpot = new T.SpotLight('#FFF8E8', 0, 28, Math.PI * 0.42, 0.55, 1.2);
+  const fillLight = new T.DirectionalLight('#9EB8FF', 1.45);
+  fillLight.position.set(-4.8, 1.4, 5.2);
+  scene.add(fillLight);
+
+  // Xenon Flaş Stüdyo Patlaması
+  const wallFlashSpot = new T.SpotLight('#FFF8E8', 0, 28, Math.PI * 0.44, 0.6, 1.2);
   wallFlashSpot.position.set(0, 0.6, 2.8);
-  wallFlashSpot.target.position.set(0, 0, -3.0);
+  wallFlashSpot.target.position.set(0, 0, -4.2);
   scene.add(wallFlashSpot);
   scene.add(wallFlashSpot.target);
 
@@ -209,35 +300,36 @@
   flashBurstPoint.position.set(0, 1.4, 1.5);
   scene.add(flashBurstPoint);
 
-  // Stüdyo Arka Duvarı
-  const wallMesh = new T.Mesh(
-    new T.PlaneGeometry(34, 20),
-    new T.MeshStandardMaterial({
-      map: createLightWallTexture(),
-      roughness: 0.94,
-      metalness: 0.02
+  // Sert yatay ufuk çizgisi oluşturmayan radyal stüdyo zemin halkası & yumuşak temas gölgesi
+  const stageRing = new T.Mesh(
+    new T.PlaneGeometry(5.6, 5.6),
+    new T.MeshBasicMaterial({
+      map: createStageFloorRingTexture(),
+      transparent: true,
+      opacity: 0.42,
+      blending: T.AdditiveBlending,
+      depthWrite: false
     })
   );
-  wallMesh.position.set(0, 0, -3.2);
-  wallMesh.receiveShadow = true;
-  scene.add(wallMesh);
+  stageRing.rotation.x = -Math.PI / 2;
+  stageRing.position.set(0, -1.70, 0);
+  scene.add(stageRing);
 
-  // Zemin Temas Gölgesi
   const contactPlane = new T.Mesh(
-    new T.PlaneGeometry(6.2, 4.2),
+    new T.PlaneGeometry(5.4, 3.8),
     new T.MeshBasicMaterial({
-      map: createSoftRadialTexture(15, 22, 42),
+      map: createSoftRadialTexture(2, 4, 10),
       transparent: true,
-      opacity: 0.34,
+      opacity: 0.55,
       depthWrite: false
     })
   );
   contactPlane.rotation.x = -Math.PI / 2;
-  contactPlane.position.set(0, -1.65, 0.2);
+  contactPlane.position.set(0, -1.69, 0.2);
   scene.add(contactPlane);
 
   /* --------------------------------------------------------------------------
-     3. GERÇEK 3D KAMERA RİGİ + BÖLÜM 4 & 5 STÜDYO DEKORLARI
+     3. GERÇEK 3D KAMERA + LENS EKSENİNE BAĞLI VOLUMETRİK IŞIK KONİSİ
      -------------------------------------------------------------------------- */
   const rig = window.PEY_BUILD_CAMERA_RIG(T, renderer, () => {
     window.__PEY_CAMERA_READY = true;
@@ -247,21 +339,232 @@
   const cameraImpulseGroup = rig.cameraImpulseGroup;
   scene.add(cameraRoot);
 
-  // Bölüm 4: "PEYDERPEY" Yükselen 4 Basamaklı Stüdyo Kaidesi (Sol tarafta kameranın altında)
-  const blocksGroup = new T.Group();
-  scene.add(blocksGroup);
+  // Lens ekseni boyunca ilerleyen 4 katmanlı yumuşak kenarlı volumetrik projeksiyon konisi
+  const beamGroup = new T.Group();
+  rig.lensAxisGroup.add(beamGroup);
+
+  const beamConeTex = createBeamConeTexture();
+  const beamLayerSpecs = [
+    { r: 2.35, h: 7.4, zOff: 1.50, color: '#7FA6FF', baseOp: 0.038 },
+    { r: 1.72, h: 7.0, zOff: 1.50, color: '#8CB4FF', baseOp: 0.056 },
+    { r: 1.18, h: 6.6, zOff: 1.48, color: '#BFD8FF', baseOp: 0.088 },
+    { r: 0.68, h: 5.8, zOff: 1.48, color: '#E8F2FF', baseOp: 0.135 }
+  ];
+  const beamLayers = beamLayerSpecs.map((sp) => {
+    const mat = new T.MeshBasicMaterial({
+      map: beamConeTex,
+      color: sp.color,
+      transparent: true,
+      opacity: sp.baseOp,
+      blending: T.AdditiveBlending,
+      depthWrite: false,
+      side: T.DoubleSide
+    });
+    const mesh = new T.Mesh(new T.ConeGeometry(sp.r, sp.h, 40, 1, true), mat);
+    mesh.rotation.x = -Math.PI / 2;
+    mesh.position.z = sp.zOff + sp.h / 2;
+    beamGroup.add(mesh);
+    return { mesh, mat, baseOp: sp.baseOp };
+  });
+  const outerCone = beamLayers[0].mesh;
+  const outerConeMat = beamLayers[0].mat;
+
+  // Anamorfik mercek çıkış parlaması
+  const flareStreakMat = new T.MeshBasicMaterial({
+    map: createAnamorphicFlareTexture(),
+    color: '#C7DCFF',
+    transparent: true,
+    opacity: 0.56,
+    blending: T.AdditiveBlending,
+    depthWrite: false,
+    side: T.DoubleSide
+  });
+  const lensFlareStreak = new T.Mesh(new T.PlaneGeometry(2.5, 0.24), flareStreakMat);
+  lensFlareStreak.position.z = 1.56;
+  beamGroup.add(lensFlareStreak);
+
+  const flareGlowMat = new T.MeshBasicMaterial({
+    map: createSoftRadialTexture(175, 208, 255),
+    transparent: true,
+    opacity: 0.42,
+    blending: T.AdditiveBlending,
+    depthWrite: false,
+    side: T.DoubleSide
+  });
+  const lensFlareGlow = new T.Mesh(new T.PlaneGeometry(1.15, 1.15), flareGlowMat);
+  lensFlareGlow.position.z = 1.55;
+  beamGroup.add(lensFlareGlow);
+
+  // Konik ışık içinde süzülen 110 adet stüdyo toz partikülü
+  const DUST_COUNT = 110;
+  const dustBasePos = new Float32Array(DUST_COUNT * 3);
+  const dustLivePos = new Float32Array(DUST_COUNT * 3);
+  const dustPhases = new Float32Array(DUST_COUNT);
+  for (let i = 0; i < DUST_COUNT; i++) {
+    const t = Math.random();
+    const z = 1.85 + t * 5.55;
+    const maxR = 0.24 + t * 1.45;
+    const r = Math.sqrt(Math.random()) * maxR;
+    const ang = Math.random() * Math.PI * 2;
+    const x = Math.cos(ang) * r;
+    const y = Math.sin(ang) * r;
+    dustBasePos[i * 3] = x;
+    dustBasePos[i * 3 + 1] = y;
+    dustBasePos[i * 3 + 2] = z;
+    dustLivePos[i * 3] = x;
+    dustLivePos[i * 3 + 1] = y;
+    dustLivePos[i * 3 + 2] = z;
+    dustPhases[i] = Math.random() * Math.PI * 2;
+  }
+  const dustGeo = new T.BufferGeometry();
+  const dustPosAttr = new T.BufferAttribute(dustLivePos, 3);
+  dustGeo.setAttribute('position', dustPosAttr);
+  const dustMat = new T.PointsMaterial({
+    map: createSoftRadialTexture(232, 240, 255),
+    size: 0.085,
+    color: '#E8F0FF',
+    transparent: true,
+    opacity: 0.55,
+    blending: T.AdditiveBlending,
+    depthWrite: false
+  });
+  const beamDust = new T.Points(dustGeo, dustMat);
+  beamGroup.add(beamDust);
+
+  // Lensle birlikte sahneyi tarayan gerçek Spotlight
+  const lensSpotLight = new T.SpotLight('#82AAFF', 42, 24, Math.PI * 0.26, 0.72, 1.15);
+  lensSpotLight.position.set(0, 0, 1.55);
+  lensSpotLight.target.position.set(0, 0, 8.5);
+  beamGroup.add(lensSpotLight);
+  beamGroup.add(lensSpotLight.target);
+
+  /* --------------------------------------------------------------------------
+     4. 3D CANLI ÇEKİM SETLERİ (SAHNE 02, 03, 04, 05)
+     -------------------------------------------------------------------------- */
+  const slateFrameMat = new T.MeshStandardMaterial({
+    color: '#0B1228',
+    roughness: 0.35,
+    metalness: 0.85
+  });
+  const goldTrimMat = new T.MeshStandardMaterial({
+    color: '#DFC79F',
+    roughness: 0.24,
+    metalness: 0.90
+  });
+  const cobaltAccentMat = new T.MeshStandardMaterial({
+    color: '#3C6BFF',
+    emissive: '#1832B8',
+    emissiveIntensity: 0.85,
+    roughness: 0.28,
+    metalness: 0.65
+  });
+
+  function create3DPosterFrame(key, title, wCard, hCard) {
+    const g = new T.Group();
+    const backing = new T.Mesh(
+      new T.RoundedBoxGeometry(wCard + 0.05, hCard + 0.06, 0.036, 2, 0.015),
+      slateFrameMat
+    );
+    g.add(backing);
+
+    const goldRim = new T.Mesh(
+      new T.BoxGeometry(wCard + 0.064, hCard + 0.074, 0.016),
+      goldTrimMat
+    );
+    goldRim.position.z = -0.006;
+    g.add(goldRim);
+
+    const tally = new T.Mesh(
+      new T.BoxGeometry(wCard * 0.36, 0.018, 0.042),
+      cobaltAccentMat
+    );
+    tally.position.set(0, hCard / 2 + 0.02, 0.004);
+    g.add(tally);
+
+    const tex = loadFrameTex(key, title);
+    const faceMat = new T.MeshBasicMaterial({ map: tex, transparent: true, opacity: 1 });
+    const face = new T.Mesh(new T.PlaneGeometry(wCard, hCard), faceMat);
+    face.position.z = 0.020;
+    g.add(face);
+    return { group: g, faceMat };
+  }
+
+  // SETPIECE 2 (Sahne 02): Kavisli 3D Stüdyo Storyboard Duvarı (Gerçek afişler)
+  const storyboardGroup = new T.Group();
+  scene.add(storyboardGroup);
+  const sbSpecs = [
+    { key: 'kadraj',    title: 'KADRAJ',    x: -0.92, y: 0.96, z: -1.45, ry: 0.36 },
+    { key: 'peyderpey', title: 'PEYDERPEY', x: -0.04, y: 1.08, z: -1.65, ry: 0.14 },
+    { key: 'hizmet360', title: '360°',      x: -1.80, y: 0.90, z: -1.18, ry: 0.54 }
+  ];
+  const storyboardCards = sbSpecs.map((spec) => {
+    const card = create3DPosterFrame(spec.key, spec.title, 0.74, 0.925);
+    card.group.position.set(spec.x, spec.y, spec.z);
+    card.group.rotation.y = spec.ry;
+    card.baseY = spec.y;
+    card.baseZ = spec.z;
+    storyboardGroup.add(card.group);
+    return card;
+  });
+
+  // SETPIECE 3 (Sahne 03): Optik Hedefleme Nişangah Düzlemleri (Işık koridoru içi)
+  const reticleGroup = new T.Group();
+  beamGroup.add(reticleGroup);
+
+  const reticleCobaltMat = new T.MeshBasicMaterial({
+    color: '#5C88FF',
+    transparent: true,
+    opacity: 0,
+    blending: T.AdditiveBlending,
+    depthWrite: false
+  });
+  const reticleGoldMat = new T.MeshBasicMaterial({
+    color: '#DFC79F',
+    transparent: true,
+    opacity: 0,
+    blending: T.AdditiveBlending,
+    depthWrite: false
+  });
+
+  const reticleSpecs = [
+    { z: 2.15, r: 0.56, tube: 0.008, mat: reticleCobaltMat, speed: 0.55 },
+    { z: 2.90, r: 0.78, tube: 0.007, mat: reticleGoldMat,   speed: -0.42 },
+    { z: 3.70, r: 1.02, tube: 0.009, mat: reticleCobaltMat, speed: 0.32 }
+  ];
+  const reticleRings = reticleSpecs.map((rs, idx) => {
+    const rg = new T.Group();
+    rg.position.z = rs.z;
+    const ring = new T.Mesh(new T.TorusGeometry(rs.r, rs.tube, 10, 64), rs.mat);
+    rg.add(ring);
+    for (let k = 0; k < 4; k++) {
+      const ang = (k / 4) * Math.PI * 2 + idx * 0.35;
+      const tick = new T.Mesh(new T.BoxGeometry(0.10, 0.012, 0.012), rs.mat);
+      tick.position.set(Math.cos(ang) * rs.r, Math.sin(ang) * rs.r, 0);
+      tick.rotation.z = ang;
+      rg.add(tick);
+    }
+    reticleGroup.add(rg);
+    return { group: rg, speed: rs.speed };
+  });
+
+  // SETPIECE 4 (Sahne 04): "PEYDERPEY" Mimarisi + Altın Yükseliş Eğrisi + Kristal Küre
+  const peyderpeyGroup = new T.Group();
+  scene.add(peyderpeyGroup);
+
   const stepSpecs = [
-    { num: '01', label: 'FİKİR',     h: 0.42, x: -0.96, matColor: '#EAE6DD' },
-    { num: '02', label: 'STRATEJİ',  h: 0.68, x: -0.32, matColor: '#E2DDD2' },
-    { num: '03', label: 'MARKA',     h: 0.96, x:  0.32, matColor: '#FFFFFF' },
-    { num: '04', label: 'SEVİYE',    h: 1.26, x:  0.96, matColor: '#1832B8', isCobalt: true }
+    { num: '01', label: 'FİKİR',     h: 0.44, x: -0.96, isCobalt: false },
+    { num: '02', label: 'STRATEJİ',  h: 0.72, x: -0.32, isCobalt: false },
+    { num: '03', label: 'MARKA',     h: 1.02, x:  0.32, isCobalt: false },
+    { num: '04', label: 'SEVİYE',    h: 1.34, x:  0.96, isCobalt: true  }
   ];
   const stepMeshes = stepSpecs.map((s) => {
     const g = new T.Group();
     const blockMat = new T.MeshStandardMaterial({
-      color: s.matColor,
-      roughness: s.isCobalt ? 0.28 : 0.65,
-      metalness: s.isCobalt ? 0.35 : 0.08
+      color: s.isCobalt ? '#1832B8' : '#0E162E',
+      emissive: s.isCobalt ? '#122994' : '#080E20',
+      emissiveIntensity: s.isCobalt ? 0.65 : 0.25,
+      roughness: s.isCobalt ? 0.26 : 0.42,
+      metalness: s.isCobalt ? 0.48 : 0.62
     });
     const body = new T.Mesh(new T.RoundedBoxGeometry(0.56, s.h, 0.62, 3, 0.04), blockMat);
     body.position.y = s.h / 2;
@@ -271,63 +574,113 @@
 
     const trim = new T.Mesh(
       new T.BoxGeometry(0.58, 0.025, 0.64),
-      new T.MeshStandardMaterial({ color: '#d9bd82', roughness: 0.25, metalness: 0.88 })
+      goldTrimMat
     );
-    trim.position.y = s.h - 0.03;
+    trim.position.y = s.h - 0.025;
     g.add(trim);
 
     const plaque = new T.Mesh(
       new T.PlaneGeometry(0.46, 0.23),
-      new T.MeshBasicMaterial({ map: createStepPlaqueTexture(s.num, s.label) })
+      new T.MeshBasicMaterial({ map: createStepPlaqueTexture(s.num, s.label, s.isCobalt) })
     );
     plaque.position.set(0, Math.max(0.18, s.h - 0.20), 0.315);
     g.add(plaque);
 
     g.position.set(s.x, 0, 0);
-    blocksGroup.add(g);
+    peyderpeyGroup.add(g);
     return g;
   });
 
-  // Bölüm 5: 360° Pirinç & Kobalt Yörünge Halkaları (Sağ tarafta kamerayı çevreler)
-  const ringsGroup = new T.Group();
-  scene.add(ringsGroup);
+  // Altın yükseliş eğrisi (TubeGeometry) & iridisan kristal küre (post-peyderpey.jpg ilhamlı)
+  const curvePath = new T.QuadraticBezierCurve3(
+    new T.Vector3(-1.35, 0.26, 0.34),
+    new T.Vector3(-0.05, 0.72, 0.46),
+    new T.Vector3(1.16, 1.72, 0.14)
+  );
+  const goldCurveMat = new T.MeshStandardMaterial({
+    color: '#F2DCAD',
+    emissive: '#A68452',
+    emissiveIntensity: 0.75,
+    roughness: 0.2,
+    metalness: 0.92,
+    transparent: true,
+    opacity: 0.95
+  });
+  const goldCurveMesh = new T.Mesh(new T.TubeGeometry(curvePath, 44, 0.024, 10, false), goldCurveMat);
+  peyderpeyGroup.add(goldCurveMesh);
+
+  const crystalSphere = new T.Mesh(
+    new T.SphereGeometry(0.24, 28, 28),
+    new T.MeshPhysicalMaterial({
+      color: '#4F7BFF',
+      emissive: '#1832B8',
+      emissiveIntensity: 0.35,
+      roughness: 0.04,
+      metalness: 0.15,
+      clearcoat: 1.0,
+      clearcoatRoughness: 0.02,
+      iridescence: 1.0,
+      iridescenceIOR: 1.45,
+      transparent: true,
+      opacity: 0.90
+    })
+  );
+  crystalSphere.position.set(0.96, 1.82, 0.16);
+  peyderpeyGroup.add(crystalSphere);
+
+  // SETPIECE 5 (Sahne 05): 360° Yörünge Ekosistemi + 4 Kampanya Ekranı
+  const orbitGroup = new T.Group();
+  scene.add(orbitGroup);
+
   const ringMatGold = new T.MeshStandardMaterial({
-    color: '#D4B476',
+    color: '#DFC79F',
+    emissive: '#7A5E35',
+    emissiveIntensity: 0.45,
     roughness: 0.22,
     metalness: 0.9,
     transparent: true,
     opacity: 0
   });
   const ringMatCobalt = new T.MeshStandardMaterial({
-    color: '#1832B8',
+    color: '#4876FF',
+    emissive: '#1832B8',
+    emissiveIntensity: 0.65,
     roughness: 0.28,
     metalness: 0.72,
     transparent: true,
     opacity: 0
   });
-  const ringOuter = new T.Mesh(new T.TorusGeometry(1.58, 0.015, 16, 108), ringMatGold);
-  const ringInner = new T.Mesh(new T.TorusGeometry(1.30, 0.012, 16, 96), ringMatCobalt);
-  ringsGroup.add(ringOuter, ringInner);
+  const ringOuter = new T.Mesh(new T.TorusGeometry(1.52, 0.015, 16, 108), ringMatGold);
+  const ringInner = new T.Mesh(new T.TorusGeometry(1.24, 0.012, 16, 96), ringMatCobalt);
+  orbitGroup.add(ringOuter, ringInner);
 
-  const ringNodes = [];
-  for (let i = 0; i < 6; i++) {
-    const a = (i / 6) * Math.PI * 2;
-    const node = new T.Mesh(new T.SphereGeometry(0.044, 12, 12), i % 2 === 0 ? ringMatGold : ringMatCobalt);
-    node.position.set(Math.cos(a) * 1.58, Math.sin(a) * 1.58, 0);
-    ringOuter.add(node);
-    ringNodes.push(node);
-  }
+  const orbitTilesGroup = new T.Group();
+  orbitGroup.add(orbitTilesGroup);
+  const orbitFrameSpecs = [
+    { key: 'hizmet360', title: '360°' },
+    { key: 'meta',      title: 'META' },
+    { key: 'yazilim',   title: 'YAZILIM' },
+    { key: 'peyderpey', title: 'PEY' }
+  ];
+  const orbitTiles = orbitFrameSpecs.map((spec) => {
+    const tile = create3DPosterFrame(spec.key, spec.title, 0.44, 0.55);
+    orbitTilesGroup.add(tile.group);
+    return tile;
+  });
 
   /* --------------------------------------------------------------------------
-     4. EKRAN BOYUTU, SCROLL ENVELOPE VE HİÇBİR ÇAKIŞMA OLMAYAN KEYFRAME SİSTEMİ
+     5. EKRAN BOYUTU, SCROLL ENVELOPE VE YÖNETMEN KAMERA KEYFRAME'LERİ
      -------------------------------------------------------------------------- */
   let w = 1440, h = 900, isMobile = false;
+  let lastAppliedFov = 32;
+
   function handleResize() {
     w = sticky.clientWidth || window.innerWidth;
     h = sticky.clientHeight || window.innerHeight;
     isMobile = w < 780;
     renderer.setSize(w, h, false);
     viewCam.fov = isMobile ? 42 : 32;
+    lastAppliedFov = viewCam.fov;
     viewCam.aspect = w / Math.max(1, h);
     viewCam.updateProjectionMatrix();
   }
@@ -340,9 +693,11 @@
   let smoothScrollP = 0;
   let scrollVelocity = 0;
   let activeChapter = 0;
+  let setpieceActive = 'hero';
 
   let recoilZ = 0;
   let recoilRX = 0;
+  let beamFlashBoost = 0;
 
   let introStart = performance.now();
   let lastFrameNow = introStart;
@@ -374,18 +729,32 @@
     if (siteNav) siteNav.classList.add('is-revealed');
   }
 
+  function showTakeToast(num) {
+    if (!takeToast) return;
+    clearTimeout(takeToastTimer);
+    takeToast.textContent = `TAKE ${String(num).padStart(2, '0')} · KARE KAYDEDİLDİ · 24FPS RAW`;
+    takeToast.classList.add('is-visible');
+    takeToastTimer = setTimeout(() => {
+      takeToast.classList.remove('is-visible');
+    }, 2100);
+  }
+
   function fireFlash(cycleSlogan) {
     flashTime = performance.now();
     initialFlashFired = true;
 
     recoilZ = -0.15;
     recoilRX = -0.055;
+    beamFlashBoost = 1.0;
 
     if (window.PEY_MOTION && window.PEY_MOTION.pulseViewfinder) {
       window.PEY_MOTION.pulseViewfinder();
     }
 
     if (cycleSlogan) {
+      takeCount += 1;
+      showTakeToast(takeCount);
+
       sloganIdx = (sloganIdx + 1) % SLOGANS.length;
       const targets = [wallKicker, wallHeadline, wallSub].filter(Boolean);
       if (!REDUCE && window.gsap && targets.length) {
@@ -417,12 +786,14 @@
       revealStageUI();
     } else {
       clearTimeout(revealTimer);
-      revealTimer = setTimeout(revealStageUI, 360);
+      revealTimer = setTimeout(revealStageUI, 340);
     }
   }
 
   function replayIntro() {
     clearTimeout(revealTimer);
+    clearTimeout(takeToastTimer);
+    if (takeToast) takeToast.classList.remove('is-visible');
     sloganIdx = 0;
     setSlogan(0);
     initialFlashFired = false;
@@ -440,6 +811,9 @@
   if (REDUCE) revealStageUI();
   if (flashBtn) flashBtn.addEventListener('click', () => fireFlash(true));
   if (replayBtn) replayBtn.addEventListener('click', replayIntro);
+  if (flashVeil) {
+    flashVeil.addEventListener('animationend', () => flashVeil.classList.remove('is-flashing'));
+  }
 
   function computeScrollProgress() {
     const rect = track.getBoundingClientRect();
@@ -515,11 +889,10 @@
     pointerY = -(((e.clientY - r.top) / r.height) * 2 - 1);
   }, { passive: true });
 
-  // Her bölümün SADECE kendi platosunda görünmesini sağlayan katı scroll zarfları.
-  // Geçiş koridorlarında ([0.15..0.22], [0.38..0.45], [0.61..0.68], [0.83..0.88]) TÜM paneller alfa=0'dır.
+  // Her bölümün sadece kendi platosunda görünmesini sağlayan katı scroll zarfları
   const PANEL_ENVELOPES = [
-    { in0: 0.00, in1: 0.00, out0: 0.11, out1: 0.15 }, // Ch 1: Kadraj (Sol)
-    { in0: 0.22, in1: 0.25, out0: 0.35, out1: 0.38 }, // Ch 2: Optik (Sağ)
+    { in0: 0.00, in1: 0.00, out0: 0.11, out1: 0.15 }, // Ch 1: Motor (Sol)
+    { in0: 0.22, in1: 0.25, out0: 0.35, out1: 0.38 }, // Ch 2: Prodüksiyon (Sağ)
     { in0: 0.45, in1: 0.48, out0: 0.58, out1: 0.61 }, // Ch 3: Strateji (Sol)
     { in0: 0.68, in1: 0.71, out0: 0.80, out1: 0.83 }, // Ch 4: Peyderpey (Sağ)
     { in0: 0.88, in1: 0.91, out0: 1.10, out1: 1.20 }  // Ch 5: 360° Güç (Sol)
@@ -536,11 +909,6 @@
 
   let lastHudCh = -1;
   const panelAlphas = [0, 0, 0, 0, 0];
-  const scrollHint = document.getElementById('scrollHint');
-  const rimCobalt = new T.Color('#4868FF');
-  const rimGold = new T.Color('#DFC79F');
-  const rimVibrant = new T.Color('#3858FF');
-  let lastAppliedFov = viewCam.fov;
 
   function updateHUDAndPanels(p, introTextGate) {
     let ch = 0;
@@ -599,37 +967,37 @@
     });
   }
 
-  // Masaüstü ve mobil için plato-kilitlemeli kamera keyframe'leri
+  // Yönetmen Kamera Keyframe'leri (Lens daima sahne metnine ve setlere yönelir)
   function getTimelinePose(p) {
     const kfs = isMobile
       ? [
-          { p: 0.00, x:  0.00, y: 0.92, z: -0.35, s: 0.48, rx: 0.06, ry: -0.22, rz:  0.00 },
-          { p: 0.14, x:  0.00, y: 0.92, z: -0.35, s: 0.48, rx: 0.06, ry: -0.22, rz:  0.00 },
-          { p: 0.23, x: -0.28, y: 0.95, z: -0.45, s: 0.42, rx: 0.12, ry:  0.56, rz: -0.02 },
-          { p: 0.37, x: -0.28, y: 0.95, z: -0.45, s: 0.42, rx: 0.12, ry:  0.56, rz: -0.02 },
-          { p: 0.46, x:  0.05, y: 0.88, z: -0.25, s: 0.48, rx: 0.32, ry: -0.34, rz: -0.04 },
-          { p: 0.60, x:  0.05, y: 0.88, z: -0.25, s: 0.48, rx: 0.32, ry: -0.34, rz: -0.04 },
-          { p: 0.68, x: -0.05, y: 1.15, z: -0.40, s: 0.43, rx: 0.08, ry:  0.52, rz:  0.02 },
-          { p: 0.82, x: -0.05, y: 1.15, z: -0.40, s: 0.43, rx: 0.08, ry:  0.52, rz:  0.02 },
-          { p: 0.89, x:  0.00, y: 0.92, z: -0.30, s: 0.48, rx: 0.06, ry: -0.28, rz:  0.00 },
-          { p: 1.00, x:  0.00, y: 0.92, z: -0.30, s: 0.48, rx: 0.06, ry: -0.18, rz:  0.00 }
+          { p: 0.00, x:  0.14, y: 0.96, z: -0.35, s: 0.45, rx: 0.16, ry: -0.58, rz:  0.00 },
+          { p: 0.14, x:  0.14, y: 0.96, z: -0.35, s: 0.45, rx: 0.16, ry: -0.58, rz:  0.00 },
+          { p: 0.23, x: -0.18, y: 0.98, z: -0.38, s: 0.44, rx: 0.18, ry:  0.60, rz: -0.01 },
+          { p: 0.37, x: -0.18, y: 0.98, z: -0.38, s: 0.44, rx: 0.18, ry:  0.60, rz: -0.01 },
+          { p: 0.46, x:  0.16, y: 0.94, z: -0.32, s: 0.45, rx: 0.26, ry: -0.56, rz: -0.02 },
+          { p: 0.60, x:  0.16, y: 0.94, z: -0.32, s: 0.45, rx: 0.26, ry: -0.56, rz: -0.02 },
+          { p: 0.68, x: -0.14, y: 1.12, z: -0.40, s: 0.42, rx: 0.12, ry:  0.54, rz:  0.01 },
+          { p: 0.82, x: -0.14, y: 1.12, z: -0.40, s: 0.42, rx: 0.12, ry:  0.54, rz:  0.01 },
+          { p: 0.89, x:  0.12, y: 0.96, z: -0.34, s: 0.44, rx: 0.16, ry: -0.52, rz:  0.00 },
+          { p: 1.00, x:  0.12, y: 0.96, z: -0.34, s: 0.44, rx: 0.16, ry: -0.46, rz:  0.00 }
         ]
       : [
-          // Ch 1 Sağ taraf (Panel 0 Solda)
-          { p: 0.00, x:  1.95, y: -0.24, z:  0.00, s: 0.68, rx: 0.06, ry: -0.42, rz:  0.00 },
-          { p: 0.14, x:  1.95, y: -0.24, z:  0.00, s: 0.68, rx: 0.06, ry: -0.42, rz:  0.00 },
-          // Corridor 0->1 -> Ch 2 Sol taraf (Panel 1 Sağda, Optik Ayrışma)
-          { p: 0.23, x: -2.14, y: -0.12, z: -0.10, s: 0.54, rx: 0.10, ry:  0.60, rz: -0.02 },
-          { p: 0.37, x: -2.14, y: -0.12, z: -0.10, s: 0.54, rx: 0.10, ry:  0.60, rz: -0.02 },
-          // Corridor 1->2 -> Ch 3 Sağ taraf (Panel 2 Solda, Üst Kadranlar)
-          { p: 0.46, x:  1.92, y: -0.28, z:  0.12, s: 0.68, rx: 0.30, ry: -0.38, rz: -0.04 },
-          { p: 0.60, x:  1.92, y: -0.28, z:  0.12, s: 0.68, rx: 0.30, ry: -0.38, rz: -0.04 },
-          // Corridor 2->3 -> Ch 4 Sol taraf (Panel 3 Sağda, Peyderpey Bloklar)
-          { p: 0.68, x: -1.96, y:  0.16, z:  0.04, s: 0.58, rx: 0.06, ry:  0.50, rz:  0.02 },
-          { p: 0.82, x: -1.96, y:  0.16, z:  0.04, s: 0.58, rx: 0.06, ry:  0.50, rz:  0.02 },
-          // Corridor 3->4 -> Ch 5 Sağ taraf (Panel 4 Solda, 360° Halkalar)
-          { p: 0.89, x:  1.92, y: -0.24, z:  0.04, s: 0.64, rx: 0.05, ry: -0.34, rz:  0.00 },
-          { p: 1.00, x:  1.92, y: -0.24, z:  0.04, s: 0.64, rx: 0.05, ry: -0.20, rz:  0.00 }
+          // Ch 1: Kamera Sağda, Lens SOLA (Ana Slogana) Nişan Alır
+          { p: 0.00, x:  2.24, y: -0.18, z: -0.08, s: 0.62, rx: 0.05, ry: -0.82, rz:  0.00 },
+          { p: 0.14, x:  2.24, y: -0.18, z: -0.08, s: 0.62, rx: 0.05, ry: -0.82, rz:  0.00 },
+          // Ch 2: Kamera Solda, Lens SAĞA (Prodüksiyon & Storyboard) Çevrilir
+          { p: 0.23, x: -2.26, y: -0.22, z: -0.08, s: 0.60, rx: 0.05, ry:  0.84, rz: -0.01 },
+          { p: 0.37, x: -2.26, y: -0.22, z: -0.08, s: 0.60, rx: 0.05, ry:  0.84, rz: -0.01 },
+          // Ch 3: Vinç Çekimi Sağda, Lens Aşağı-SOLA (Strateji) Bakar
+          { p: 0.46, x:  2.24, y:  0.04, z: -0.04, s: 0.60, rx: 0.24, ry: -0.84, rz: -0.03 },
+          { p: 0.60, x:  2.24, y:  0.04, z: -0.04, s: 0.60, rx: 0.24, ry: -0.84, rz: -0.03 },
+          // Ch 4: Alt Açı Solda, Lens Yukarı-SAĞA (Peyderpey) Çeker
+          { p: 0.68, x: -2.24, y:  0.22, z: -0.06, s: 0.56, rx: -0.04, ry: 0.80, rz:  0.02 },
+          { p: 0.82, x: -2.24, y:  0.22, z: -0.06, s: 0.56, rx: -0.04, ry: 0.80, rz:  0.02 },
+          // Ch 5: 360° Final Sağda, Lens SOLA (360° Güç) Bakar
+          { p: 0.89, x:  2.22, y: -0.14, z: -0.06, s: 0.58, rx: 0.04, ry: -0.78, rz:  0.00 },
+          { p: 1.00, x:  2.22, y: -0.14, z: -0.06, s: 0.58, rx: 0.04, ry: -0.70, rz:  0.00 }
         ];
 
     for (let i = 0; i < kfs.length - 1; i++) {
@@ -652,14 +1020,14 @@
   }
 
   /* --------------------------------------------------------------------------
-     5. KUSURSUZ 60FPS DÖNGÜSÜ & HATA AYIKLAMA METRİKLERİ
+     6. EKRAN SINIR DOĞRULAMA & DÖNGÜ
      -------------------------------------------------------------------------- */
   const cornerVec = new T.Vector3();
   function getCameraScreenBounds() {
     cameraRoot.updateMatrixWorld(true);
     const xs = [-1.76, 1.28];
     const ys = [-0.92, 1.50];
-    const zs = [-0.90, 2.08 + explodeT * 2.66];
+    const zs = [-0.90, 2.08];
     let minX = 1e9, maxX = -1e9, minY = 1e9, maxY = -1e9;
     for (let ix = 0; ix < 2; ix++) {
       for (let iy = 0; iy < 2; iy++) {
@@ -677,7 +1045,6 @@
     return { left: minX, right: maxX, top: minY, bottom: maxY };
   }
 
-  let explodeT = 0;
   let inView = true;
   if ('IntersectionObserver' in window) {
     new IntersectionObserver(([en]) => {
@@ -686,16 +1053,16 @@
     }, { threshold: 0.01 }).observe(track);
   }
 
-  // Render anlık sahne + DOM katmanlarını PNG DataURL olarak çıkarır (otomatik görsel test için)
   function captureCompositePng() {
     renderer.render(scene, viewCam);
     const out = document.createElement('canvas');
     out.width = w;
     out.height = h;
     const ctx = out.getContext('2d');
+    ctx.fillStyle = '#060A16';
+    ctx.fillRect(0, 0, w, h);
     ctx.drawImage(canvas, 0, 0, w, h);
 
-    // Görünür .chapter-box metin kartlarını çiz
     panels.forEach((pEl, idx) => {
       const op = panelAlphas[idx];
       if (op <= 0.02) return;
@@ -705,65 +1072,44 @@
       ctx.save();
       ctx.globalAlpha = op;
       if (box.classList.contains('editorial-glass')) {
-        ctx.fillStyle = 'rgba(255,255,255,0.88)';
-        ctx.strokeStyle = 'rgba(11,18,40,0.14)';
+        ctx.fillStyle = 'rgba(9, 15, 34, 0.86)';
+        ctx.strokeStyle = 'rgba(223, 199, 159, 0.24)';
         ctx.lineWidth = 1.5;
         ctx.fillRect(r.left, r.top, r.width, r.height);
         ctx.strokeRect(r.left, r.top, r.width, r.height);
       } else {
-        ctx.strokeStyle = 'rgba(24,50,184,0.22)';
+        ctx.strokeStyle = 'rgba(223, 199, 159, 0.25)';
         ctx.setLineDash([4, 4]);
         ctx.strokeRect(r.left, r.top, r.width, r.height);
         ctx.setLineDash([]);
       }
-      // Başlık & metin önizlemesini gerçek DOM eleman konumlarına göre bas
       const kicker = box.querySelector('.chapter-kicker');
       const hEl = box.querySelector('.wall-headline');
       const lead = box.querySelector('.chapter-lead');
       if (kicker) {
         const kr = kicker.getBoundingClientRect();
-        ctx.fillStyle = '#1832B8';
+        ctx.fillStyle = '#8FB4FF';
         ctx.font = '700 11px sans-serif';
         ctx.fillText(kicker.textContent.trim(), kr.left, kr.bottom - 2);
       }
       if (hEl) {
         const hr = hEl.getBoundingClientRect();
-        ctx.fillStyle = '#0B1228';
-        ctx.font = isMobile ? '800 22px sans-serif' : '800 36px sans-serif';
+        ctx.fillStyle = '#F7F5F0';
+        ctx.font = isMobile ? '800 22px sans-serif' : '800 34px sans-serif';
         const lines = (hEl.innerText || '').split('\n');
         lines.forEach((ln, li) => {
-          ctx.fillText(ln.trim(), hr.left, hr.top + 32 + li * (isMobile ? 26 : 42));
+          ctx.fillText(ln.trim(), hr.left, hr.top + 32 + li * (isMobile ? 26 : 40));
         });
       }
       if (lead) {
         const lr = lead.getBoundingClientRect();
-        ctx.fillStyle = '#3F4760';
+        ctx.fillStyle = '#C4CFE6';
         ctx.font = '400 13px sans-serif';
         ctx.fillText((lead.textContent || '').trim().slice(0, 68), lr.left, lr.top + 14);
       }
       ctx.restore();
     });
 
-    // Üst ve alt HUD şerit sınırlarını görsel kontrol için çiz
-    if (sticky.classList.contains('is-revealed')) {
-      const topHud = document.querySelector('.chapter-hud-top');
-      const botHud = document.querySelector('.chapter-hud-bottom');
-      if (topHud) {
-        const tr = topHud.getBoundingClientRect();
-        ctx.fillStyle = 'rgba(246,244,239,0.86)';
-        ctx.fillRect(0, tr.top - 6, w, tr.height + 12);
-        ctx.fillStyle = '#0B1228';
-        ctx.font = '600 12px sans-serif';
-        ctx.fillText(`0${activeChapter + 1} / 05 · ${CHAPTERS[activeChapter].name}`, 60, tr.top + 20);
-      }
-      if (botHud) {
-        const br = botHud.getBoundingClientRect();
-        ctx.fillStyle = 'rgba(11,18,40,0.06)';
-        ctx.fillRect(60, br.top, w - 120, br.height);
-      }
-    }
-
-    // Kameranın ekran sınırlayıcı çerçevesini ince yeşil kesikli çizgiyle doğrula
     const cb = getCameraScreenBounds();
     if (cb) {
       ctx.strokeStyle = 'rgba(16, 185, 129, 0.55)';
@@ -774,23 +1120,30 @@
     return out.toDataURL('image/png');
   }
 
-  // Test ve hata ayıklama API'si (Otomatik sınır ve çakışma doğrulaması için)
   window.__PEY_DEBUG = {
     getState: () => ({
       smoothScrollP,
       targetScrollP,
-      explodeT,
       activeChapter,
       initialFlashFired,
       panelAlphas: [...panelAlphas],
       cameraBounds: getCameraScreenBounds(),
-      viewport: { w, h, isMobile }
+      viewport: { w, h, isMobile },
+      beamActive: beamLayers.some((l) => l.mesh.visible && l.mat.opacity > 0.05),
+      cameraYaw: cameraRoot.rotation.y,
+      takeCount,
+      setpieceActive
     }),
     forceSettle: (pVal, elapsedOverrideMs) => {
       waitingForPreloader = false;
       if (window.PEY_MOTION && window.PEY_MOTION.dismissOverlays) {
         window.PEY_MOTION.dismissOverlays();
       }
+      if (flashVeil) flashVeil.classList.remove('is-flashing');
+      flashTime = -999;
+      beamFlashBoost = 0;
+      recoilZ = 0;
+      recoilRX = 0;
       document.documentElement.classList.add('is-settling');
       smoothScrollP = pVal;
       targetScrollP = pVal;
@@ -812,6 +1165,18 @@
     },
     captureCompositePng
   };
+
+  // Bölüm bazlı ışık & ışın renk paletleri
+  const cHero = new T.Color('#82AAFF');
+  const cProd = new T.Color('#6E9AFF');
+  const cStrat = new T.Color('#3F72FF');
+  const cPey = new T.Color('#EED29A');
+  const cOrbit = new T.Color('#A8C4FF');
+  const activeBeamColor = new T.Color('#82AAFF');
+
+  const rimCobalt = new T.Color('#3C6BFF');
+  const rimGold = new T.Color('#DFC79F');
+  const rimVibrant = new T.Color('#4E82FF');
 
   let rafId = 0;
   function tick(now, manualStep) {
@@ -840,23 +1205,22 @@
     const rawVel = (smoothScrollP - prevP) / dt;
     scrollVelocity = Math.max(-1.2, Math.min(1.2, rawVel * 0.18));
 
-    if (!REDUCE && !waitingForPreloader && !initialFlashFired && elapsed >= 0.88 && targetScrollP < 0.02) {
+    if (!REDUCE && !waitingForPreloader && !initialFlashFired && elapsed >= 0.85 && targetScrollP < 0.02) {
       fireFlash(false);
     }
 
     const p = smoothScrollP;
-    const heroSettledT = REDUCE ? 1 : smoothstep(0.92, 1.92, elapsed);
+    const heroSettledT = REDUCE ? 1 : smoothstep(0.90, 1.88, elapsed);
     const introInT = REDUCE ? 1 : smoothstep(0.0, 0.70, elapsed);
-    const introTextGate = REDUCE ? 1 : smoothstep(0.70, 0.98, heroSettledT);
+    const introTextGate = REDUCE ? 1 : smoothstep(0.68, 0.98, heroSettledT);
 
-    // Sürekli & kesintisiz blend: scroll erken yapılırsa asla atlama olmaz
     const introPose = {
-      x: isMobile ? 0 : -0.10,
-      y: isMobile ? 0.10 : -0.16,
-      z: isMobile ? 0.14 : 0.60,
-      s: isMobile ? 0.74 : 0.92,
-      rx: lerp(0.06, 0.02, introInT),
-      ry: lerp(0.18, -0.08, introInT),
+      x: 0,
+      y: isMobile ? 0.14 : -0.10,
+      z: isMobile ? 0.16 : 0.72,
+      s: isMobile ? 0.70 : 0.88,
+      rx: lerp(0.06, 0.03, introInT),
+      ry: lerp(0.14, -0.05, introInT),
       rz: 0
     };
     const timelinePose = getTimelinePose(p);
@@ -870,50 +1234,93 @@
     const curRY = lerp(introPose.ry, timelinePose.ry, effectiveBlend);
     const curRZ = lerp(introPose.rz, timelinePose.rz, effectiveBlend);
 
-    // --- BÖLÜM 02: OPTİK AYRIŞMA (p=0.38 öncesi tamamen kapanır) ---
-    const openEnv = smoothstep(0.19, 0.27, p);
-    const closeEnv = 1 - smoothstep(0.33, 0.385, p);
-    explodeT = clamp01(openEnv * closeEnv);
-    rig.setExplode(explodeT, nowSec);
+    // Daima bütün lens (parça dağılımı yok), canlı kadran hareketi
+    rig.setExplode(0, nowSec);
+    rig.setDialSpin(p * Math.PI * 4.0);
 
-    // --- BÖLÜM 03: ÜST KADRAN DÖNÜŞÜ ---
-    rig.setDialSpin(p * Math.PI * 3.5);
-
-    // --- BÖLÜM 04: YÜKSELEN PEYDERPEY BLOKLARI ---
-    const blocksVisT = smoothstep(0.63, 0.71, p) * (1 - smoothstep(0.81, 0.86, p));
-    blocksGroup.visible = blocksVisT > 0.01;
-    if (blocksGroup.visible) {
-      blocksGroup.position.set(
-        isMobile ? 0.0 : -1.96,
-        isMobile ? -0.32 : -1.78,
-        -0.15
-      );
-      blocksGroup.scale.setScalar(isMobile ? 0.54 : 0.78);
-      blocksGroup.rotation.y = 0.22 + smoothPX * 0.04;
-      stepMeshes.forEach((m, idx) => {
-        const stagger = smoothstep(idx * 0.14, 0.45 + idx * 0.14, blocksVisT);
-        m.position.y = lerp(-2.4, 0, stagger);
+    // --- SETPIECE 2: 3D STÜDYO STORYBOARD DUVARI (Sahne 02) ---
+    const sbVisT = smoothstep(0.19, 0.26, p) * (1 - smoothstep(0.35, 0.41, p));
+    storyboardGroup.visible = sbVisT > 0.01;
+    if (storyboardGroup.visible) {
+      storyboardGroup.position.set(isMobile ? 0.85 : 0.0, isMobile ? -0.35 : 0.0, 0);
+      storyboardGroup.scale.setScalar(isMobile ? 0.48 : 1.0);
+      storyboardCards.forEach((card, idx) => {
+        const stag = smoothstep(idx * 0.12, 0.55 + idx * 0.12, sbVisT);
+        card.group.position.y = lerp(card.baseY - 0.8, card.baseY, stag) + Math.sin(nowSec * 1.4 + idx * 1.3) * 0.035;
+        card.group.position.z = card.baseZ + (1 - stag) * -0.4;
+        card.faceMat.opacity = stag;
       });
     }
 
-    // --- BÖLÜM 05: 360° YÖRÜNGE HALKALARI ---
-    const ringsVisT = smoothstep(0.84, 0.91, p);
-    ringsGroup.visible = ringsVisT > 0.01;
-    if (ringsGroup.visible) {
-      ringsGroup.position.set(curX, curY + 0.08, curZ + 0.10);
-      ringsGroup.scale.setScalar(Math.max(0.01, ringsVisT * (isMobile ? 0.62 : 0.92)));
-      ringMatGold.opacity = ringsVisT * 0.82;
-      ringMatCobalt.opacity = ringsVisT * 0.72;
-      ringOuter.rotation.set(1.22 + Math.sin(nowSec * 0.6) * 0.06, 0.18, nowSec * 0.30);
-      ringInner.rotation.set(1.76, -0.22 + Math.cos(nowSec * 0.5) * 0.06, -nowSec * 0.42);
+    // --- SETPIECE 3: OPTİK HEDEFLEME NİŞANGAHLARI (Sahne 03) ---
+    const retVisT = smoothstep(0.42, 0.48, p) * (1 - smoothstep(0.58, 0.64, p));
+    reticleGroup.visible = retVisT > 0.01;
+    reticleCobaltMat.opacity = retVisT * 0.62;
+    reticleGoldMat.opacity = retVisT * 0.58;
+    if (reticleGroup.visible) {
+      reticleRings.forEach((rr) => {
+        rr.group.rotation.z = nowSec * rr.speed;
+      });
     }
 
-    const idleFloat = Math.sin(nowSec * 1.35) * 0.018;
+    // --- SETPIECE 4: PEYDERPEY MİMARİSİ + ALTIN EĞRİ + KRİSTAL KÜRE (Sahne 04) ---
+    const peyVisT = smoothstep(0.64, 0.71, p) * (1 - smoothstep(0.81, 0.86, p));
+    peyderpeyGroup.visible = peyVisT > 0.01;
+    if (peyderpeyGroup.visible) {
+      peyderpeyGroup.position.set(
+        isMobile ? 0.0 : -1.82,
+        isMobile ? -0.30 : -1.72,
+        isMobile ? -0.35 : -0.45
+      );
+      peyderpeyGroup.scale.setScalar(isMobile ? 0.50 : 0.82);
+      peyderpeyGroup.rotation.y = 0.28 + smoothPX * 0.04;
+      stepMeshes.forEach((m, idx) => {
+        const stagger = smoothstep(idx * 0.14, 0.45 + idx * 0.14, peyVisT);
+        m.position.y = lerp(-2.4, 0, stagger);
+      });
+      goldCurveMat.opacity = peyVisT * 0.95;
+      crystalSphere.position.y = 1.82 + Math.sin(nowSec * 1.8) * 0.05;
+      crystalSphere.scale.setScalar(Math.max(0.01, peyVisT));
+    }
+
+    // --- SETPIECE 5: 360° YÖRÜNGE EKOSİSTEMİ + 4 KAMPANYA EKRANI (Sahne 05) ---
+    const orbitVisT = smoothstep(0.84, 0.91, p);
+    orbitGroup.visible = orbitVisT > 0.01;
+    if (orbitGroup.visible) {
+      orbitGroup.position.set(curX, curY + 0.06, curZ - 0.05);
+      orbitGroup.scale.setScalar(Math.max(0.01, orbitVisT * (isMobile ? 0.58 : 0.90)));
+      ringMatGold.opacity = orbitVisT * 0.88;
+      ringMatCobalt.opacity = orbitVisT * 0.82;
+      ringOuter.rotation.set(1.22 + Math.sin(nowSec * 0.6) * 0.06, 0.18, nowSec * 0.30);
+      ringInner.rotation.set(1.76, -0.22 + Math.cos(nowSec * 0.5) * 0.06, -nowSec * 0.42);
+
+      orbitTiles.forEach((tile, idx) => {
+        const a = nowSec * 0.42 + (idx / orbitTiles.length) * Math.PI * 2;
+        const rOrbit = 1.56;
+        tile.group.position.set(
+          Math.cos(a) * rOrbit,
+          Math.sin(a * 1.0) * 0.42 + Math.cos(a * 2) * 0.08,
+          Math.sin(a) * (rOrbit * 0.48) - 0.18
+        );
+        tile.group.rotation.y = -a * 0.25;
+        tile.faceMat.opacity = orbitVisT;
+      });
+    }
+
+    // Aktif setpiece etiketi (test doğrulaması için)
+    if (orbitVisT > 0.5) setpieceActive = 'orbit';
+    else if (peyVisT > 0.5) setpieceActive = 'peyderpey';
+    else if (retVisT > 0.5) setpieceActive = 'reticle';
+    else if (sbVisT > 0.5) setpieceActive = 'storyboard';
+    else setpieceActive = 'hero';
+
+    // Canlı kamera pozisyonu & gimbal hareketi
+    const idleFloat = Math.sin(nowSec * 1.35) * 0.016;
     const idleRoll = Math.cos(nowSec * 1.05) * 0.008;
     const inertiaPitch = scrollVelocity * 0.03;
 
     cameraRoot.position.set(
-      curX + smoothPX * 0.06,
+      curX + smoothPX * 0.05,
       curY - smoothPY * 0.04 + idleFloat,
       curZ
     );
@@ -924,33 +1331,74 @@
       curRZ + idleRoll
     );
 
+    stageRing.position.x = curX;
     contactPlane.position.x = curX;
-    contactPlane.position.y = isMobile ? -0.45 : -1.55;
-    contactPlane.scale.setScalar(curS * 1.1);
+    contactPlane.scale.setScalar(curS * 1.15);
 
-    // Deklanşör geri tepme yay sönümlemesi
+    // Deklanşör geri tepme + volumetrik flaş darbesi
     const dampRec = 1 - Math.exp(-8.5 * dt);
+    const dampBeam = 1 - Math.exp(-6.0 * dt);
     recoilZ += (0 - recoilZ) * dampRec;
     recoilRX += (0 - recoilRX) * dampRec;
+    beamFlashBoost += (0 - beamFlashBoost) * dampBeam;
     cameraImpulseGroup.position.z = recoilZ;
     cameraImpulseGroup.rotation.x = recoilRX;
 
+    // Bölüm bazlı volumetrik ışın rengi & yoğunluğu
+    const tProd = smoothstep(0.16, 0.25, p);
+    const tStrat = smoothstep(0.40, 0.49, p);
+    const tPey = smoothstep(0.63, 0.72, p);
+    const tOrb = smoothstep(0.84, 0.92, p);
+    activeBeamColor.copy(cHero)
+      .lerp(cProd, tProd)
+      .lerp(cStrat, tStrat)
+      .lerp(cPey, tPey)
+      .lerp(cOrbit, tOrb);
+
+    const introWarmup = REDUCE ? 1 : lerp(0.55, 1.0, smoothstep(0.0, 0.9, elapsed));
+    const shimmer = 1 + Math.sin(nowSec * 2.4) * 0.05;
+    const boostMul = 1 + beamFlashBoost * 1.25;
+    const mobBeamScale = isMobile ? 0.56 : 1.0;
+
+    beamLayers.forEach((layer, idx) => {
+      if (idx <= 1) layer.mat.color.copy(activeBeamColor);
+      layer.mat.opacity = clamp01(layer.baseOp * introWarmup * shimmer * boostMul * mobBeamScale);
+    });
+    flareStreakMat.opacity = clamp01((isMobile ? 0.36 : 0.54) * introWarmup * boostMul);
+    flareGlowMat.opacity = clamp01((isMobile ? 0.26 : 0.40) * introWarmup * boostMul);
+    dustMat.opacity = (isMobile ? 0.34 : 0.55) * introWarmup;
+    lensFlareStreak.scale.set(1 + beamFlashBoost * 0.45, 1 + beamFlashBoost * 0.35, 1);
+
+    lensSpotLight.color.copy(activeBeamColor);
+    lensSpotLight.intensity = 42 * introWarmup * boostMul;
+
+    // Konik ışık içindeki toz partiküllerini canlandır
+    if (!REDUCE) {
+      for (let i = 0; i < DUST_COUNT; i++) {
+        const idx3 = i * 3;
+        const ph = dustPhases[i];
+        dustLivePos[idx3]     = dustBasePos[idx3]     + Math.sin(nowSec * 0.55 + ph) * 0.08;
+        dustLivePos[idx3 + 1] = dustBasePos[idx3 + 1] + Math.cos(nowSec * 0.48 + ph * 1.3) * 0.08;
+        dustLivePos[idx3 + 2] = dustBasePos[idx3 + 2] + Math.sin(nowSec * 0.35 + ph * 0.7) * 0.14;
+      }
+      dustPosAttr.needsUpdate = true;
+    }
+
+    // Flaş görseli
     const sinceFlash = (now - flashTime) / 1000;
     const flashEnv = sinceFlash >= 0 && sinceFlash < 1.0
       ? Math.pow(Math.max(0, 1 - sinceFlash / 0.95), 2.8)
       : 0;
-
     rig.setFlashVisual(flashEnv, nowSec);
 
     wallFlashSpot.position.set(cameraRoot.position.x, cameraRoot.position.y + 1.6, cameraRoot.position.z + 1.0);
-    wallFlashSpot.intensity = (initialFlashFired ? 14 : 2) + flashEnv * 165;
+    wallFlashSpot.intensity = (initialFlashFired ? 18 : 4) + flashEnv * 175;
     flashBurstPoint.position.set(cameraRoot.position.x, cameraRoot.position.y + 1.8, cameraRoot.position.z + 1.4);
-    flashBurstPoint.intensity = flashEnv * 34;
+    flashBurstPoint.intensity = flashEnv * 38;
 
-    const goldMix = smoothstep(0.62, 0.72, p) * (1 - smoothstep(0.81, 0.87, p));
-    const ch5Mix = smoothstep(0.84, 0.91, p);
-    rimLight.color.copy(rimCobalt).lerp(rimGold, goldMix).lerp(rimVibrant, ch5Mix);
-    rimLight.intensity = 1.8 + goldMix * 0.45 + ch5Mix * 0.5;
+    const goldRimMix = tPey * (1 - tOrb);
+    rimLight.color.copy(rimCobalt).lerp(rimGold, goldRimMix).lerp(rimVibrant, tOrb);
+    rimLight.intensity = 4.2 + goldRimMix * 0.8 + tOrb * 0.6;
 
     updateHUDAndPanels(p, Math.max(introTextGate, smoothstep(0.0, 0.04, p)));
 

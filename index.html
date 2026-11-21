@@ -72,7 +72,7 @@
   <header class="nav" id="siteNav">
     <div class="container nav-inner">
       <a href="index.html" class="brand" aria-label="Pey Medya Ana Sayfa">
-        <span class="brand-pill">
+        <span class="brand-mark">
           <img src="assets/logo-nav.png" alt="Pey Medya" width="118" height="36">
         </span>
       </a>
@@ -108,18 +108,19 @@
         <canvas id="worldCanvas" aria-label="Pey Medya etkileşimli 3D kamera sahnesi"></canvas>
         <div class="flash-veil" id="flashVeil" aria-hidden="true"></div>
         <div class="vf-corners" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+        <div class="take-toast" id="takeToast" aria-live="polite">TAKE 01 · KARE KAYDEDİLDİ</div>
 
         <!-- Üst Yatay Bölüm Zaman Çizelgesi -->
         <div class="chapter-hud-top">
           <div class="container hud-top-row">
-            <span class="hud-brand-tag"><span class="rec-dot" aria-hidden="true"></span>REC <span id="vfTimecode">00:00:00:00</span> <em class="hud-sep">·</em> <span id="vfMeta">35mm · f/1.4 · ISO 100</span></span>
+            <span class="hud-brand-tag"><span class="rec-dot" aria-hidden="true"></span>REC <span id="vfTimecode">00:00:00:00</span> <em class="hud-sep">·</em> <span id="vfMeta">SAHNE 01 · 35MM F/1.4</span></span>
 
             <div class="hud-track" role="tablist" aria-label="Sahne bölümleri">
               <div class="hud-track-line" aria-hidden="true">
                 <div class="hud-track-fill" id="hudTrackFill"></div>
               </div>
-              <button type="button" class="hud-dot is-active" role="tab" aria-selected="true" data-ch-jump="0">01 <span>Kadraj</span></button>
-              <button type="button" class="hud-dot" role="tab" aria-selected="false" data-ch-jump="1">02 <span>Optik</span></button>
+              <button type="button" class="hud-dot is-active" role="tab" aria-selected="true" data-ch-jump="0">01 <span>Motor</span></button>
+              <button type="button" class="hud-dot" role="tab" aria-selected="false" data-ch-jump="1">02 <span>Prodüksiyon</span></button>
               <button type="button" class="hud-dot" role="tab" aria-selected="false" data-ch-jump="2">03 <span>Strateji</span></button>
               <button type="button" class="hud-dot" role="tab" aria-selected="false" data-ch-jump="3">04 <span>Peyderpey</span></button>
               <button type="button" class="hud-dot" role="tab" aria-selected="false" data-ch-jump="4">05 <span>360° Güç</span></button>
@@ -148,10 +149,11 @@
             </div>
           </div>
 
-          <!-- Bölüm 02: Ayrışan Kamera Optikleri (Sağ hizalı) -->
+          <!-- Bölüm 02: Prodüksiyon & Storyboard (Sağ hizalı) -->
           <div class="chapter-panel" data-ch-panel="1" data-align="right">
             <div class="container">
               <div class="chapter-box editorial-glass">
+                <div class="monitor-bar"><span><i></i>CAM A · CANLI KADRAJ</span><b>AF-LOCK</b></div>
                 <span class="chapter-kicker">02 · Prodüksiyon &amp; Kadraj</span>
                 <h2 class="wall-headline">Fikri <em>kadraja</em><br>alıyoruz.</h2>
                 <p class="chapter-lead">
@@ -166,10 +168,11 @@
             </div>
           </div>
 
-          <!-- Bölüm 03: Strateji & Çalışan Sistemler (Sol hizalı - Kamera yukarıdan kadranlara bakar) -->
+          <!-- Bölüm 03: Strateji & Çalışan Sistemler (Sol hizalı) -->
           <div class="chapter-panel" data-ch-panel="2">
             <div class="container">
               <div class="chapter-box editorial-glass">
+                <div class="monitor-bar"><span><i></i>CAM A · OPTİK HEDEF</span><b>AF-C · f/2.0</b></div>
                 <span class="chapter-kicker">03 · Strateji &amp; Sistem</span>
                 <h2 class="wall-headline">Trendleri takip eder,<br><em>trendlere bırakmayız.</em></h2>
                 <p class="chapter-lead">
@@ -184,10 +187,11 @@
             </div>
           </div>
 
-          <!-- Bölüm 04: Peyderpey Büyüme Metodolojisi (Sağ hizalı - Kamera yan profilde) -->
+          <!-- Bölüm 04: Peyderpey Büyüme Metodolojisi (Sağ hizalı) -->
           <div class="chapter-panel" data-ch-panel="3" data-align="right">
             <div class="container">
               <div class="chapter-box editorial-glass">
+                <div class="monitor-bar"><span><i></i>CAM A · TAKİP ÇEKİMİ</span><b>24FPS · TRACK</b></div>
                 <span class="chapter-kicker">04 · Peyderpey Metodoloji</span>
                 <h2 class="wall-headline">Fikirden sonuca<br><em>peyderpey.</em></h2>
                 <p class="chapter-lead">
@@ -207,6 +211,7 @@
           <div class="chapter-panel" data-ch-panel="4">
             <div class="container">
               <div class="chapter-box editorial-glass">
+                <div class="monitor-bar"><span><i></i>CAM A · 360° MASTER</span><b>RAW · 10-BIT</b></div>
                 <span class="chapter-kicker">05 · Her Fikrin Bir PEY'i Var</span>
                 <h2 class="wall-headline">360° <em>tek ekip,</em><br>güçlü sonuç.</h2>
                 <p class="chapter-lead">
@@ -247,7 +252,7 @@
 
             <div class="hud-center-tools">
               <button type="button" class="hud-pill" id="triggerFlashBtn">
-                <svg class="ico"><use href="#i-zap"/></svg> Flash Yak
+                <svg class="ico"><use href="#i-camera"/></svg> Kare Çek
               </button>
               <button type="button" class="hud-pill" id="replayIntroBtn">
                 <svg class="ico"><use href="#i-refresh"/></svg> Başa Sar
@@ -255,7 +260,7 @@
             </div>
 
             <button type="button" class="hud-nav-btn" id="nextChapterBtn">
-              <span><b>Optik</b> <em>Sonraki</em></span>
+              <span><b>Prodüksiyon</b> <em>Sonraki</em></span>
               <svg class="ico"><use href="#i-right"/></svg>
             </button>
           </div>
@@ -470,7 +475,7 @@
     <!-- =====================================================================
          3. STÜDYO ARŞİVİ — YATAY PORTFOLYO ŞERİDİ (#portfolyo)
          ===================================================================== -->
-    <section class="section" id="portfolyo">
+    <section class="section section--cinema" id="portfolyo">
       <div class="container">
         <div class="section-head section-head--split" data-reveal>
           <div>
@@ -606,7 +611,7 @@
     <div class="container">
       <div class="footer-top">
         <div class="footer-brand">
-          <a href="index.html" class="footer-logo-pill" aria-label="Pey Medya Ana Sayfa">
+          <a href="index.html" class="footer-logo-mark" aria-label="Pey Medya Ana Sayfa">
             <img src="assets/logo-nav.png" alt="Pey Medya" width="132" height="40">
           </a>
           <div class="footer-motto">“Peyderpey büyür, birlikte güçleniriz.”</div>
@@ -666,6 +671,7 @@
   <script src="assets/js/vendor/lenis.min.js"></script>
   <script src="assets/js/three.bundle.js"></script>
   <script src="assets/js/camera-model-data.js"></script>
+  <script src="assets/js/studio-frames-data.js"></script>
   <script src="assets/js/motion.js"></script>
   <script src="assets/js/scroll-world-3d.js"></script>
   <script src="assets/js/app.js"></script>
