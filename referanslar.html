@@ -1,192 +1,246 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="tr">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Referanslar — Pey Medya | Başarı Hikâyeleri ve Portfolyo</title>
-  <meta name="description" content="Pey Medya'nın birlikte çalıştığı markalar, gerçek başarı hikâyeleri ve sosyal medya kreatifi portfolyosu.">
-  <meta name="theme-color" content="#FFFFFF">
-  <meta property="og:type" content="website">
-  <meta property="og:locale" content="tr_TR">
-  <meta property="og:site_name" content="Pey Medya">
-  <meta property="og:title" content="Referanslar — Pey Medya | Başarı Hikâyeleri ve Portfolyo">
-  <meta property="og:description" content="Pey Medya'nın birlikte çalıştığı markalar, gerçek başarı hikâyeleri ve sosyal medya kreatifi portfolyosu.">
-  <meta property="og:image" content="assets/posts/pey-dijital-dunya.jpg">
-  <link rel="icon" href="assets/favicon.png" type="image/png">
-  <script>document.documentElement.classList.add('js')</script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Referanslar & Kreatif Arşiv — Pey Medya</title>
+  <meta name="description" content="Pey Medya referans markaları ve kreatif ajans arşivi: Keçi Aksesuar, Hare Kuaför & Güzellik, Turbo Shine, Fransız'ın Yeri, Koruman Araç Koruma, Sun Brothers Pizza ve Öz Vefa Siemens.">
+  <link rel="icon" type="image/png" href="assets/favicon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
-  </head>
+  <script>
+    (function () {
+      var r = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (r) return;
+      var html = document.documentElement;
+      html.classList.add('js-motion');
+      try {
+        if (sessionStorage.getItem('pey_shutter_nav')) {
+          html.classList.add('has-shutter-enter');
+        }
+      } catch (_) {}
+    })();
+  </script>
+</head>
 <body>
-  <a class="sr-only" href="#main">İçeriğe geç</a>
+  <div class="shutter-curtain" id="shutterCurtain" aria-hidden="true">
+    <div class="shutter-blade shutter-blade--top"></div>
+    <div class="shutter-slit"></div>
+    <div class="shutter-blade shutter-blade--bot"></div>
+  </div>
+  <a href="#main" class="sr-only">İçeriğe geç</a>
+  <div class="scroll-progress" aria-hidden="true"><div class="scroll-progress-fill" id="scrollProgressFill"></div></div>
+
   <header class="nav" id="siteNav">
     <div class="container nav-inner">
-      <a href="index.html" class="brand" aria-label="Pey Medya — Ana Sayfa">
-        <img src="assets/logo-nav.png" alt="Pey Medya" width="260" height="139">
+      <a href="index.html" class="brand" aria-label="Pey Medya Ana Sayfa">
+        <span class="brand-pill">
+          <img src="assets/logo-nav.png" alt="Pey Medya" width="118" height="36">
+        </span>
       </a>
-      <nav aria-label="Ana menü">
-        <ul class="nav-menu" id="navMenu">
-          <li><a href="index.html" class="nav-link">Ana Sayfa</a></li>
-          <li><a href="hizmetler.html" class="nav-link">Hizmetler</a></li>
-          <li><a href="referanslar.html" class="nav-link is-active" aria-current="page">Referanslar</a></li>
-          <li><a href="iletisim.html" class="nav-link">İletişim</a></li>
-          <li class="mobile-cta"><a href="iletisim.html" class="btn btn--primary">Projeni Başlat <svg class="ico ico-go" aria-hidden="true"><use href="#i-arrow"/></svg></a></li>
-        </ul>
-      </nav>
+
+      <ul class="nav-menu" id="navMenu">
+        <li><a class="nav-link" href="index.html">Ana Sayfa</a></li>
+        <li><a class="nav-link" href="hizmetler.html">Hizmetler</a></li>
+        <li><a class="nav-link is-active" href="referanslar.html" aria-current="page">Referanslar</a></li>
+        <li><a class="nav-link" href="iletisim.html">İletişim</a></li>
+        <li class="mobile-cta">
+          <a class="btn btn--cobalt" href="iletisim.html">Proje Başlat <svg class="ico"><use href="#i-arrow"/></svg></a>
+        </li>
+      </ul>
+
       <div class="nav-actions">
-        <a href="iletisim.html" class="btn btn--primary btn--sm">Projeni Başlat <svg class="ico ico-go" aria-hidden="true"><use href="#i-arrow"/></svg></a>
-        <button class="nav-toggle" id="navToggle" aria-label="Menüyü aç" aria-expanded="false" aria-controls="navMenu"><span></span><span></span></button>
+        <a class="btn btn--dark btn--sm" href="iletisim.html">Proje Başlat <svg class="ico"><use href="#i-arrow"/></svg></a>
+        <button class="nav-toggle" id="navToggle" type="button" aria-label="Menüyü aç" aria-expanded="false" aria-controls="navMenu">
+          <span></span><span></span>
+        </button>
       </div>
     </div>
   </header>
 
   <main id="main">
-    <section class="page-hero">
-      <i class="vf-corner tl" aria-hidden="true"></i><i class="vf-corner tr" aria-hidden="true"></i>
+    <!-- 3D Kaydırmalı Optik Sahneli Üst Alan -->
+    <section class="subpage-hero" id="subpageHero3d">
+      <canvas id="subpage3dCanvas" aria-hidden="true"></canvas>
+      <div class="subpage-flash-veil" id="subpageFlashVeil" aria-hidden="true"></div>
+      <div class="vf-corners vf-corners--sub" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
       <div class="container">
-        <div class="rec" aria-hidden="true"><span class="rec-dot"></span>REC</div>
-        <span class="eyebrow">Müşteri Güveni & Portfolyo</span>
-        <h1 class="h1">Birlikte başardığımız <em>hikâyeler</em>.</h1>
-        <p class="lead">E-ticaretten güzelliğe, otomotivden gastronomiye yüz binlerce takipçiye sahip markaların büyüme yolculuğuna eşlik ediyoruz.</p>
+        <span class="eyebrow">Referanslarımız</span>
+        <h1 class="h1">Güvenle büyüyen <em>markalarımız.</em></h1>
+        <p class="lead">
+          E-ticaretten otomotive, gastronomiden güzellik merkezlerine kadar birlikte üretim yaptığımız markalar ve stüdyo yayın arşivimiz.
+        </p>
       </div>
     </section>
 
-
-    <!-- ===== 1. BİRLİKTE BÜYÜDÜĞÜMÜZ MARKALAR ===== -->
-    <section class="section" id="markalar">
+    <!-- 7 Doğrulanmış Marka Vitrini -->
+    <section class="section section--white">
       <div class="container">
-        <div class="section-head">
-          <span class="eyebrow reveal">Gerçek Müşteri Hikâyeleri</span>
-          <h2 class="h2 reveal" style="--i:1">Bizimle çalışan <em>markalar</em>.</h2>
-          <p class="lead reveal" style="--i:2">Meta reklamlarından içerik üretimine, kurumsal kimlikten tasarım süreçlerine markalara kattığımız değer.</p>
+        <div class="section-head" data-reveal>
+          <span class="eyebrow">İş Ortaklarımız</span>
+          <h2 class="h2">Sektörlere göre <em>referanslarımız.</em></h2>
+          <p class="lead">Görsellerin üzerine tıklayarak detayları inceleyebilirsiniz.</p>
         </div>
 
-        <div class="ref-grid">
-        <article class="ref-card reveal" style="--i:0" data-lb data-src="assets/references/ref-keci-aksesuar.jpg" data-title="Keçi Aksesuar" data-text="280.000 takipçili e-ticaret markasının Meta reklam yönetimi ve içerik üretim süreçleri Pey Medya tarafından yürütülmektedir." role="button" tabindex="0" aria-label="Keçi Aksesuar referansını büyüt">
+        <div class="filter-pills" id="refFilter" role="group" aria-label="Sektör filtresi" data-reveal>
+          <button type="button" class="filter-pill is-active" data-sector-btn="all" aria-pressed="true">Tümü (7)</button>
+          <button type="button" class="filter-pill" data-sector-btn="eticaret" aria-pressed="false">E-Ticaret &amp; Perakende</button>
+          <button type="button" class="filter-pill" data-sector-btn="otomotiv" aria-pressed="false">Otomotiv</button>
+          <button type="button" class="filter-pill" data-sector-btn="gastronomi" aria-pressed="false">Gastronomi</button>
+          <button type="button" class="filter-pill" data-sector-btn="guzellik" aria-pressed="false">Güzellik</button>
+        </div>
+
+        <div class="ref-grid" data-reveal>
+          <article class="ref-card" data-ref-sector="eticaret" data-lb
+            data-src="assets/references/ref-keci-aksesuar.jpg"
+            data-title="Keçi Aksesuar"
+            data-text="E-Ticaret & Aksesuar · 280B Takipçi · Meta Reklamları & İçerik Üretimi">
             <div class="ref-media">
-              <span class="ref-proof-tag"><span class="rec-dot"></span>BİZİMLE YDİ</span>
-              <img src="assets/references/ref-keci-aksesuar.jpg" alt="Keçi Aksesuar — Pey Medya Referansı" width="640" height="1138" decoding="async">
+              <img src="assets/references/ref-keci-aksesuar.jpg" alt="Keçi Aksesuar referans görseli" width="420" height="513" loading="lazy">
+              <span class="ref-badge">E-Ticaret &amp; Aksesuar</span>
             </div>
             <div class="ref-body">
-              <div class="ref-header">
+              <div class="ref-head">
                 <h3>Keçi Aksesuar</h3>
                 <span class="ref-reach">280B Takipçi</span>
               </div>
-              <span class="ref-city">E-Ticaret & Aksesuar</span>
-              <p class="ref-desc">280.000 takipçili e-ticaret markasının Meta reklam yönetimi ve içerik üretim süreçleri Pey Medya tarafından yürütülmektedir.</p>
-              <div class="ref-footer">
-                <div class="ref-services"><span class="ref-pill">Meta Reklamları</span><span class="ref-pill">İçerik Üretimi</span></div>
-                <span class="ref-zoom-btn"><svg class="ico" aria-hidden="true"><use href="#i-expand"/></svg></span>
+              <span class="ref-meta">@keciaksesuar</span>
+              <p class="ref-desc">Takı ve aksesuar koleksiyonları için içerik üretimi ve Meta reklam kurguları.</p>
+              <div class="ref-tags">
+                <span>Meta Reklamları</span>
+                <span>İçerik Üretimi</span>
               </div>
             </div>
           </article>
-        <article class="ref-card reveal" style="--i:1" data-lb data-src="assets/references/ref-hare.jpg" data-title="Hare Kuaför & Güzellik" data-text="Ankara'nın öncü güzellik merkezinin kurumsal kimlik tasarımı ve Meta reklam kampanyaları başarıyla yönetilmektedir." role="button" tabindex="0" aria-label="Hare Kuaför & Güzellik referansını büyüt">
+
+          <article class="ref-card" data-ref-sector="guzellik" data-lb
+            data-src="assets/references/ref-hare.jpg"
+            data-title="Hare Kuaför & Güzellik"
+            data-text="Ankara Keçiören · 24,9B Takipçi · Kurumsal Kimlik Tasarımı & Meta Reklamları">
             <div class="ref-media">
-              <span class="ref-proof-tag"><span class="rec-dot"></span>BİZİMLE YDİ</span>
-              <img src="assets/references/ref-hare.jpg" alt="Hare Kuaför & Güzellik — Pey Medya Referansı" width="640" height="1138" decoding="async">
+              <img src="assets/references/ref-hare.jpg" alt="Hare Kuaför ve Güzellik referans görseli" width="420" height="513" loading="lazy">
+              <span class="ref-badge">Güzellik &amp; Bakım</span>
             </div>
             <div class="ref-body">
-              <div class="ref-header">
-                <h3>Hare Kuaför & Güzellik</h3>
-                <span class="ref-reach">24.9B Takipçi</span>
+              <div class="ref-head">
+                <h3>Hare Kuaför &amp; Güzellik</h3>
+                <span class="ref-reach">24,9B Takipçi</span>
               </div>
-              <span class="ref-city">Ankara Keçiören</span>
-              <p class="ref-desc">Ankara'nın öncü güzellik merkezinin kurumsal kimlik tasarımı ve Meta reklam kampanyaları başarıyla yönetilmektedir.</p>
-              <div class="ref-footer">
-                <div class="ref-services"><span class="ref-pill">Kurumsal Kimlik</span><span class="ref-pill">Meta Reklamları</span></div>
-                <span class="ref-zoom-btn"><svg class="ico" aria-hidden="true"><use href="#i-expand"/></svg></span>
+              <span class="ref-meta">Ankara Keçiören</span>
+              <p class="ref-desc">Kurumsal kimlik tasarımları ve performans odaklı Meta reklam kampanyaları.</p>
+              <div class="ref-tags">
+                <span>Kurumsal Kimlik Tasarımı</span>
+                <span>Meta Reklamları</span>
               </div>
             </div>
           </article>
-        <article class="ref-card reveal" style="--i:2" data-lb data-src="assets/references/ref-turboshine.jpg" data-title="Turbo Shine" data-text="Oto kozmetik ve profesyonel bakım sektöründe 21.9B kitleye Meta reklamlarıyla doğru hedefleme ve dönüşüm sağlanmaktadır." role="button" tabindex="0" aria-label="Turbo Shine referansını büyüt">
+
+          <article class="ref-card" data-ref-sector="otomotiv" data-lb
+            data-src="assets/references/ref-turboshine.jpg"
+            data-title="Turbo Shine"
+            data-text="Oto Kozmetik & Bakım · 21,9B Takipçi · Meta Reklamları">
             <div class="ref-media">
-              <span class="ref-proof-tag"><span class="rec-dot"></span>BİZİMLE YDİ</span>
-              <img src="assets/references/ref-turboshine.jpg" alt="Turbo Shine — Pey Medya Referansı" width="640" height="1138" decoding="async">
+              <img src="assets/references/ref-turboshine.jpg" alt="Turbo Shine referans görseli" width="420" height="513" loading="lazy">
+              <span class="ref-badge">Otomotiv</span>
             </div>
             <div class="ref-body">
-              <div class="ref-header">
+              <div class="ref-head">
                 <h3>Turbo Shine</h3>
-                <span class="ref-reach">21.9B Takipçi</span>
+                <span class="ref-reach">21,9B Takipçi</span>
               </div>
-              <span class="ref-city">Oto Kozmetik & Bakım</span>
-              <p class="ref-desc">Oto kozmetik ve profesyonel bakım sektöründe 21.9B kitleye Meta reklamlarıyla doğru hedefleme ve dönüşüm sağlanmaktadır.</p>
-              <div class="ref-footer">
-                <div class="ref-services"><span class="ref-pill">Meta Reklam Yönetimi</span></div>
-                <span class="ref-zoom-btn"><svg class="ico" aria-hidden="true"><use href="#i-expand"/></svg></span>
-              </div>
-            </div>
-          </article>
-        <article class="ref-card reveal" style="--i:3" data-lb data-src="assets/references/ref-fransizin-yeri.jpg" data-title="Fransız'ın Yeri" data-text="Gastronomi alanında 11.2B takipçili markanın kurumsal kimlik dili ve Meta reklam stratejisi oluşturulmuştur." role="button" tabindex="0" aria-label="Fransız'ın Yeri referansını büyüt">
-            <div class="ref-media">
-              <span class="ref-proof-tag"><span class="rec-dot"></span>BİZİMLE YDİ</span>
-              <img src="assets/references/ref-fransizin-yeri.jpg" alt="Fransız'ın Yeri — Pey Medya Referansı" width="640" height="1138" decoding="async">
-            </div>
-            <div class="ref-body">
-              <div class="ref-header">
-                <h3>Fransız'ın Yeri</h3>
-                <span class="ref-reach">11.2B Takipçi</span>
-              </div>
-              <span class="ref-city">Elazığ Gastronomi</span>
-              <p class="ref-desc">Gastronomi alanında 11.2B takipçili markanın kurumsal kimlik dili ve Meta reklam stratejisi oluşturulmuştur.</p>
-              <div class="ref-footer">
-                <div class="ref-services"><span class="ref-pill">Meta Reklamları</span><span class="ref-pill">Kurumsal Kimlik</span></div>
-                <span class="ref-zoom-btn"><svg class="ico" aria-hidden="true"><use href="#i-expand"/></svg></span>
+              <span class="ref-meta">Oto Kozmetik &amp; Bakım</span>
+              <p class="ref-desc">Otomotiv bakım ve kozmetik ürünleri için hedef kitle stratejisi ve Meta reklam yönetimi.</p>
+              <div class="ref-tags">
+                <span>Meta Reklamları</span>
               </div>
             </div>
           </article>
-        <article class="ref-card reveal" style="--i:4" data-lb data-src="assets/references/ref-koruman.jpg" data-title="Koruman Araç Koruma" data-text="Araç koruma filmi sektöründe kurumsal kimlik tasarımı ve Meta reklamlarıyla hedef kitleye doğrudan ulaşılmaktadır." role="button" tabindex="0" aria-label="Koruman Araç Koruma referansını büyüt">
+
+          <article class="ref-card" data-ref-sector="gastronomi" data-lb
+            data-src="assets/references/ref-fransizin-yeri.jpg"
+            data-title="Fransız'ın Yeri"
+            data-text="Elazığ Gastronomi · 11,2B Takipçi · Meta Reklamları & Kurumsal Kimlik Tasarımı">
             <div class="ref-media">
-              <span class="ref-proof-tag"><span class="rec-dot"></span>BİZİMLE YDİ</span>
-              <img src="assets/references/ref-koruman.jpg" alt="Koruman Araç Koruma — Pey Medya Referansı" width="640" height="1138" decoding="async">
+              <img src="assets/references/ref-fransizin-yeri.jpg" alt="Fransız'ın Yeri referans görseli" width="420" height="513" loading="lazy">
+              <span class="ref-badge">Gastronomi</span>
             </div>
             <div class="ref-body">
-              <div class="ref-header">
+              <div class="ref-head">
+                <h3>Fransız’ın Yeri</h3>
+                <span class="ref-reach">11,2B Takipçi</span>
+              </div>
+              <span class="ref-meta">Elazığ Gastronomi</span>
+              <p class="ref-desc">Kurumsal kimlik dokunuşları ve yerel erişimi destekleyen Meta reklam yönetimi.</p>
+              <div class="ref-tags">
+                <span>Meta Reklamları</span>
+                <span>Kurumsal Kimlik Tasarımı</span>
+              </div>
+            </div>
+          </article>
+
+          <article class="ref-card" data-ref-sector="otomotiv" data-lb
+            data-src="assets/references/ref-koruman.jpg"
+            data-title="Koruman Araç Koruma"
+            data-text="Araç Koruma Filmi · 9.330 Takipçi · Meta Reklamları & Kurumsal Kimlik Tasarımı">
+            <div class="ref-media">
+              <img src="assets/references/ref-koruman.jpg" alt="Koruman Araç Koruma referans görseli" width="420" height="513" loading="lazy">
+              <span class="ref-badge">Otomotiv</span>
+            </div>
+            <div class="ref-body">
+              <div class="ref-head">
                 <h3>Koruman Araç Koruma</h3>
-                <span class="ref-reach">9.3B Takipçi</span>
+                <span class="ref-reach">9.330 Takipçi</span>
               </div>
-              <span class="ref-city">Otomotiv Çözümleri</span>
-              <p class="ref-desc">Araç koruma filmi sektöründe kurumsal kimlik tasarımı ve Meta reklamlarıyla hedef kitleye doğrudan ulaşılmaktadır.</p>
-              <div class="ref-footer">
-                <div class="ref-services"><span class="ref-pill">Meta Reklamları</span><span class="ref-pill">Kurumsal Kimlik</span></div>
-                <span class="ref-zoom-btn"><svg class="ico" aria-hidden="true"><use href="#i-expand"/></svg></span>
-              </div>
-            </div>
-          </article>
-        <article class="ref-card reveal" style="--i:5" data-lb data-src="assets/references/ref-oz-vefa.jpg" data-title="Öz Vefa Siemens Bayii" data-text="Siemens yetkili bayisinin Elazığ, Bingöl ve Muş bölgelerindeki kurumsal sosyal medya gönderi tasarımları tek elden hazırlanmaktadır." role="button" tabindex="0" aria-label="Öz Vefa Siemens Bayii referansını büyüt">
-            <div class="ref-media">
-              <span class="ref-proof-tag"><span class="rec-dot"></span>BİZİMLE YDİ</span>
-              <img src="assets/references/ref-oz-vefa.jpg" alt="Öz Vefa Siemens Bayii — Pey Medya Referansı" width="640" height="1138" decoding="async">
-            </div>
-            <div class="ref-body">
-              <div class="ref-header">
-                <h3>Öz Vefa Siemens Bayii</h3>
-                <span class="ref-reach">Bölgesel Bayi</span>
-              </div>
-              <span class="ref-city">Elazığ, Bingöl, Muş</span>
-              <p class="ref-desc">Siemens yetkili bayisinin Elazığ, Bingöl ve Muş bölgelerindeki kurumsal sosyal medya gönderi tasarımları tek elden hazırlanmaktadır.</p>
-              <div class="ref-footer">
-                <div class="ref-services"><span class="ref-pill">Kurumsal Gönderi Tasarımı</span></div>
-                <span class="ref-zoom-btn"><svg class="ico" aria-hidden="true"><use href="#i-expand"/></svg></span>
+              <span class="ref-meta">Araç Koruma Filmi</span>
+              <p class="ref-desc">Araç koruma çözümleri için kurumsal kimlik tasarımı ve Meta reklam kurguları.</p>
+              <div class="ref-tags">
+                <span>Meta Reklamları</span>
+                <span>Kurumsal Kimlik Tasarımı</span>
               </div>
             </div>
           </article>
-        <article class="ref-card reveal" style="--i:6" data-lb data-src="assets/references/ref-sun-brothers.jpg" data-title="Sun Brothers Pizza" data-text="Sınırsız pizza konseptli gastronomi markasının lezzet odaklı içerik üretimi ve sosyal medya yönetimi sağlanmaktadır." role="button" tabindex="0" aria-label="Sun Brothers Pizza referansını büyüt">
+
+          <article class="ref-card" data-ref-sector="gastronomi" data-lb
+            data-src="assets/references/ref-sun-brothers.jpg"
+            data-title="Sun Brothers Pizza"
+            data-text="Elazığ Gastronomi · 1.647 Takipçi · İçerik Üretimi & Sosyal Medya">
             <div class="ref-media">
-              <span class="ref-proof-tag"><span class="rec-dot"></span>BİZİMLE YDİ</span>
-              <img src="assets/references/ref-sun-brothers.jpg" alt="Sun Brothers Pizza — Pey Medya Referansı" width="640" height="1138" decoding="async">
+              <img src="assets/references/ref-sun-brothers.jpg" alt="Sun Brothers Pizza referans görseli" width="420" height="513" loading="lazy">
+              <span class="ref-badge">Gastronomi</span>
             </div>
             <div class="ref-body">
-              <div class="ref-header">
+              <div class="ref-head">
                 <h3>Sun Brothers Pizza</h3>
-                <span class="ref-reach">Gastronomi Markası</span>
+                <span class="ref-reach">1.647 Takipçi</span>
               </div>
-              <span class="ref-city">Elazığ</span>
-              <p class="ref-desc">Sınırsız pizza konseptli gastronomi markasının lezzet odaklı içerik üretimi ve sosyal medya yönetimi sağlanmaktadır.</p>
-              <div class="ref-footer">
-                <div class="ref-services"><span class="ref-pill">İçerik Üretimi</span><span class="ref-pill">Sosyal Medya</span></div>
-                <span class="ref-zoom-btn"><svg class="ico" aria-hidden="true"><use href="#i-expand"/></svg></span>
+              <span class="ref-meta">Elazığ Gastronomi</span>
+              <p class="ref-desc">Sosyal medya hesap yönetimi ve görsel hikayeyi öne çıkaran içerik üretimi.</p>
+              <div class="ref-tags">
+                <span>İçerik Üretimi</span>
+                <span>Sosyal Medya</span>
+              </div>
+            </div>
+          </article>
+
+          <article class="ref-card" data-ref-sector="eticaret" data-lb
+            data-src="assets/references/ref-oz-vefa.jpg"
+            data-title="Öz Vefa Siemens Bayii"
+            data-text="Elazığ, Bingöl, Muş Bayileri · 555 Takipçi · Kurumsal Gönderi Tasarımları">
+            <div class="ref-media">
+              <img src="assets/references/ref-oz-vefa.jpg" alt="Öz Vefa Siemens Bayii referans görseli" width="420" height="513" loading="lazy">
+              <span class="ref-badge">Beyaz Eşya Bayii</span>
+            </div>
+            <div class="ref-body">
+              <div class="ref-head">
+                <h3>Öz Vefa Siemens</h3>
+                <span class="ref-reach">555 Takipçi</span>
+              </div>
+              <span class="ref-meta">Elazığ · Bingöl · Muş Bayileri</span>
+              <p class="ref-desc">Çoklu bayi ağına uyumlu, net ve düzenli kurumsal gönderi tasarım sistemi.</p>
+              <div class="ref-tags">
+                <span>Kurumsal Gönderi Tasarımları</span>
               </div>
             </div>
           </article>
@@ -194,141 +248,162 @@
       </div>
     </section>
 
-    <!-- ===== 2. KREATİF GÖNDERİ GALERİSİ ===== -->
-    <section class="section section--soft" id="galeri">
-      <div class="container">
-        <div class="section-head">
-          <span class="eyebrow reveal">Kreatif Arşiv</span>
-          <h2 class="h2 reveal" style="--i:1">Stüdyomuzdan çıkan <em>işler</em>.</h2>
-          <p class="lead reveal" style="--i:2">Kategoriye göre filtreleyebilir, görsellere tıklayarak detaylı stüdyo notlarını inceleyebilirsiniz.</p>
-        </div>
-
-        <div class="filter-bar reveal" id="filterBar" role="group" aria-label="Portfolyo filtreleri">
-          <button type="button" class="chip is-active" data-filter="all" aria-pressed="true">Tümü</button>
-          <button type="button" class="chip" data-filter="sosyal" aria-pressed="false">Sosyal Medya & İçerik</button>
-          <button type="button" class="chip" data-filter="produksiyon" aria-pressed="false">Prodüksiyon</button>
-          <button type="button" class="chip" data-filter="reklam" aria-pressed="false">Reklam Yönetimi</button>
-          <button type="button" class="chip" data-filter="tasarim" aria-pressed="false">Grafik Tasarım</button>
-          <button type="button" class="chip" data-filter="web" aria-pressed="false">Web & Yazılım</button>
-          <button type="button" class="chip" data-filter="kurumsal" aria-pressed="false">Kurumsal</button>
-        </div>
-
-        <div class="gallery" id="gallery">
-        <button type="button" class="work reveal" style="--i:0" data-lb data-cat="produksiyon" data-src="assets/posts/post-fikri-kadraja-aliyoruz.jpg" data-title="Fikri Kadraja Alıyoruz" data-text="Ürün, mekân ve marka hikâyeni sinematik dille görselleştiriyoruz. 4K çekim, kurgu, reels ve kurumsal filmler." aria-label="Fikri Kadraja Alıyoruz — büyüt">
-            <span class="work-media"><img src="assets/posts/post-fikri-kadraja-aliyoruz.jpg" alt="Fikri Kadraja Alıyoruz — Pey Medya paylaşımı" width="740" height="920" decoding="async" draggable="false"><span class="work-zoom"><svg class="ico" aria-hidden="true"><use href="#i-expand"/></svg></span></span>
-            <span class="work-cap"><small>Prodüksiyon</small><b>Fikri Kadraja Alıyoruz</b></span>
-          </button>
-        <button type="button" class="work reveal" style="--i:1" data-lb data-cat="reklam" data-src="assets/posts/post-meta-reklamlari.jpg" data-title="Görünmek Yetmez. Sonuç Getir." data-text="Meta ve Google reklamlarıyla reklam bütçeni doğrudan satışa ve nitelikli kitleye dönüştürüyoruz." aria-label="Görünmek Yetmez. Sonuç Getir. — büyüt">
-            <span class="work-media"><img src="assets/posts/post-meta-reklamlari.jpg" alt="Görünmek Yetmez. Sonuç Getir. — Pey Medya paylaşımı" width="740" height="920" decoding="async" draggable="false"><span class="work-zoom"><svg class="ico" aria-hidden="true"><use href="#i-expand"/></svg></span></span>
-            <span class="work-cap"><small>Reklam Yönetimi</small><b>Görünmek Yetmez. Sonuç Getir.</b></span>
-          </button>
-        <button type="button" class="work reveal" style="--i:2" data-lb data-cat="sosyal" data-src="assets/posts/post-icerik-baslangic.jpg" data-title="İçeriği Üretmek Başlangıç" data-text="Doğru kitleye ulaşmak, devamı. Markanı yalnızca görünür değil, hatırlanır kılan iletişim stratejisi." aria-label="İçeriği Üretmek Başlangıç — büyüt">
-            <span class="work-media"><img src="assets/posts/post-icerik-baslangic.jpg" alt="İçeriği Üretmek Başlangıç — Pey Medya paylaşımı" width="740" height="920" decoding="async" draggable="false"><span class="work-zoom"><svg class="ico" aria-hidden="true"><use href="#i-expand"/></svg></span></span>
-            <span class="work-cap"><small>Sosyal Medya</small><b>İçeriği Üretmek Başlangıç</b></span>
-          </button>
-        <button type="button" class="work reveal" style="--i:3" data-lb data-cat="web" data-src="assets/posts/post-calisin-yazilim.jpg" data-title="Dijitalde Sadece Görünmeyin. Çalışın." data-text="Hızlı, kullanıcı odaklı kurumsal web siteleri, özel yönetim panelleri ve dijital altyapı çözümleri." aria-label="Dijitalde Sadece Görünmeyin. Çalışın. — büyüt">
-            <span class="work-media"><img src="assets/posts/post-calisin-yazilim.jpg" alt="Dijitalde Sadece Görünmeyin. Çalışın. — Pey Medya paylaşımı" width="740" height="920" decoding="async" draggable="false"><span class="work-zoom"><svg class="ico" aria-hidden="true"><use href="#i-expand"/></svg></span></span>
-            <span class="work-cap"><small>Web & Yazılım</small><b>Dijitalde Sadece Görünmeyin. Çalışın.</b></span>
-          </button>
-        <button type="button" class="work reveal" style="--i:4" data-lb data-cat="tasarim" data-src="assets/posts/post-markan-nasil-hatirlaniyor.jpg" data-title="Markan Nasıl Hatırlanıyor?" data-text="Kimlik, tasarım ve konumlandırma: markanı ilk bakışta ayrıştıran güçlü bir görsel hafıza kuruyoruz." aria-label="Markan Nasıl Hatırlanıyor? — büyüt">
-            <span class="work-media"><img src="assets/posts/post-markan-nasil-hatirlaniyor.jpg" alt="Markan Nasıl Hatırlanıyor? — Pey Medya paylaşımı" width="740" height="920" decoding="async" draggable="false"><span class="work-zoom"><svg class="ico" aria-hidden="true"><use href="#i-expand"/></svg></span></span>
-            <span class="work-cap"><small>Grafik Tasarım</small><b>Markan Nasıl Hatırlanıyor?</b></span>
-          </button>
-        <button type="button" class="work reveal" style="--i:5" data-lb data-cat="hizmet" data-src="assets/posts/post-360-hizmet.jpg" data-title="360° Dijital Hizmet" data-text="Her marka ayrı bir özel: strateji, reklam, tasarım, yazılım ve prodüksiyon tek çatı altında." aria-label="360° Dijital Hizmet — büyüt">
-            <span class="work-media"><img src="assets/posts/post-360-hizmet.jpg" alt="360° Dijital Hizmet — Pey Medya paylaşımı" width="740" height="920" decoding="async" draggable="false"><span class="work-zoom"><svg class="ico" aria-hidden="true"><use href="#i-expand"/></svg></span></span>
-            <span class="work-cap"><small>360° Çözüm</small><b>360° Dijital Hizmet</b></span>
-          </button>
-        <button type="button" class="work reveal" style="--i:6" data-lb data-cat="kurumsal" data-src="assets/posts/post-biz-kimiz.jpg" data-title="Biz Kimiz?" data-text="Markaları yalnızca görünür değil doğru konumlandıran, kendi karakterine uygun güçlü bir dil oluşturan yaratıcı ajans." aria-label="Biz Kimiz? — büyüt">
-            <span class="work-media"><img src="assets/posts/post-biz-kimiz.jpg" alt="Biz Kimiz? — Pey Medya paylaşımı" width="740" height="920" decoding="async" draggable="false"><span class="work-zoom"><svg class="ico" aria-hidden="true"><use href="#i-expand"/></svg></span></span>
-            <span class="work-cap"><small>Kurumsal</small><b>Biz Kimiz?</b></span>
-          </button>
-        <button type="button" class="work reveal" style="--i:7" data-lb data-cat="kurumsal" data-src="assets/posts/post-peyderpey.jpg" data-title="Peyderpey: Bir Sonraki Seviye" data-text="Bir fikir. Bir strateji. Bir marka. Bir sonraki seviye. Adım adım, ölçülebilir büyüme." aria-label="Peyderpey: Bir Sonraki Seviye — büyüt">
-            <span class="work-media"><img src="assets/posts/post-peyderpey.jpg" alt="Peyderpey: Bir Sonraki Seviye — Pey Medya paylaşımı" width="740" height="920" decoding="async" draggable="false"><span class="work-zoom"><svg class="ico" aria-hidden="true"><use href="#i-expand"/></svg></span></span>
-            <span class="work-cap"><small>Felsefe</small><b>Peyderpey: Bir Sonraki Seviye</b></span>
-          </button>
-        <button type="button" class="work reveal" style="--i:8" data-lb data-cat="kurumsal" data-src="assets/posts/post-neden-pey-medya.jpg" data-title="Neden Pey Medya?" data-text="Çünkü görünmekten fazlası gerekir: markanı doğru yerde, doğru dille konumlandırıyoruz." aria-label="Neden Pey Medya? — büyüt">
-            <span class="work-media"><img src="assets/posts/post-neden-pey-medya.jpg" alt="Neden Pey Medya? — Pey Medya paylaşımı" width="740" height="920" decoding="async" draggable="false"><span class="work-zoom"><svg class="ico" aria-hidden="true"><use href="#i-expand"/></svg></span></span>
-            <span class="work-cap"><small>Yaklaşım</small><b>Neden Pey Medya?</b></span>
-          </button>
-        <button type="button" class="work reveal" style="--i:9" data-lb data-cat="sosyal" data-src="assets/posts/post-rakibine-yaziyor.jpg" data-title="Şu An Rakibine Yazıyor Müşterin" data-text="Markanı sektöründe öne çıkaracak proaktif sosyal medya ve reklam hamleleri." aria-label="Şu An Rakibine Yazıyor Müşterin — büyüt">
-            <span class="work-media"><img src="assets/posts/post-rakibine-yaziyor.jpg" alt="Şu An Rakibine Yazıyor Müşterin — Pey Medya paylaşımı" width="740" height="920" decoding="async" draggable="false"><span class="work-zoom"><svg class="ico" aria-hidden="true"><use href="#i-expand"/></svg></span></span>
-            <span class="work-cap"><small>Strateji</small><b>Şu An Rakibine Yazıyor Müşterin</b></span>
-          </button>
-        <button type="button" class="work reveal" style="--i:10" data-lb data-cat="reklam" data-src="assets/posts/post-sadece-gorunur-olmak-yetmez.jpg" data-title="Sadece Görünür Olmak Yetmez" data-text="Doğru görünmek ve güven vermek gerekir. Etkili kreatifler ve net mesaj dili." aria-label="Sadece Görünür Olmak Yetmez — büyüt">
-            <span class="work-media"><img src="assets/posts/post-sadece-gorunur-olmak-yetmez.jpg" alt="Sadece Görünür Olmak Yetmez — Pey Medya paylaşımı" width="740" height="920" decoding="async" draggable="false"><span class="work-zoom"><svg class="ico" aria-hidden="true"><use href="#i-expand"/></svg></span></span>
-            <span class="work-cap"><small>Konumlandırma</small><b>Sadece Görünür Olmak Yetmez</b></span>
-          </button>
-        <button type="button" class="work reveal" style="--i:11" data-lb data-cat="kurumsal" data-src="assets/posts/post-fikirden-sonuca.jpg" data-title="Fikirden Sonuca Planlı İlerler" data-text="Keşif, strateji, üretim ve yayın tek akışta ilerler; zaman ve bütçe verimli kullanılır." aria-label="Fikirden Sonuca Planlı İlerler — büyüt">
-            <span class="work-media"><img src="assets/posts/post-fikirden-sonuca.jpg" alt="Fikirden Sonuca Planlı İlerler — Pey Medya paylaşımı" width="740" height="920" decoding="async" draggable="false"><span class="work-zoom"><svg class="ico" aria-hidden="true"><use href="#i-expand"/></svg></span></span>
-            <span class="work-cap"><small>Süreç</small><b>Fikirden Sonuca Planlı İlerler</b></span>
-          </button>
-        <button type="button" class="work reveal" style="--i:12" data-lb data-cat="hizmet" data-src="assets/posts/post-360-tek-ekip.jpg" data-title="Tek Ekip, Güçlü Sonuçlar" data-text="Prodüksiyon, sosyal medya, reklam, tasarım ve web tek ekip tarafından uyum içinde yönetilir." aria-label="Tek Ekip, Güçlü Sonuçlar — büyüt">
-            <span class="work-media"><img src="assets/posts/post-360-tek-ekip.jpg" alt="Tek Ekip, Güçlü Sonuçlar — Pey Medya paylaşımı" width="740" height="920" decoding="async" draggable="false"><span class="work-zoom"><svg class="ico" aria-hidden="true"><use href="#i-expand"/></svg></span></span>
-            <span class="work-cap"><small>360° Hizmet</small><b>Tek Ekip, Güçlü Sonuçlar</b></span>
-          </button>
-        </div>
-      </div>
-    </section>
-
+    <!-- 13 Stüdyo Yayınından Kreatif Arşiv -->
     <section class="section">
       <div class="container">
-        <div class="cta reveal">
-          <div>
-            <span class="eyebrow">Sıradaki Başarı Hikâyesi</span>
-            <h2 class="h2">Markanızı bir sonraki <em>seviyeye</em> taşıyalım.</h2>
-            <p>Siz de yüz binlere ulaşan güçlü bir dijital kimlik ve yüksek dönüşümlü reklam stratejisi için ilk adımı atın.</p>
-          </div>
-          <div class="cta-actions">
-            <a href="iletisim.html" class="btn btn--light">Projenizi Anlatın <svg class="ico ico-go" aria-hidden="true"><use href="#i-arrow"/></svg></a>
-          </div>
+        <div class="section-head" data-reveal>
+          <span class="eyebrow">Kreatif Arşiv</span>
+          <h2 class="h2">Ajans <em>yayınlarımız</em> ve manifesto kareleri.</h2>
+          <p class="lead">Pey Medya tasarım ve strateji yaklaşımını yansıtan 13 seçkin çalışma.</p>
+        </div>
+
+        <div class="filter-pills" id="archiveFilter" role="group" aria-label="Arşiv kategorisi filtresi" data-reveal>
+          <button type="button" class="filter-pill is-active" data-arch-btn="all" aria-pressed="true">Tümü (13)</button>
+          <button type="button" class="filter-pill" data-arch-btn="kurumsal" aria-pressed="false">Kurumsal</button>
+          <button type="button" class="filter-pill" data-arch-btn="produksiyon" aria-pressed="false">Prodüksiyon</button>
+          <button type="button" class="filter-pill" data-arch-btn="sosyal" aria-pressed="false">Sosyal Medya</button>
+          <button type="button" class="filter-pill" data-arch-btn="reklam" aria-pressed="false">Reklam</button>
+          <button type="button" class="filter-pill" data-arch-btn="tasarim" aria-pressed="false">Tasarım</button>
+          <button type="button" class="filter-pill" data-arch-btn="web" aria-pressed="false">Web &amp; Yazılım</button>
+          <button type="button" class="filter-pill" data-arch-btn="hizmet" aria-pressed="false">360° Kapsam</button>
+        </div>
+
+        <div class="gallery-grid" data-reveal>
+          <button type="button" class="gallery-card" data-arch-cat="kurumsal" data-lb data-src="assets/posts/post-peyderpey.jpg" data-title="Peyderpey" data-text="Bir fikir. Bir strateji. Bir marka. Bir sonraki seviye.">
+            <img src="assets/posts/post-peyderpey.jpg" alt="Peyderpey posteri" width="320" height="400" loading="lazy">
+            <div class="gallery-card-cap"><small>Kurumsal</small><b>Peyderpey — Bir Sonraki Seviye</b></div>
+          </button>
+
+          <button type="button" class="gallery-card" data-arch-cat="kurumsal" data-lb data-src="assets/posts/post-biz-kimiz.jpg" data-title="Biz Kimiz?" data-text="Biz Pey Medya’yız. Fikirle başlarız, üretimle şekillendiririz, dijitalde iz bırakırız.">
+            <img src="assets/posts/post-biz-kimiz.jpg" alt="Biz Kimiz posteri" width="320" height="400" loading="lazy">
+            <div class="gallery-card-cap"><small>Kurumsal</small><b>Biz Kimiz?</b></div>
+          </button>
+
+          <button type="button" class="gallery-card" data-arch-cat="kurumsal" data-lb data-src="assets/posts/post-neden-pey-medya.jpg" data-title="Neden Pey Medya?" data-text="Sadece iş yapmıyoruz; dijitalde kalıcı izler bırakıyoruz. Her fikri markanıza özel işliyoruz.">
+            <img src="assets/posts/post-neden-pey-medya.jpg" alt="Neden Pey Medya posteri" width="320" height="400" loading="lazy">
+            <div class="gallery-card-cap"><small>Kurumsal</small><b>Neden Pey Medya?</b></div>
+          </button>
+
+          <button type="button" class="gallery-card" data-arch-cat="kurumsal" data-lb data-src="assets/posts/post-fikirden-sonuca.jpg" data-title="Fikirden Sonuca" data-text="Fikirden sonuca sizi peyderpey taşıyoruz.">
+            <img src="assets/posts/post-fikirden-sonuca.jpg" alt="Fikirden Sonuca posteri" width="320" height="400" loading="lazy">
+            <div class="gallery-card-cap"><small>Kurumsal</small><b>Fikirden Sonuca</b></div>
+          </button>
+
+          <button type="button" class="gallery-card" data-arch-cat="hizmet" data-lb data-src="assets/posts/post-360-hizmet.jpg" data-title="360° Ajans Hizmetleri" data-text="Her bir marka ayrı bir özel. Her fikrin bir PEY'i var.">
+            <img src="assets/posts/post-360-hizmet.jpg" alt="360 Derece Ajans Hizmetleri" width="320" height="400" loading="lazy">
+            <div class="gallery-card-cap"><small>360° Kapsam</small><b>Her Fikrin Bir PEY’i Var</b></div>
+          </button>
+
+          <button type="button" class="gallery-card" data-arch-cat="hizmet" data-lb data-src="assets/posts/post-360-tek-ekip.jpg" data-title="Tek Ekip, Güçlü Sonuç" data-text="Tek ekip koordinasyonu ile bütüncül dijital marka yönetimi.">
+            <img src="assets/posts/post-360-tek-ekip.jpg" alt="Tek Ekip Güçlü Sonuç" width="320" height="400" loading="lazy">
+            <div class="gallery-card-cap"><small>360° Kapsam</small><b>Tek Ekip, Güçlü Sonuç</b></div>
+          </button>
+
+          <button type="button" class="gallery-card" data-arch-cat="produksiyon" data-lb data-src="assets/posts/post-fikri-kadraja-aliyoruz.jpg" data-title="Fikri Kadraja Alıyoruz" data-text="Markanız için doğru fikri, doğru stratejiyle bir araya getiriyoruz.">
+            <img src="assets/posts/post-fikri-kadraja-aliyoruz.jpg" alt="Fikri Kadraja Alıyoruz" width="320" height="400" loading="lazy">
+            <div class="gallery-card-cap"><small>Prodüksiyon</small><b>Fikri Kadraja Alıyoruz</b></div>
+          </button>
+
+          <button type="button" class="gallery-card" data-arch-cat="sosyal" data-lb data-src="assets/posts/post-icerik-baslangic.jpg" data-title="İçerik Üretimi Stratejidir" data-text="İçerik üretimi sadece video çekmek değil, doğru stratejiyi kurmakla başlar.">
+            <img src="assets/posts/post-icerik-baslangic.jpg" alt="İçerik Üretimi" width="320" height="400" loading="lazy">
+            <div class="gallery-card-cap"><small>Sosyal Medya</small><b>Doğru Stratejiyle Başlar</b></div>
+          </button>
+
+          <button type="button" class="gallery-card" data-arch-cat="sosyal" data-lb data-src="assets/posts/post-sadece-gorunur-olmak-yetmez.jpg" data-title="Anlamlı Olmak Gerek" data-text="Sadece görünür olmak yetmez, anlamlı olmak gerek.">
+            <img src="assets/posts/post-sadece-gorunur-olmak-yetmez.jpg" alt="Sadece Görünür Olmak Yetmez" width="320" height="400" loading="lazy">
+            <div class="gallery-card-cap"><small>Sosyal Medya</small><b>Anlamlı Olmak Gerek</b></div>
+          </button>
+
+          <button type="button" class="gallery-card" data-arch-cat="reklam" data-lb data-src="assets/posts/post-meta-reklamlari.jpg" data-title="Meta Reklamları" data-text="Reklam harcamalarınızı değil, potansiyel kazançlarınızı artırın.">
+            <img src="assets/posts/post-meta-reklamlari.jpg" alt="Meta Reklamları" width="320" height="400" loading="lazy">
+            <div class="gallery-card-cap"><small>Reklam</small><b>Meta Reklam Yönetimi</b></div>
+          </button>
+
+          <button type="button" class="gallery-card" data-arch-cat="reklam" data-lb data-src="assets/posts/post-rakibine-yaziyor.jpg" data-title="Hedef Kitle Görünürlüğü" data-text="Müşterin senin reklamını değil, rakibinin reklamını görüp ona yazıyor olabilir.">
+            <img src="assets/posts/post-rakibine-yaziyor.jpg" alt="Hedef Kitle Görünürlüğü" width="320" height="400" loading="lazy">
+            <div class="gallery-card-cap"><small>Reklam</small><b>Doğru Anda Görünürlük</b></div>
+          </button>
+
+          <button type="button" class="gallery-card" data-arch-cat="tasarim" data-lb data-src="assets/posts/post-markan-nasil-hatirlaniyor.jpg" data-title="Markan Nasıl Hatırlanıyor?" data-text="Markanızın akılda kalıcılığını güçlü kurumsal kimlik ve tasarım dili belirler.">
+            <img src="assets/posts/post-markan-nasil-hatirlaniyor.jpg" alt="Markan Nasıl Hatırlanıyor?" width="320" height="400" loading="lazy">
+            <div class="gallery-card-cap"><small>Tasarım</small><b>Markan Nasıl Hatırlanıyor?</b></div>
+          </button>
+
+          <button type="button" class="gallery-card" data-arch-cat="web" data-lb data-src="assets/posts/post-calisin-yazilim.jpg" data-title="Yazılım & Otomasyon" data-text="Siz işinize odaklanırken tüm süreçlerinizi yöneten sistemlerle operasyonel yükünüzü hafifletiyoruz.">
+            <img src="assets/posts/post-calisin-yazilim.jpg" alt="Yazılım ve Otomasyon" width="320" height="400" loading="lazy">
+            <div class="gallery-card-cap"><small>Web &amp; Yazılım</small><b>Siz İşinize Odaklanın</b></div>
+          </button>
         </div>
       </div>
     </section>
   </main>
+
   <footer class="footer">
     <div class="container">
       <div class="footer-top">
         <div class="footer-brand">
-          <img src="assets/logo-light-footer.png" alt="Pey Medya" width="320" height="171">
-          <p class="footer-motto">Peyderpey daha ileri.</p>
-          <p>Markaların dijitaldeki yaratıcı gücü. Prodüksiyon, reklam, içerik, tasarım ve yazılım tek çatı altında.</p>
+          <a href="index.html" class="footer-logo-pill" aria-label="Pey Medya Ana Sayfa">
+            <img src="assets/logo-nav.png" alt="Pey Medya" width="132" height="40">
+          </a>
+          <div class="footer-motto">“Peyderpey büyür, birlikte güçleniriz.”</div>
+          <p>Fikirle başlar, üretimle şekillendirir ve dijitalde kalıcı izler bırakırız. Tek ekip, güçlü sonuç.</p>
+          <div class="footer-social">
+            <a href="https://www.instagram.com/peymedya/?hl=tr" target="_blank" rel="noopener" aria-label="Instagram @peymedya">
+              <svg class="ico"><use href="#i-instagram"/></svg>
+            </a>
+            <a href="mailto:iletisim@peymedya.com" aria-label="E-posta iletisim@peymedya.com">
+              <svg class="ico"><use href="#i-mail"/></svg>
+            </a>
+          </div>
         </div>
+
         <div class="footer-links">
-          <h4>Sayfalar</h4>
+          <h4>Keşfet</h4>
           <ul>
             <li><a href="index.html">Ana Sayfa</a></li>
-            <li><a href="hizmetler.html">Hizmetler</a></li>
+            <li><a href="hizmetler.html">360° Hizmetler</a></li>
             <li><a href="referanslar.html">Referanslar</a></li>
             <li><a href="iletisim.html">İletişim</a></li>
           </ul>
         </div>
+
         <div class="footer-links">
-          <h4>Hizmetler</h4>
+          <h4>Disiplinler</h4>
           <ul>
-            <li><a href="hizmetler.html#produksiyon">Prodüksiyon</a></li>
+            <li><a href="hizmetler.html#produksiyon">Prodüksiyon &amp; İçerik</a></li>
             <li><a href="hizmetler.html#sosyal">Sosyal Medya Yönetimi</a></li>
-            <li><a href="hizmetler.html#reklam">Reklam Yönetimi</a></li>
-            <li><a href="hizmetler.html#tasarim">Grafik Tasarım</a></li>
-            <li><a href="hizmetler.html#web">Web Site</a></li>
-            <li><a href="hizmetler.html#yazilim">Yazılım Çözümleri</a></li>
+            <li><a href="hizmetler.html#reklam">Meta Reklam Yönetimi</a></li>
+            <li><a href="hizmetler.html#tasarim">Kurumsal Kimlik &amp; Tasarım</a></li>
+            <li><a href="hizmetler.html#web">Web Tasarım</a></li>
+            <li><a href="hizmetler.html#yazilim">Yazılım &amp; Otomasyon</a></li>
           </ul>
         </div>
+
         <div class="footer-links">
-          <h4>İletişim</h4>
+          <h4>Doğrudan Ulaşın</h4>
           <ul>
-            <li><a href="https://www.instagram.com/peymedya/?hl=tr" target="_blank" rel="noopener">Instagram: @peymedya</a></li>
+            <li><a href="https://www.instagram.com/peymedya/?hl=tr" target="_blank" rel="noopener">@peymedya (Instagram)</a></li>
             <li><a href="mailto:iletisim@peymedya.com">iletisim@peymedya.com</a></li>
-            <li><a href="iletisim.html">Proje Talep Formu</a></li>
           </ul>
         </div>
       </div>
+
       <div class="footer-bottom">
-        <span>© <span id="year">2026</span> Pey Medya. Tüm hakları saklıdır.</span>
-        <span>Fikri kadraja alıyoruz.</span>
+        <span>© <span id="year">2026</span> Pey Medya — Tüm hakları saklıdır.</span>
+        <span>Fikirden sonuca peyderpey.</span>
       </div>
     </div>
   </footer>
 
-  <script src="script.js"></script>
+  <script src="assets/js/vendor/gsap.min.js"></script>
+  <script src="assets/js/vendor/ScrollTrigger.min.js"></script>
+  <script src="assets/js/vendor/SplitText.min.js"></script>
+  <script src="assets/js/vendor/Flip.min.js"></script>
+  <script src="assets/js/vendor/lenis.min.js"></script>
+  <script src="assets/js/three.bundle.js"></script>
+  <script src="assets/js/camera-model-data.js"></script>
+  <script src="assets/js/motion.js"></script>
+  <script src="assets/js/monolith-3d.js"></script>
+  <script src="assets/js/app.js"></script>
 </body>
 </html>

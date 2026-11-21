@@ -1,0 +1,489 @@
+import fs from 'fs';
+import path from 'path';
+import http from 'http';
+import os from 'os';
+import { spawn } from 'child_process';
+
+const ROOT = 'c:/Users/bahad/Proje/Pey-Sel/resilient-kepler';
+const OUT_DIR = path.join(ROOT, 'screenshots_verify');
+fs.mkdirSync(OUT_DIR, { recursive: true });
+const edgePath = 'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe';
+
+const MIME = {
+  '.html': 'text/html; charset=utf-8',
+  '.css': 'text/css; charset=utf-8',
+  '.js': 'application/javascript; charset=utf-8',
+  '.jpg': 'image/jpeg',
+  '.jpeg': 'image/jpeg',
+  '.png': 'image/png',
+  '.svg': 'image/svg+xml'
+};
+
+function rectsOverlap(a, b, pad = 2) {
+  if (!a || !b) return false;
+  return !(
+    a.right + pad < b.left ||
+    a.left - pad > b.right ||
+    a.bottom + pad < b.top ||
+    a.top - pad > b.bottom
+  );
+}
+
+async function run() {
+  const server = http.createServer((req, res) => {
+    const cleanUrl = (req.url || '/').split('?')[0];
+    const rel = cleanUrl === '/' ? 'index.html' : cleanUrl.replace(/^\/+/, '');
+    const full = path.join(ROOT, rel);
+    if (fs.existsSync(full) && fs.statSync(full).isFile()) {
+      const ext = path.extname(full).toLowerCase();
+      res.writeHead(200, { 'Content-Type': MIME[ext] || 'application/octet-stream' });
+      fs.createReadStream(full).pipe(res);
+    } else {
+      res.writeHead(404);
+      res.end();
+    }
+  });
+  await new Promise((r) => server.listen(0, '127.0.0.1', r));
+  const httpPort = server.address().port;
+  const baseUrl = `http://127.0.0.1:${httpPort}`;
+
+  const userDir = fs.mkdtempSync(path.join(os.tmpdir(), 'pey-verify-'));
+  const cdpPort = 9540 + Math.floor(Math.random() * 40);
+  const edge = spawn(edgePath, [
+    '--headless=new',
+    `--remote-debugging-port=${cdpPort}`,
+    `--user-data-dir=${userDir}`,
+    '--window-size=1440,900',
+    'about:blank'
+  ]);
+
+  const watchdog = setTimeout(() => {
+    console.error('WATCHDOG TIMEOUT (60s)');
+    try { edge.kill(); } catch {}
+    server.close();
+    process.exit(1);
+  }, 60000);
+  watchdog.unref();
+
+  const errors = [];
+  let ws;
+  try {
+    let pageTab = null;
+    for (let i = 0; i < 20; i++) {
+      await new Promise((r) => setTimeout(r, 150));
+      try {
+        const tabs = await (await fetch(`http://127.0.0.1:${cdpPort}/json/list`)).json();
+        pageTab = tabs && tabs.find((t) => t.type === 'page');
+        if (pageTab) break;
+      } catch {}
+    }
+    if (!pageTab) throw new Error('Edge page tab not found');
+
+    ws = new WebSocket(pageTab.webSocketDebuggerUrl);
+    await new Promise((res, rej) => {
+      const t = setTimeout(() => rej(new Error('WS timeout')), 3000);
+      ws.onopen = () => { clearTimeout(t); res(); };
+    });
+
+    let msgId = 1;
+    const send = (method, params = {}) =>
+      new Promise((res, rej) => {
+        const id = msgId++;
+        const timer = setTimeout(() => {
+          ws.removeEventListener('message', handler);
+          rej(new Error(`CDP timeout on ${method}`));
+        }, 4000);
+        const handler = (evt) => {
+          const msg = JSON.parse(evt.data);
+          if (msg.id === id) {
+            clearTimeout(timer);
+            ws.removeEventListener('message', handler);
+            if (msg.error) rej(new Error(JSON.stringify(msg.error)));
+            else res(msg.result);
+          }
+        };
+        ws.addEventListener('message', handler);
+        ws.send(JSON.stringify({ id, method, params }));
+      });
+
+    ws.addEventListener('message', (evt) => {
+      const m = JSON.parse(evt.data);
+      if (m.method === 'Runtime.exceptionThrown') {
+        errors.push(`Exception: ${m.params?.exceptionDetails?.exception?.description || m.params?.exceptionDetails?.text}`);
+      } else if (m.method === 'Runtime.consoleAPICalled' && m.params?.type === 'error') {
+        errors.push(`Console error: ${JSON.stringify(m.params.args)}`);
+      }
+    });
+
+    await send('Page.enable');
+    await send('Runtime.enable');
+
+    const evalJS = async (expression) => {
+      const r = await send('Runtime.evaluate', { expression, returnByValue: true, awaitPromise: true });
+      if (r.exceptionDetails) {
+        errors.push(`Eval error: ${r.exceptionDetails?.exception?.description || JSON.stringify(r.exceptionDetails)}`);
+        return null;
+      }
+      return r.result?.value;
+    };
+
+    const navPage = async (urlOrRel, waitSymbol) => {
+      const targetUrl = /^(https?:|file:)/i.test(urlOrRel) ? urlOrRel : `${baseUrl}/${urlOrRel}`;
+      await send('Page.navigate', { url: targetUrl });
+      for (let i = 0; i < 40; i++) {
+        await new Promise((r) => setTimeout(r, 100));
+        const ready = await evalJS(`Boolean(${waitSymbol})`);
+        if (ready) {
+          await new Promise((r) => setTimeout(r, 180));
+          return;
+        }
+      }
+      const diag = await evalJS(`({
+        readyState: document.readyState,
+        scripts: Array.from(document.scripts).map(s => s.src),
+        hasThree: Boolean(window.PEY_THREE),
+        hasAsset: Boolean(window.PEY_CAMERA_ASSET),
+        hasBuilder: Boolean(window.PEY_BUILD_CAMERA_RIG),
+        hasMotion: Boolean(window.PEY_MOTION),
+        hasDebug: Boolean(window.__PEY_DEBUG)
+      })`);
+      console.log('DIAG for', urlOrRel, JSON.stringify(diag));
+      errors.push(`Timed out waiting for ${waitSymbol} on ${urlOrRel}`);
+    };
+
+    const checkMotionHealth = async (pageLabel) => {
+      const health = await evalJS(`(() => {
+        const pre = document.getElementById('studioPreloader');
+        const sh = document.getElementById('shutterCurtain');
+        return {
+          gsap: Boolean(window.gsap),
+          ScrollTrigger: Boolean(window.ScrollTrigger),
+          SplitText: Boolean(window.SplitText),
+          Flip: Boolean(window.Flip),
+          Lenis: Boolean(window.Lenis),
+          PEY_MOTION: Boolean(window.PEY_MOTION),
+          hasPreloaderClass: document.documentElement.classList.contains('has-preloader'),
+          preloaderDisplay: pre ? getComputedStyle(pre).display : 'none',
+          shutterPointer: sh ? getComputedStyle(sh).pointerEvents : 'none'
+        };
+      })()`);
+      if (!health) {
+        errors.push(`[${pageLabel}] Failed to check motion health`);
+        return;
+      }
+      for (const lib of ['gsap', 'ScrollTrigger', 'SplitText', 'Flip', 'Lenis', 'PEY_MOTION']) {
+        if (!health[lib]) errors.push(`[${pageLabel}] Missing global ${lib}`);
+      }
+      if (health.hasPreloaderClass || health.preloaderDisplay !== 'none') {
+        errors.push(`[${pageLabel}] Preloader still active: ${JSON.stringify(health)}`);
+      }
+      if (health.shutterPointer !== 'none') {
+        errors.push(`[${pageLabel}] Shutter curtain still blocking pointer: ${health.shutterPointer}`);
+      }
+      console.log(`[${pageLabel}] Motion & Vendor OK`);
+    };
+
+    const saveDataUrlPng = (dataUrl, filename) => {
+      if (!dataUrl || !dataUrl.startsWith('data:image/png;base64,')) {
+        errors.push(`Invalid PNG dataUrl for ${filename}`);
+        return;
+      }
+      const b64 = dataUrl.slice('data:image/png;base64,'.length);
+      fs.writeFileSync(path.join(OUT_DIR, filename), Buffer.from(b64, 'base64'));
+      console.log('Saved', filename);
+    };
+
+    const settleFrames = async () => {
+      await evalJS('new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))');
+    };
+
+    const captureFullScreenshot = async (outFile, fallbackPng) => {
+      try {
+        await settleFrames();
+        const realShot = await Promise.race([
+          send('Page.captureScreenshot', { format: 'png' }),
+          new Promise((_, rej) => setTimeout(() => rej(new Error('fast-skip')), 3000))
+        ]);
+        if (realShot && realShot.data) {
+          fs.writeFileSync(path.join(OUT_DIR, outFile), Buffer.from(realShot.data, 'base64'));
+          console.log('Saved (FULL DOM)', outFile);
+          return true;
+        }
+      } catch {}
+      if (fallbackPng) {
+        saveDataUrlPng(fallbackPng, outFile);
+      } else {
+        errors.push(`Screenshot failed for ${outFile}`);
+      }
+      return false;
+    };
+
+    const setAndVerify = async (label, pVal, elapsedMs, outFile, expectPlateauPanel) => {
+      const res = await evalJS(`(() => {
+        if (!window.__PEY_DEBUG) return null;
+        window.__PEY_DEBUG.forceSettle(${pVal}, ${elapsedMs});
+        const png = window.__PEY_DEBUG.captureCompositePng();
+        const st = window.__PEY_DEBUG.getState();
+        const hudTop = document.querySelector('.chapter-hud-top')?.getBoundingClientRect();
+        const hudBot = document.querySelector('.chapter-hud-bottom')?.getBoundingClientRect();
+        const nextBtn = document.getElementById('nextChapterBtn')?.getBoundingClientRect();
+        const prevBtn = document.getElementById('prevChapterBtn')?.getBoundingClientRect();
+        const navMenu = document.querySelector('.nav-menu');
+        const navMenuVis = navMenu ? getComputedStyle(navMenu).visibility : null;
+        const boxes = Array.from(document.querySelectorAll('[data-ch-panel]')).map((el, i) => {
+          const box = el.querySelector('.chapter-box')?.getBoundingClientRect();
+          const op = parseFloat(getComputedStyle(el).opacity || '0');
+          return { i, op, box: box ? { left: box.left, right: box.right, top: box.top, bottom: box.bottom } : null };
+        });
+        return {
+          png, st, boxes, navMenuVis,
+          hudTop: hudTop ? { left: hudTop.left, right: hudTop.right, top: hudTop.top, bottom: hudTop.bottom } : null,
+          hudBot: hudBot ? { left: hudBot.left, right: hudBot.right, top: hudBot.top, bottom: hudBot.bottom } : null,
+          nextBtn: nextBtn ? { left: nextBtn.left, right: nextBtn.right, top: nextBtn.top, bottom: nextBtn.bottom } : null,
+          prevBtn: prevBtn ? { left: prevBtn.left, right: prevBtn.right, top: prevBtn.top, bottom: prevBtn.bottom } : null
+        };
+      })()`);
+
+      if (!res || !res.st) {
+        errors.push(`[${label}] Failed to inspect stage`);
+        return null;
+      }
+
+      await captureFullScreenshot(outFile, res.png);
+      const st = res.st;
+      const maxOp = Math.max(...res.boxes.map((b) => b.op));
+      const visBoxes = res.boxes.filter((b) => b.op > 0.05);
+      console.log(`[${label}] p=${st.smoothScrollP.toFixed(3)} explode=${st.explodeT.toFixed(2)} cam=${JSON.stringify({ l: Math.round(st.cameraBounds.left), r: Math.round(st.cameraBounds.right), t: Math.round(st.cameraBounds.top), b: Math.round(st.cameraBounds.bottom) })} panels=${visBoxes.map((v) => `${v.i}:${v.op.toFixed(2)}`).join(',') || 'none'}`);
+
+      if (expectPlateauPanel >= 0) {
+        if (visBoxes.length !== 1 || visBoxes[0].i !== expectPlateauPanel || visBoxes[0].op < 0.85) {
+          errors.push(`[${label}] Expected only panel ${expectPlateauPanel} visible (>=0.85), got ${JSON.stringify(visBoxes.map((x) => ({ i: x.i, op: x.op })))}`);
+        }
+        const vb = visBoxes[0];
+        if (vb && rectsOverlap(st.cameraBounds, vb.box, 4)) {
+          errors.push(`[${label}] OVERLAP camera=${JSON.stringify(st.cameraBounds)} panel=${JSON.stringify(vb.box)}`);
+        }
+        if (vb && rectsOverlap(vb.box, res.hudTop, 2)) {
+          errors.push(`[${label}] OVERLAP panel=${JSON.stringify(vb.box)} hudTop=${JSON.stringify(res.hudTop)}`);
+        }
+        if (vb && rectsOverlap(vb.box, res.hudBot, 2)) {
+          errors.push(`[${label}] OVERLAP panel=${JSON.stringify(vb.box)} hudBot=${JSON.stringify(res.hudBot)}`);
+        }
+        if (rectsOverlap(st.cameraBounds, res.hudTop, 0)) {
+          errors.push(`[${label}] OVERLAP camera=${JSON.stringify(st.cameraBounds)} hudTop=${JSON.stringify(res.hudTop)}`);
+        }
+        if (rectsOverlap(st.cameraBounds, res.hudBot, 0)) {
+          errors.push(`[${label}] OVERLAP camera=${JSON.stringify(st.cameraBounds)} hudBot=${JSON.stringify(res.hudBot)}`);
+        }
+        if (st.viewport.isMobile) {
+          if (res.nextBtn && (res.nextBtn.left < 0 || res.nextBtn.right > st.viewport.w)) {
+            errors.push(`[${label}] MOBILE nextBtn overflow: ${JSON.stringify(res.nextBtn)} > ${st.viewport.w}`);
+          }
+          if (res.prevBtn && (res.prevBtn.left < 0 || res.prevBtn.right > st.viewport.w)) {
+            errors.push(`[${label}] MOBILE prevBtn overflow: ${JSON.stringify(res.prevBtn)} > ${st.viewport.w}`);
+          }
+          if (res.navMenuVis && res.navMenuVis !== 'hidden') {
+            errors.push(`[${label}] MOBILE closed navMenu visibility expected hidden, got ${res.navMenuVis}`);
+          }
+        }
+      } else if (expectPlateauPanel === -2) {
+        if (maxOp > 0.05) {
+          errors.push(`[${label}] Corridor/Intro expected all panels hidden, got maxOp=${maxOp}`);
+        }
+      }
+      return res;
+    };
+
+    // ==================== 1. DESKTOP INDEX (1440x900) ====================
+    await send('Emulation.setDeviceMetricsOverride', { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });
+    await navPage('index.html', 'window.__PEY_DEBUG');
+
+    // Preloader doğal kapanışını bekle (~1.4s maks) ve kontrol et
+    for (let i = 0; i < 16; i++) {
+      const done = await evalJS(`!document.documentElement.classList.contains('has-preloader')`);
+      if (done) break;
+      await new Promise((r) => setTimeout(r, 120));
+    }
+    await checkMotionHealth('Desktop Index');
+
+    await setAndVerify('Desktop Beat1 Intro', 0.00, 350, '01-beat1-intro.png', -2);
+    await setAndVerify('Desktop Ch1 Settled', 0.02, 2300, '02-beat2-ch1.png', 0);
+    await setAndVerify('Desktop Corridor 0->1', 0.185, 2300, '03-corridor-0to1.png', -2);
+    const ch2 = await setAndVerify('Desktop Ch2 Optics', 0.30, 2300, '04-ch2-optics.png', 1);
+    if (ch2 && ch2.st.explodeT < 0.7) errors.push(`Expected Ch2 explodeT > 0.7, got ${ch2.st.explodeT}`);
+    const c12 = await setAndVerify('Desktop Corridor 1->2', 0.415, 2300, '05-corridor-1to2.png', -2);
+    if (c12 && c12.st.explodeT > 0.02) errors.push(`Expected Corridor 1->2 explodeT == 0, got ${c12.st.explodeT}`);
+    await setAndVerify('Desktop Ch3 Strategy', 0.53, 2300, '06-ch3-strategy.png', 2);
+    await setAndVerify('Desktop Ch4 Peyderpey', 0.75, 2300, '07-ch4-peyderpey.png', 3);
+    await setAndVerify('Desktop Ch5 360', 0.95, 2300, '08-ch5-360.png', 4);
+
+    // ==================== 2. INDEX ALT BÖLÜMLER & ETKİLEŞİMLER ====================
+    await evalJS(`(() => {
+      const target = document.querySelector('#referanslar .ref-grid') || document.getElementById('referanslar');
+      if (window.PEY_SCROLL_TO) window.PEY_SCROLL_TO('#referanslar', { immediate: true, offset: -72 });
+      else document.getElementById('referanslar')?.scrollIntoView();
+      if (window.ScrollTrigger) window.ScrollTrigger.refresh();
+    })()`);
+    await new Promise((r) => setTimeout(r, 1400));
+    await captureFullScreenshot('09-index-lower.png', null);
+
+    // Tüm referans kartları, portfolyo ve planlayıcıyı görünüm alanından geçir
+    await evalJS(`(() => {
+      const grid = document.querySelector('#referanslar .ref-grid');
+      if (grid) {
+        const bottomScroll = grid.getBoundingClientRect().bottom + window.scrollY - window.innerHeight + 120;
+        window.scrollTo(0, Math.max(window.scrollY, bottomScroll));
+      }
+      if (window.ScrollTrigger) window.ScrollTrigger.update();
+    })()`);
+    await new Promise((r) => setTimeout(r, 1000));
+    await evalJS(`(() => {
+      if (window.PEY_SCROLL_TO) window.PEY_SCROLL_TO('#portfolyo', { immediate: true, offset: -72 });
+      if (window.ScrollTrigger) window.ScrollTrigger.update();
+    })()`);
+    await new Promise((r) => setTimeout(r, 400));
+    await evalJS(`(() => {
+      if (window.PEY_SCROLL_TO) window.PEY_SCROLL_TO('#planlayici', { immediate: true, offset: -72 });
+      if (window.ScrollTrigger) window.ScrollTrigger.update();
+    })()`);
+    await new Promise((r) => setTimeout(r, 900));
+
+    const lowerRes = await evalJS(`(() => {
+      const cards = Array.from(document.querySelectorAll('#referanslar .ref-card'));
+      const minCardOp = Math.min(...cards.map((c) => parseFloat(getComputedStyle(c).opacity || '0')));
+      const briefCardOp = parseFloat(getComputedStyle(document.querySelector('#briefBuilder .brief-card')).opacity || '0');
+      const firstReach = document.querySelector('#referanslar .ref-reach')?.textContent?.trim();
+      const otoBtn = document.querySelector('#refFilter [data-sector-btn="otomotiv"]');
+      otoBtn?.click();
+      return { minCardOp, briefCardOp, firstReach };
+    })()`);
+    await new Promise((r) => setTimeout(r, 650));
+    const otoCount = await evalJS(`document.querySelectorAll('#referanslar .ref-card:not(.is-hidden)').length`);
+    await evalJS(`document.querySelector('#refFilter [data-sector-btn="all"]')?.click()`);
+    await new Promise((r) => setTimeout(r, 650));
+    const allRefCount = await evalJS(`document.querySelectorAll('#referanslar .ref-card:not(.is-hidden)').length`);
+
+    if (!lowerRes || lowerRes.minCardOp < 0.99) errors.push(`Index ref cards opacity expected >=0.99, got ${lowerRes?.minCardOp}`);
+    if (!lowerRes || lowerRes.briefCardOp < 0.99) errors.push(`Index brief card opacity expected >=0.99, got ${lowerRes?.briefCardOp}`);
+    if (lowerRes?.firstReach !== '280B Takipçi') errors.push(`Index counter expected "280B Takipçi", got "${lowerRes?.firstReach}"`);
+    if (otoCount !== 2) errors.push(`Index otomotiv filter expected 2 cards, got ${otoCount}`);
+    if (allRefCount !== 7) errors.push(`Index all filter expected 7 cards, got ${allRefCount}`);
+
+    // Brief Builder kontrolü
+    const bbMsg = await evalJS(`(() => {
+      document.querySelector('#bbServices [data-v="Prodüksiyon"]')?.click();
+      document.querySelector('#bbGoals [data-v="Marka Bilinirliği"]')?.click();
+      return document.getElementById('bbText')?.textContent?.trim() || '';
+    })()`);
+    if (!bbMsg || !bbMsg.includes('Prodüksiyon') || !bbMsg.toLowerCase().includes('marka bilinirliği')) {
+      errors.push(`Brief builder message mismatch: "${bbMsg}"`);
+    }
+    console.log(`[Index Lower] minCardOp=${lowerRes?.minCardOp} reach="${lowerRes?.firstReach}" filter=${otoCount}->${allRefCount} briefOK=true`);
+
+    // ==================== 3. MOBILE INDEX (390x844) ====================
+    await evalJS(`window.PEY_SCROLL_TO ? window.PEY_SCROLL_TO(0, { immediate: true }) : window.scrollTo(0, 0)`);
+    await evalJS(`document.documentElement.classList.add('is-settling')`);
+    await send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 2, mobile: true });
+    await evalJS(`window.dispatchEvent(new Event('resize')); void document.body.offsetHeight; document.documentElement.classList.remove('is-settling');`);
+    await new Promise((r) => setTimeout(r, 100));
+    await setAndVerify('Mobile Ch1', 0.02, 2300, '10-mobile-ch1.png', 0);
+    await setAndVerify('Mobile Ch2 Optics', 0.30, 2300, '11-mobile-ch2.png', 1);
+
+    // ==================== 4. SUBPAGES DESKTOP (1440x900) ====================
+    await send('Emulation.setDeviceMetricsOverride', { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });
+    const verifySubpage = async (relUrl, outFile, label) => {
+      await navPage(relUrl, 'window.__PEY_SUBPAGE_SNAPSHOT && window.__PEY_SUBPAGE_DEBUG');
+      await new Promise((r) => setTimeout(r, 1050));
+      await checkMotionHealth(label);
+      const snap = await evalJS('window.__PEY_SUBPAGE_SNAPSHOT()');
+      await captureFullScreenshot(outFile, snap);
+    };
+    await verifySubpage('hizmetler.html', '12-hizmetler.png', 'Desktop Hizmetler');
+    await verifySubpage('referanslar.html', '13-referanslar.png', 'Desktop Referanslar');
+
+    // Referanslar.html arşiv filtresi testi
+    await evalJS(`document.querySelector('#archiveFilter [data-arch-btn="produksiyon"]')?.click()`);
+    await new Promise((r) => setTimeout(r, 650));
+    const archProdCount = await evalJS(`document.querySelectorAll('.gallery-card:not(.is-hidden)').length`);
+    await evalJS(`document.querySelector('#archiveFilter [data-arch-btn="all"]')?.click()`);
+    await new Promise((r) => setTimeout(r, 650));
+    const archAllCount = await evalJS(`document.querySelectorAll('.gallery-card:not(.is-hidden)').length`);
+    if (archProdCount !== 1) errors.push(`Referanslar produksiyon filter expected 1 card, got ${archProdCount}`);
+    if (archAllCount !== 13) errors.push(`Referanslar all filter expected 13 cards, got ${archAllCount}`);
+    console.log(`[Referanslar Archive] filter=${archProdCount}->${archAllCount}`);
+
+    await verifySubpage('iletisim.html', '14-iletisim.png', 'Desktop İletişim');
+
+    // İletişim formu gönderim testi
+    const formDone = await evalJS(`(() => {
+      document.getElementById('fName').value = 'Test Kullanıcı';
+      document.getElementById('fContact').value = 'test@peymedya.com';
+      document.getElementById('fMsg').value = 'Yeni proje talebi hakkında görüşmek istiyoruz.';
+      document.getElementById('contactForm')?.dispatchEvent(new Event('submit', { cancelable: true, bubbles: true }));
+      return document.getElementById('contactForm')?.classList.contains('is-done');
+    })()`);
+    if (!formDone) errors.push('Iletisim form did not transition to .is-done on valid submit');
+    console.log(`[İletişim Form] submitted is-done=${formDone}`);
+
+    // ==================== 5. MOBILE SUBPAGE (hizmetler.html 390x844) ====================
+    await send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 2, mobile: true });
+    await navPage('hizmetler.html', 'window.__PEY_SUBPAGE_DEBUG');
+    await new Promise((r) => setTimeout(r, 1050));
+    await captureFullScreenshot('15-mobile-hizmetler.png', null);
+    const mobSub = await evalJS(`(() => {
+      const dbg = window.__PEY_SUBPAGE_DEBUG();
+      const ey = document.querySelector('.subpage-hero .eyebrow')?.getBoundingClientRect();
+      const h1 = document.querySelector('.subpage-hero .h1')?.getBoundingClientRect();
+      return {
+        cam: dbg.cameraBounds,
+        eyTop: ey ? ey.top : null,
+        h1Top: h1 ? h1.top : null,
+        eyBox: ey ? { left: ey.left, right: ey.right, top: ey.top, bottom: ey.bottom } : null,
+        h1Box: h1 ? { left: h1.left, right: h1.right, top: h1.top, bottom: h1.bottom } : null
+      };
+    })()`);
+    if (!mobSub || !mobSub.cam || mobSub.eyTop === null) {
+      errors.push('Failed to inspect Mobile Hizmetler subpage bounds');
+    } else {
+      console.log(`[Mobile Hizmetler] camBottom=${Math.round(mobSub.cam.bottom)} eyTop=${Math.round(mobSub.eyTop)} h1Top=${Math.round(mobSub.h1Top)}`);
+      if (rectsOverlap(mobSub.cam, mobSub.eyBox, 2) || rectsOverlap(mobSub.cam, mobSub.h1Box, 2) || mobSub.cam.bottom > mobSub.eyTop) {
+        errors.push(`Mobile Hizmetler camera overlaps hero text! cam=${JSON.stringify(mobSub.cam)} eyTop=${mobSub.eyTop}`);
+      }
+    }
+
+    // ==================== 6. OFFLINE file:/// VERIFICATION ====================
+    await send('Emulation.setDeviceMetricsOverride', { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });
+    await navPage('file:///c:/Users/bahad/Proje/Pey-Sel/resilient-kepler/index.html', 'window.__PEY_DEBUG');
+    for (let i = 0; i < 16; i++) {
+      const done = await evalJS(`!document.documentElement.classList.contains('has-preloader')`);
+      if (done) break;
+      await new Promise((r) => setTimeout(r, 120));
+    }
+    await checkMotionHealth('Offline file:///');
+    const offlineState = await evalJS(`(() => {
+      window.__PEY_DEBUG.forceSettle(0.30, 2300);
+      return window.__PEY_DEBUG.getState();
+    })()`);
+    console.log('[Offline file:///] explodeT=' + (offlineState ? offlineState.explodeT.toFixed(2) : 'null'));
+    if (!offlineState || offlineState.explodeT < 0.7) {
+      errors.push(`Offline file:/// Ch2 check failed: ${JSON.stringify(offlineState)}`);
+    }
+
+    ws.close();
+  } finally {
+    clearTimeout(watchdog);
+    try { edge.kill(); } catch {}
+    server.close();
+    setTimeout(() => { try { fs.rmSync(userDir, { recursive: true, force: true }); } catch {} }, 300);
+  }
+
+  if (errors.length) {
+    console.error('\nVERIFICATION FAILURES:');
+    for (const e of errors) console.error(' -', e);
+    process.exitCode = 1;
+  } else {
+    console.log('\nALL BOUNDING-BOX, CORRIDOR, MOTION, INTERACTION, AND CONSOLE CHECKS PASSED WITH ZERO OVERLAPS!');
+  }
+}
+
+run();

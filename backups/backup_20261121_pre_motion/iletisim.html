@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>İletişim — Pey Medya</title>
+  <meta name="description" content="Pey Medya ile iletişime geçin. Prodüksiyon, sosyal medya, Meta reklamları, kurumsal kimlik, web tasarım ve yazılım projeleriniz için doğrudan ulaşın.">
+  <link rel="icon" type="image/png" href="assets/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a href="#main" class="sr-only">İçeriğe geç</a>
+  <div class="scroll-progress" aria-hidden="true"><div class="scroll-progress-fill" id="scrollProgressFill"></div></div>
+
+  <header class="nav" id="siteNav">
+    <div class="container nav-inner">
+      <a href="index.html" class="brand" aria-label="Pey Medya Ana Sayfa">
+        <span style="display:inline-flex;align-items:center;padding:5px 12px;border-radius:10px;background:#0b1228;box-shadow:0 4px 12px rgba(11,18,40,.08)">
+          <img src="assets/logo-nav.png" alt="Pey Medya" width="118" height="36" style="height:28px;width:auto">
+        </span>
+      </a>
+
+      <ul class="nav-menu" id="navMenu">
+        <li><a class="nav-link" href="index.html">Ana Sayfa</a></li>
+        <li><a class="nav-link" href="hizmetler.html">Hizmetler</a></li>
+        <li><a class="nav-link" href="referanslar.html">Referanslar</a></li>
+        <li><a class="nav-link is-active" href="iletisim.html" aria-current="page">İletişim</a></li>
+        <li class="mobile-cta">
+          <a class="btn btn--cobalt" href="#contactForm">Proje Başlat <svg class="ico"><use href="#i-arrow"/></svg></a>
+        </li>
+      </ul>
+
+      <div class="nav-actions">
+        <a class="btn btn--dark btn--sm" href="#contactForm">Proje Başlat <svg class="ico"><use href="#i-arrow"/></svg></a>
+        <button class="nav-toggle" id="navToggle" type="button" aria-label="Menüyü aç" aria-expanded="false" aria-controls="navMenu">
+          <span></span><span></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- 3D Kaydırmalı Optik Sahneli Üst Alan -->
+    <section class="subpage-hero" id="subpageHero3d">
+      <canvas id="subpage3dCanvas" aria-hidden="true"></canvas>
+      <div class="container">
+        <span class="eyebrow">İletişim</span>
+        <h1 class="h1">Markanız için <em>peyderpey</em> büyüyelim.</h1>
+        <p class="lead">
+          İhtiyacınız olan hizmetleri belirleyin, projenizi doğrudan Instagram DM veya e-posta üzerinden ekibimize iletin.
+        </p>
+      </div>
+    </section>
+
+    <!-- İletişim Kanalları ve Brief Formu -->
+    <section class="section section--white">
+      <div class="container contact-grid">
+        <div data-reveal>
+          <span class="eyebrow">Doğrudan Kanallar</span>
+          <h2 class="h2">Bize hemen <em>ulaşın.</em></h2>
+          <p class="lead">
+            Aşağıdaki resmi iletişim kanallarımızdan bize doğrudan yazabilir veya sağdaki formu doldurarak hazır proje özetinizi gönderebilirsiniz.
+          </p>
+
+          <div class="channel-list">
+            <a class="channel-card" href="https://www.instagram.com/peymedya/?hl=tr" target="_blank" rel="noopener">
+              <div class="channel-left">
+                <span class="channel-ic"><svg class="ico"><use href="#i-instagram"/></svg></span>
+                <div>
+                  <small>Instagram DM</small>
+                  <b>@peymedya</b>
+                </div>
+              </div>
+              <svg class="ico"><use href="#i-arrow"/></svg>
+            </a>
+
+            <a class="channel-card" href="mailto:iletisim@peymedya.com">
+              <div class="channel-left">
+                <span class="channel-ic"><svg class="ico"><use href="#i-mail"/></svg></span>
+                <div>
+                  <small>E-posta</small>
+                  <b>iletisim@peymedya.com</b>
+                </div>
+              </div>
+              <svg class="ico"><use href="#i-arrow"/></svg>
+            </a>
+          </div>
+        </div>
+
+        <div data-reveal>
+          <form class="form-box" id="contactForm" novalidate>
+            <div class="form-fields">
+              <div>
+                <h3>Proje Özeti Oluştur</h3>
+                <p>Bilgilerinizi girdikten sonra e-posta veya Instagram DM ile tek tıkla gönderebilirsiniz.</p>
+              </div>
+
+              <div class="field">
+                <span class="lbl">İlgilendiğiniz Hizmetler</span>
+                <div class="chips" id="cfServices">
+                  <button type="button" class="chip" data-v="Prodüksiyon" aria-pressed="false">Prodüksiyon</button>
+                  <button type="button" class="chip" data-v="İçerik Üretimi" aria-pressed="false">İçerik Üretimi</button>
+                  <button type="button" class="chip" data-v="Sosyal Medya" aria-pressed="false">Sosyal Medya</button>
+                  <button type="button" class="chip" data-v="Reklam Yönetimi" aria-pressed="false">Reklam Yönetimi</button>
+                  <button type="button" class="chip" data-v="Kurumsal Kimlik" aria-pressed="false">Kurumsal Kimlik</button>
+                  <button type="button" class="chip" data-v="Web Tasarım" aria-pressed="false">Web Tasarım</button>
+                  <button type="button" class="chip" data-v="Yazılım & Otomasyon" aria-pressed="false">Yazılım &amp; Otomasyon</button>
+                </div>
+              </div>
+
+              <div class="row-2">
+                <div class="field">
+                  <label for="fName">Adınız Soyadınız *</label>
+                  <input class="input" id="fName" name="name" type="text" placeholder="Adınız soyadınız" required>
+                  <span class="err">Lütfen adınızı ve soyadınızı girin.</span>
+                </div>
+                <div class="field">
+                  <label for="fCompany">Marka / Şirket</label>
+                  <input class="input" id="fCompany" name="company" type="text" placeholder="Marka veya işletme adınız">
+                </div>
+              </div>
+
+              <div class="field">
+                <label for="fContact">Size Nasıl Ulaşalım? *</label>
+                <input class="input" id="fContact" name="contact" type="text" placeholder="E-posta adresiniz veya Instagram kullanıcı adınız" required>
+                <span class="err">Lütfen geçerli bir iletişim bilgisi girin.</span>
+              </div>
+
+              <div class="field">
+                <label for="fMsg">Proje Hakkında Kısa Bilgi *</label>
+                <textarea class="textarea" id="fMsg" name="message" placeholder="Markanızdan ve hedeflerinizden kısaca bahsedin..." required></textarea>
+                <span class="err">Lütfen projenizle ilgili kısa bir not ekleyin.</span>
+              </div>
+
+              <div>
+                <button type="submit" class="btn btn--dark" style="width:100%">
+                  Mesaj Özetini Hazırla <svg class="ico"><use href="#i-arrow"/></svg>
+                </button>
+              </div>
+            </div>
+
+            <div class="form-done">
+              <div class="ok-badge"><svg class="ico"><use href="#i-check"/></svg></div>
+              <h3>Proje Notunuz Hazır</h3>
+              <p>Hazırlanan metni tercih ettiğiniz kanaldan Pey Medya’ya iletebilirsiniz.</p>
+              <div class="done-actions">
+                <a class="btn btn--dark" id="doneMail" href="mailto:iletisim@peymedya.com">
+                  <svg class="ico"><use href="#i-mail"/></svg> E-posta Uygulamasında Aç
+                </a>
+                <button type="button" class="btn btn--cobalt" id="doneInsta">
+                  <svg class="ico"><use href="#i-instagram"/></svg> Kopyala &amp; Instagram DM’e Git
+                </button>
+              </div>
+              <button type="button" class="btn btn--outline btn--sm" id="formEdit">Bilgileri Düzenle</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- Sıkça Sorulan Sorular -->
+    <section class="section">
+      <div class="container">
+        <div class="section-head section-head--center" data-reveal>
+          <span class="eyebrow">Merak Edilenler</span>
+          <h2 class="h2">Çalışma <em>modelimiz</em> hakkında.</h2>
+        </div>
+
+        <div class="faq-list" data-reveal>
+          <div class="faq-item is-open">
+            <button type="button" class="faq-q" aria-expanded="true">
+              <span>Pey Medya ile hangi alanlarda çalışabiliriz?</span>
+              <svg class="ico pm"><use href="#i-plus"/></svg>
+            </button>
+            <div class="faq-a"><div>
+              <p>Profesyonel çekim, içerik üretimi, sosyal medya yönetimi, grafik tasarım, kurumsal kimlik, kreatif tasarım, Meta reklam yönetimi, dijital strateji, web tasarım ve yazılım &amp; otomasyon alanlarında 360° hizmet sunuyoruz.</p>
+            </div></div>
+          </div>
+
+          <div class="faq-item">
+            <button type="button" class="faq-q" aria-expanded="false">
+              <span>Tek bir hizmet için de çalışabiliyor muyuz?</span>
+              <svg class="ico pm"><use href="#i-plus"/></svg>
+            </button>
+            <div class="faq-a"><div>
+              <p>Evet. İhtiyacınıza göre yalnızca prodüksiyon, reklam yönetimi, kurumsal kimlik veya web tasarımı gibi tek bir alanda çalışabilir ya da tüm dijital süreçlerinizi tek ekiple yönetebilirsiniz.</p>
+            </div></div>
+          </div>
+
+          <div class="faq-item">
+            <button type="button" class="faq-q" aria-expanded="false">
+              <span>Süreç nasıl başlıyor?</span>
+              <svg class="ico pm"><use href="#i-plus"/></svg>
+            </button>
+            <div class="faq-a"><div>
+              <p>Fikirle başlar, doğru stratejiyi kurar, üretimle şekillendiririz. Ön görüşme ve marka analizi sonrasında ihtiyacınıza özel iş planı oluşturarak peyderpey uygulamaya geçeriz.</p>
+            </div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-top">
+        <div class="footer-brand">
+          <a href="index.html" aria-label="Pey Medya Ana Sayfa" style="display:inline-flex;align-items:center;padding:6px 14px;border-radius:10px;background:#0b1228;margin-bottom:14px">
+            <img src="assets/logo-nav.png" alt="Pey Medya" width="132" height="40" style="height:32px;width:auto;margin:0">
+          </a>
+          <div class="footer-motto">“Peyderpey büyür, birlikte güçleniriz.”</div>
+          <p>Fikirle başlar, üretimle şekillendirir ve dijitalde kalıcı izler bırakırız. Tek ekip, güçlü sonuç.</p>
+          <div class="footer-social">
+            <a href="https://www.instagram.com/peymedya/?hl=tr" target="_blank" rel="noopener" aria-label="Instagram @peymedya">
+              <svg class="ico"><use href="#i-instagram"/></svg>
+            </a>
+            <a href="mailto:iletisim@peymedya.com" aria-label="E-posta iletisim@peymedya.com">
+              <svg class="ico"><use href="#i-mail"/></svg>
+            </a>
+          </div>
+        </div>
+
+        <div class="footer-links">
+          <h4>Keşfet</h4>
+          <ul>
+            <li><a href="index.html">Ana Sayfa</a></li>
+            <li><a href="hizmetler.html">360° Hizmetler</a></li>
+            <li><a href="referanslar.html">Referanslar</a></li>
+            <li><a href="iletisim.html">İletişim</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-links">
+          <h4>Disiplinler</h4>
+          <ul>
+            <li><a href="hizmetler.html#produksiyon">Prodüksiyon &amp; İçerik</a></li>
+            <li><a href="hizmetler.html#sosyal">Sosyal Medya Yönetimi</a></li>
+            <li><a href="hizmetler.html#reklam">Meta Reklam Yönetimi</a></li>
+            <li><a href="hizmetler.html#tasarim">Kurumsal Kimlik &amp; Tasarım</a></li>
+            <li><a href="hizmetler.html#web">Web Tasarım</a></li>
+            <li><a href="hizmetler.html#yazilim">Yazılım &amp; Otomasyon</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-links">
+          <h4>Doğrudan Ulaşın</h4>
+          <ul>
+            <li><a href="https://www.instagram.com/peymedya/?hl=tr" target="_blank" rel="noopener">@peymedya (Instagram)</a></li>
+            <li><a href="mailto:iletisim@peymedya.com">iletisim@peymedya.com</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span>© <span id="year">2026</span> Pey Medya — Tüm hakları saklıdır.</span>
+        <span>Fikirden sonuca peyderpey.</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="assets/js/three.bundle.js"></script>
+  <script src="assets/js/camera-model-data.js"></script>
+  <script src="assets/js/monolith-3d.js"></script>
+  <script src="assets/js/app.js"></script>
+</body>
+</html>

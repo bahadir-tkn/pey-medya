@@ -1,0 +1,621 @@
+/* ==========================================================================
+   PEY MEDYA — Etkileşim ve Bileşen Kontrol Motoru (app.js)
+   ========================================================================== */
+(function () {
+  'use strict';
+
+  const $ = (s, p = document) => p.querySelector(s);
+  const $$ = (s, p = document) => Array.from(p.querySelectorAll(s));
+  const REDUCE = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const INSTA_URL = 'https://www.instagram.com/peymedya/?hl=tr';
+  const MAIL_TO = 'iletisim@peymedya.com';
+
+  const ICONS = {
+    arrow:     'M5 12h14M13 6l6 6-6 6',
+    check:     'M20 6 9 17l-5-5',
+    plus:      'M12 5v14M5 12h14',
+    x:         'M18 6 6 18M6 6l12 12',
+    left:      'm15 18-6-6 6-6',
+    right:     'm9 18 6-6-6-6',
+    expand:    'M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7',
+    mail:      'M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM22 6l-10 7L2 6',
+    instagram: 'M7 2h10a5 5 0 0 1 5 5v10a5 5 0 0 1-5 5H7a5 5 0 0 1-5-5V7a5 5 0 0 1 5-5zM16 11.4a4 4 0 1 1-7.9 1.2 4 4 0 0 1 7.9-1.2zM17.5 6.5h.01',
+    camera:    'M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2zM12 17a4 4 0 1 0 0-8 4 4 0 0 0 0 8z',
+    zap:       'M13 2 3 14h9l-1 8 10-12h-9l1-8z',
+    refresh:   'M23 4v6h-6M1 20v-6h6M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15',
+    clock:     'M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM12 6v6l4 2',
+    layers:    'M12 2 2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5'
+  };
+
+  function injectSprite() {
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.setAttribute('width', '0');
+    svg.setAttribute('height', '0');
+    svg.setAttribute('aria-hidden', 'true');
+    svg.style.cssText = 'position:absolute;width:0;height:0;overflow:hidden';
+    svg.innerHTML = Object.entries(ICONS)
+      .map(([id, d]) => `<symbol id="i-${id}" viewBox="0 0 24 24"><path d="${d}"/></symbol>`)
+      .join('');
+    document.body.prepend(svg);
+  }
+
+  function setScrollLock(locked) {
+    if (typeof window.PEY_SCROLL_LOCK === 'function') {
+      window.PEY_SCROLL_LOCK(locked);
+    } else {
+      document.body.style.overflow = locked ? 'hidden' : '';
+    }
+  }
+
+  function popChip(chip) {
+    if (REDUCE || !window.gsap || !chip) return;
+    window.gsap.fromTo(chip,
+      { scale: 0.94 },
+      { scale: 1, duration: 0.35, ease: 'back.out(2.2)', clearProps: 'transform' }
+    );
+  }
+
+  /* --------------------------------------------------------------------------
+     NAVİGASYON VE SCROLL İLERLEME ÇUBUĞU
+     -------------------------------------------------------------------------- */
+  function initNav() {
+    const nav = $('#siteNav');
+    const toggle = $('#navToggle');
+    const menu = $('#navMenu');
+    const prog = $('#scrollProgressFill');
+
+    function onScroll() {
+      if (nav) nav.classList.toggle('is-scrolled', window.scrollY > 24);
+      if (prog) {
+        const d = document.documentElement;
+        const max = d.scrollHeight - d.clientHeight;
+        prog.style.width = (max > 0 ? Math.min(100, (window.scrollY / max) * 100) : 0) + '%';
+      }
+    }
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+
+    if (!toggle || !menu) return;
+    const setOpen = (open) => {
+      menu.classList.toggle('is-open', open);
+      toggle.setAttribute('aria-expanded', String(open));
+      toggle.setAttribute('aria-label', open ? 'Menüyü kapat' : 'Menüyü aç');
+      setScrollLock(open);
+    };
+
+    toggle.addEventListener('click', () => setOpen(!menu.classList.contains('is-open')));
+    $$('a', menu).forEach((a) => a.addEventListener('click', () => setOpen(false)));
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setOpen(false); });
+    window.matchMedia('(min-width: 960px)').addEventListener('change', () => setOpen(false));
+  }
+
+  /* --------------------------------------------------------------------------
+     SCROLL REVEAL (Fallback & Motion Kapsayıcı Senkronu)
+     -------------------------------------------------------------------------- */
+  function initReveal() {
+    const els = $$('[data-reveal]');
+    if (!els.length) return;
+    if (REDUCE || window.PEY_MOTION || !('IntersectionObserver' in window)) {
+      els.forEach((el) => el.classList.add('is-in'));
+      return;
+    }
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((en) => {
+        if (en.isIntersecting) {
+          en.target.classList.add('is-in');
+          io.unobserve(en.target);
+        }
+      });
+    }, { threshold: 0.08, rootMargin: '0px 0px -24px 0px' });
+    els.forEach((el) => io.observe(el));
+  }
+
+  /* --------------------------------------------------------------------------
+     3D COVERFLOW PORTFOLYO ŞERİDİ (#filmstrip)
+     -------------------------------------------------------------------------- */
+  function initFilmstrip() {
+    const strip = $('#filmstrip');
+    if (!strip) return;
+    strip.setAttribute('data-lenis-prevent-horizontal', '');
+
+    const cards = $$('.film-card', strip);
+    const prevBtn = $('#filmPrev');
+    const nextBtn = $('#filmNext');
+    const progFill = $('#filmProgressFill');
+
+    let down = false, startX = 0, startL = 0, moved = false;
+    let lastScrollLeft = strip.scrollLeft;
+    let velocityLean = 0;
+    let rafHandle = 0;
+
+    function updateProgress() {
+      if (!progFill) return;
+      const maxScroll = Math.max(0, strip.scrollWidth - strip.clientWidth);
+      const ratio = maxScroll > 0 ? Math.max(0, Math.min(1, strip.scrollLeft / maxScroll)) : 1;
+      progFill.style.width = `${(ratio * 100).toFixed(2)}%`;
+    }
+
+    function updatePerspective() {
+      updateProgress();
+      const center = strip.scrollLeft + strip.clientWidth / 2;
+      let closestCard = null;
+      let closestDist = Infinity;
+
+      cards.forEach((c) => {
+        const cCenter = c.offsetLeft + c.offsetWidth / 2;
+        const dist = Math.abs(cCenter - center);
+        if (dist < closestDist) {
+          closestDist = dist;
+          closestCard = c;
+        }
+        if (!REDUCE) {
+          const norm = Math.max(-1.4, Math.min(1.4, (cCenter - center) / Math.max(1, strip.clientWidth * 0.45)));
+          const ry = -norm * 18 + velocityLean;
+          const tz = -Math.abs(norm) * 58;
+          const sc = 1 - Math.abs(norm) * 0.08;
+          c.style.transform = `perspective(1200px) translateZ(${tz.toFixed(1)}px) rotateY(${ry.toFixed(1)}deg) scale(${sc.toFixed(3)})`;
+        }
+      });
+
+      cards.forEach((c) => c.classList.toggle('is-center', c === closestCard));
+    }
+
+    function stepDecay() {
+      const dx = strip.scrollLeft - lastScrollLeft;
+      lastScrollLeft = strip.scrollLeft;
+      const targetLean = Math.max(-7, Math.min(7, -dx * 0.22));
+      velocityLean += (targetLean - velocityLean) * 0.22;
+      updatePerspective();
+
+      if (Math.abs(dx) > 0.2 || Math.abs(velocityLean) > 0.06) {
+        rafHandle = requestAnimationFrame(stepDecay);
+      } else {
+        velocityLean = 0;
+        rafHandle = 0;
+        updatePerspective();
+      }
+    }
+
+    function kickPerspective() {
+      if (!rafHandle) rafHandle = requestAnimationFrame(stepDecay);
+    }
+
+    strip.addEventListener('scroll', kickPerspective, { passive: true });
+    window.addEventListener('resize', updatePerspective, { passive: true });
+    updatePerspective();
+
+    strip.addEventListener('pointerdown', (e) => {
+      if (e.pointerType !== 'mouse' || e.button !== 0) return;
+      down = true; moved = false;
+      startX = e.clientX; startL = strip.scrollLeft;
+      strip.setPointerCapture(e.pointerId);
+    });
+    strip.addEventListener('pointermove', (e) => {
+      if (!down) return;
+      const dx = e.clientX - startX;
+      if (Math.abs(dx) > 6) { moved = true; strip.classList.add('is-dragging'); }
+      if (moved) strip.scrollLeft = startL - dx;
+    });
+    strip.addEventListener('pointerup', () => {
+      if (down) {
+        down = false;
+        setTimeout(() => strip.classList.remove('is-dragging'), 40);
+      }
+    });
+    strip.addEventListener('click', (e) => {
+      if (moved) { e.preventDefault(); e.stopPropagation(); moved = false; }
+    }, true);
+
+    if (prevBtn) prevBtn.addEventListener('click', () => strip.scrollBy({ left: -340, behavior: REDUCE ? 'auto' : 'smooth' }));
+    if (nextBtn) nextBtn.addEventListener('click', () => strip.scrollBy({ left: 340, behavior: REDUCE ? 'auto' : 'smooth' }));
+  }
+
+  /* --------------------------------------------------------------------------
+     SEKTÖR VE GALERİ FİLTRELERİ (GSAP Flip Entegreli)
+     -------------------------------------------------------------------------- */
+  function initFilters() {
+    const applyFilter = (cards, matchFn) => {
+      if (typeof window.PEY_FLIP_FILTER === 'function') {
+        window.PEY_FLIP_FILTER(cards, matchFn);
+      } else {
+        cards.forEach((card) => card.classList.toggle('is-hidden', !matchFn(card)));
+      }
+    };
+
+    // Referans sektör filtresi
+    const refTabs = $$('#refFilter [data-sector-btn]');
+    const refCards = $$('[data-ref-sector]');
+    if (refTabs.length && refCards.length) {
+      refTabs.forEach((tab) => tab.addEventListener('click', () => {
+        refTabs.forEach((t) => {
+          const on = t === tab;
+          t.classList.toggle('is-active', on);
+          t.setAttribute('aria-pressed', String(on));
+        });
+        const sec = tab.dataset.sectorBtn;
+        applyFilter(refCards, (card) => sec === 'all' || (card.dataset.refSector || '').includes(sec));
+      }));
+    }
+
+    // Referanslar sayfası kreatif arşiv filtresi
+    const archTabs = $$('#archiveFilter [data-arch-btn]');
+    const archCards = $$('[data-arch-cat]');
+    if (archTabs.length && archCards.length) {
+      archTabs.forEach((tab) => tab.addEventListener('click', () => {
+        archTabs.forEach((t) => {
+          const on = t === tab;
+          t.classList.toggle('is-active', on);
+          t.setAttribute('aria-pressed', String(on));
+        });
+        const cat = tab.dataset.archBtn;
+        applyFilter(archCards, (card) => cat === 'all' || card.dataset.archCat === cat);
+      }));
+    }
+  }
+
+  /* --------------------------------------------------------------------------
+     STÜDYO LIGHTBOX (GSAP Sinematik Geçişli)
+     -------------------------------------------------------------------------- */
+  function initLightbox() {
+    if (!$('[data-lb]')) return;
+    const lb = document.createElement('div');
+    lb.className = 'lb';
+    lb.setAttribute('role', 'dialog');
+    lb.setAttribute('aria-modal', 'true');
+    lb.setAttribute('aria-label', 'Görsel önizleme');
+    lb.innerHTML = `
+      <span class="lb-count" aria-hidden="true"></span>
+      <button type="button" class="lb-btn lb-close" aria-label="Kapat"><svg class="ico"><use href="#i-x"/></svg></button>
+      <button type="button" class="lb-btn lb-prev" aria-label="Önceki"><svg class="ico"><use href="#i-left"/></svg></button>
+      <button type="button" class="lb-btn lb-next" aria-label="Sonraki"><svg class="ico"><use href="#i-right"/></svg></button>
+      <figure class="lb-fig">
+        <img class="lb-img" alt="">
+        <figcaption class="lb-cap"><b></b><span></span></figcaption>
+      </figure>
+    `;
+    document.body.appendChild(lb);
+
+    const fig = $('.lb-fig', lb);
+    const img = $('.lb-img', lb);
+    const cap = $('.lb-cap', lb);
+    const title = $('.lb-cap b', lb);
+    const text = $('.lb-cap span', lb);
+    const count = $('.lb-count', lb);
+    const closeBtn = $('.lb-close', lb);
+    const prevBtn = $('.lb-prev', lb);
+    const nextBtn = $('.lb-next', lb);
+    let items = [], idx = 0, lastFocus = null;
+
+    const collect = () => $$('[data-lb]').filter((el) => !el.classList.contains('is-hidden'));
+
+    function applyContent(i) {
+      idx = ((i % items.length) + items.length) % items.length;
+      const d = items[idx].dataset;
+      img.src = d.src || '';
+      img.alt = (d.title || 'Pey Medya') + ' — Pey Medya';
+      title.textContent = d.title || '';
+      text.textContent = d.text || '';
+      count.textContent = `${String(idx + 1).padStart(2, '0')} / ${String(items.length).padStart(2, '0')}`;
+    }
+
+    function show(i, dir) {
+      if (!items.length) return;
+      if (!REDUCE && window.gsap && dir) {
+        const targets = [img, cap].filter(Boolean);
+        window.gsap.killTweensOf(targets);
+        window.gsap.to(targets, {
+          x: -dir * 22,
+          opacity: 0,
+          filter: 'blur(4px)',
+          duration: 0.16,
+          ease: 'power2.in',
+          onComplete: () => {
+            applyContent(i);
+            window.gsap.fromTo(targets,
+              { x: dir * 24, opacity: 0, filter: 'blur(4px)' },
+              { x: 0, opacity: 1, filter: 'blur(0px)', duration: 0.36, ease: 'power3.out', clearProps: 'transform,opacity,filter' }
+            );
+          }
+        });
+      } else {
+        applyContent(i);
+      }
+    }
+
+    function open(el) {
+      items = collect();
+      idx = Math.max(0, items.indexOf(el));
+      lastFocus = document.activeElement;
+      applyContent(idx);
+      lb.classList.add('is-open');
+      setScrollLock(true);
+      if (!REDUCE && window.gsap && fig) {
+        window.gsap.fromTo(fig,
+          { scale: 0.94, opacity: 0, filter: 'blur(6px)' },
+          { scale: 1, opacity: 1, filter: 'blur(0px)', duration: 0.42, ease: 'power3.out', clearProps: 'transform,opacity,filter' }
+        );
+      }
+      closeBtn.focus();
+    }
+
+    function close() {
+      lb.classList.remove('is-open');
+      setScrollLock(false);
+      if (lastFocus) lastFocus.focus();
+    }
+
+    document.addEventListener('click', (e) => {
+      const el = e.target.closest('[data-lb]');
+      if (el) open(el);
+    });
+    closeBtn.addEventListener('click', close);
+    prevBtn.addEventListener('click', () => show(idx - 1, -1));
+    nextBtn.addEventListener('click', () => show(idx + 1, 1));
+    lb.addEventListener('click', (e) => {
+      if (e.target === lb || e.target.classList.contains('lb-fig')) close();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (!lb.classList.contains('is-open')) return;
+      if (e.key === 'Escape') close();
+      else if (e.key === 'ArrowLeft') show(idx - 1, -1);
+      else if (e.key === 'ArrowRight') show(idx + 1, 1);
+    });
+  }
+
+  /* --------------------------------------------------------------------------
+     HIZLI BRİEF OLUŞTURUCU (#briefBuilder — Ana Sayfa)
+     -------------------------------------------------------------------------- */
+  function trJoin(arr) {
+    return arr.length < 2 ? arr.join('') : arr.slice(0, -1).join(', ') + ' ve ' + arr[arr.length - 1];
+  }
+
+  function initBriefBuilder() {
+    const svcWrap = $('#bbServices');
+    const goalWrap = $('#bbGoals');
+    if (!svcWrap || !goalWrap) return;
+
+    const outList = $('#bbList');
+    const outText = $('#bbText');
+    const formBtn = $('#bbForm');
+    const mailBtn = $('#bbMail');
+    const instaBtn = $('#bbInsta');
+    const chosen = new Set();
+    let goal = '';
+
+    function render(animate) {
+      const sv = Array.from(chosen);
+      if (outList) {
+        outList.innerHTML = sv.length
+          ? [...sv, ...(goal ? ['Hedef: ' + goal] : [])].map((v) => `<li>${v}</li>`).join('')
+          : '<li class="is-empty">Soldan ihtiyacınız olan hizmetleri seçin</li>';
+        if (animate && !REDUCE && window.gsap) {
+          window.gsap.fromTo($$('li', outList),
+            { scale: 0.9, opacity: 0, y: 4 },
+            { scale: 1, opacity: 1, y: 0, duration: 0.32, stagger: 0.03, ease: 'back.out(1.8)', clearProps: 'transform,opacity' }
+          );
+        }
+      }
+      const msg = sv.length
+        ? `Merhaba Pey Medya, ${goal ? goal.toLocaleLowerCase('tr') + ' hedefiyle ' : ''}${trJoin(sv)} konusunda destek almak istiyorum. Detayları görüşebilir miyiz?`
+        : 'Hizmet alanlarını ve hedefinizi seçtiğinizde proje mesajınız burada otomatik hazırlanır.';
+      if (outText) {
+        outText.textContent = msg;
+        if (animate && !REDUCE && window.gsap) {
+          window.gsap.fromTo(outText,
+            { opacity: 0.45, y: 4 },
+            { opacity: 1, y: 0, duration: 0.32, ease: 'power2.out', clearProps: 'transform,opacity' }
+          );
+        }
+      }
+
+      const q = new URLSearchParams();
+      if (sv.length) q.set('hizmet', sv.join('|'));
+      if (goal) q.set('hedef', goal);
+      if (formBtn) formBtn.href = 'iletisim.html' + (q.toString() ? '?' + q.toString() : '');
+      if (mailBtn) mailBtn.href = `mailto:${MAIL_TO}?subject=${encodeURIComponent('Pey Medya — Proje Talebi')}&body=${encodeURIComponent(msg)}`;
+    }
+
+    $$('.chip', svcWrap).forEach((c) => c.addEventListener('click', () => {
+      const on = c.getAttribute('aria-pressed') !== 'true';
+      c.setAttribute('aria-pressed', String(on));
+      on ? chosen.add(c.dataset.v) : chosen.delete(c.dataset.v);
+      popChip(c);
+      render(true);
+    }));
+
+    const goals = $$('.chip', goalWrap);
+    goals.forEach((c) => c.addEventListener('click', () => {
+      const on = c.getAttribute('aria-pressed') !== 'true';
+      goals.forEach((g) => g.setAttribute('aria-pressed', 'false'));
+      c.setAttribute('aria-pressed', String(on));
+      goal = on ? c.dataset.v : '';
+      popChip(c);
+      render(true);
+    }));
+
+    if (instaBtn) {
+      instaBtn.addEventListener('click', async () => {
+        const msg = outText ? outText.textContent : '';
+        try { await navigator.clipboard.writeText(msg); } catch (_) {}
+        const prev = instaBtn.innerHTML;
+        instaBtn.textContent = 'Mesaj Kopyalandı — Instagram Açılıyor';
+        setTimeout(() => { instaBtn.innerHTML = prev; }, 2200);
+        window.open(INSTA_URL, '_blank', 'noopener');
+      });
+    }
+    render(false);
+  }
+
+  /* --------------------------------------------------------------------------
+     İLETİŞİM FORMU (#contactForm) & SSS AKORDİYON
+     -------------------------------------------------------------------------- */
+  function initContactForm() {
+    const form = $('#contactForm');
+    if (!form) return;
+
+    const chips = $$('#cfServices .chip');
+    const q = new URLSearchParams(location.search);
+    (q.get('hizmet') || '').split('|').filter(Boolean).forEach((v) => {
+      const c = chips.find((x) => (x.dataset.v || '').toLocaleLowerCase('tr') === v.toLocaleLowerCase('tr'));
+      if (c) c.setAttribute('aria-pressed', 'true');
+    });
+    const fMsg = $('#fMsg');
+    if (q.get('hedef') && fMsg) {
+      fMsg.value = `Öncelikli hedefimiz: ${q.get('hedef').toLocaleLowerCase('tr')}. `;
+    }
+
+    chips.forEach((c) => c.addEventListener('click', () => {
+      c.setAttribute('aria-pressed', String(c.getAttribute('aria-pressed') !== 'true'));
+      popChip(c);
+    }));
+
+    const checks = {
+      fName: (v) => v.trim().length >= 2,
+      fContact: (v) => v.trim().length >= 3,
+      fMsg: (v) => v.trim().length >= 5
+    };
+
+    Object.keys(checks).forEach((id) => {
+      const inp = $('#' + id);
+      if (inp) inp.addEventListener('input', () => inp.closest('.field')?.classList.remove('has-error'));
+    });
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      let firstBad = null;
+      Object.entries(checks).forEach(([id, fn]) => {
+        const inp = $('#' + id);
+        if (!inp) return;
+        const ok = fn(inp.value);
+        inp.closest('.field')?.classList.toggle('has-error', !ok);
+        if (!ok && !firstBad) firstBad = inp;
+      });
+      if (firstBad) { firstBad.focus(); return; }
+
+      const name = ($('#fName')?.value || '').trim();
+      const company = ($('#fCompany')?.value || '').trim();
+      const contact = ($('#fContact')?.value || '').trim();
+      const msg = (fMsg?.value || '').trim();
+      const svcs = chips.filter((c) => c.getAttribute('aria-pressed') === 'true').map((c) => c.dataset.v);
+
+      const body = [
+        'Merhaba Pey Medya,', '',
+        `Ad Soyad: ${name}`,
+        company ? `Marka / Şirket: ${company}` : null,
+        `İletişim: ${contact}`,
+        svcs.length ? `Hizmetler: ${svcs.join(', ')}` : null,
+        '', `Mesaj: ${msg}`
+      ].filter((x) => x !== null).join('\n');
+
+      const mailBtn = $('#doneMail');
+      if (mailBtn) mailBtn.href = `mailto:${MAIL_TO}?subject=${encodeURIComponent('Proje Talebi — ' + name)}&body=${encodeURIComponent(body)}`;
+
+      const instaBtn = $('#doneInsta');
+      if (instaBtn) {
+        instaBtn.onclick = async () => {
+          try { await navigator.clipboard.writeText(body); } catch (_) {}
+          instaBtn.textContent = 'Mesaj Kopyalandı — Instagram Açılıyor';
+          window.open(INSTA_URL, '_blank', 'noopener');
+        };
+      }
+      form.classList.add('is-done');
+
+      if (!REDUCE && window.gsap) {
+        const badge = $('.ok-badge', form);
+        const doneChildren = $$('.form-done > *', form);
+        if (badge) {
+          window.gsap.fromTo(badge,
+            { scale: 0.4, opacity: 0 },
+            { scale: 1, opacity: 1, duration: 0.52, ease: 'back.out(2.2)', clearProps: 'transform,opacity' }
+          );
+        }
+        if (doneChildren.length) {
+          window.gsap.fromTo(doneChildren,
+            { y: 14, opacity: 0 },
+            { y: 0, opacity: 1, duration: 0.48, stagger: 0.06, ease: 'power3.out', clearProps: 'transform,opacity' }
+          );
+        }
+      }
+    });
+
+    const editBtn = $('#formEdit');
+    if (editBtn) editBtn.addEventListener('click', () => form.classList.remove('is-done'));
+  }
+
+  function initFaq() {
+    const items = $$('.faq-item');
+    items.forEach((it) => {
+      const btn = $('.faq-q', it);
+      if (!btn) return;
+      btn.addEventListener('click', () => {
+        const wasOpen = it.classList.contains('is-open');
+        items.forEach((o) => {
+          o.classList.remove('is-open');
+          const b = $('.faq-q', o);
+          if (b) b.setAttribute('aria-expanded', 'false');
+        });
+        if (!wasOpen) {
+          it.classList.add('is-open');
+          btn.setAttribute('aria-expanded', 'true');
+        }
+      });
+    });
+  }
+
+  function initSubnavSpy() {
+    const sub = $('#subnav');
+    if (!sub) return;
+    const subInner = $('.subnav-inner', sub);
+    const links = $$('a', sub);
+
+    links.forEach((a) => {
+      a.addEventListener('click', (e) => {
+        const href = a.getAttribute('href') || '';
+        if (!href.startsWith('#')) return;
+        const target = document.querySelector(href);
+        if (!target) return;
+        e.preventDefault();
+        if (typeof window.PEY_SCROLL_TO === 'function') {
+          window.PEY_SCROLL_TO(target, { offset: -136 });
+        } else {
+          const top = target.getBoundingClientRect().top + window.scrollY - 136;
+          window.scrollTo({ top: Math.max(0, top), behavior: REDUCE ? 'auto' : 'smooth' });
+        }
+      });
+    });
+
+    if (!('IntersectionObserver' in window)) return;
+    const map = new Map(links.map((a) => [a.getAttribute('href').slice(1), a]));
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((en) => {
+        if (!en.isIntersecting) return;
+        links.forEach((l) => l.classList.remove('is-active'));
+        const a = map.get(en.target.id);
+        if (a) {
+          a.classList.add('is-active');
+          if (subInner && subInner.scrollWidth > subInner.clientWidth) {
+            const left = a.offsetLeft - (subInner.clientWidth - a.offsetWidth) / 2;
+            subInner.scrollTo({ left: Math.max(0, left), behavior: REDUCE ? 'auto' : 'smooth' });
+          }
+        }
+      });
+    }, { rootMargin: '-32% 0px -58% 0px' });
+    $$('[data-spy]').forEach((s) => io.observe(s));
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    injectSprite();
+    initNav();
+    initReveal();
+    initFilmstrip();
+    initFilters();
+    initLightbox();
+    initBriefBuilder();
+    initContactForm();
+    initFaq();
+    initSubnavSpy();
+
+    const y = $('#year');
+    if (y) y.textContent = String(new Date().getFullYear());
+  });
+})();
