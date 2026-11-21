@@ -122,6 +122,7 @@
     const prevBtn = $('#filmPrev');
     const nextBtn = $('#filmNext');
     const progFill = $('#filmProgressFill');
+    const counterEl = $('#filmCounter');
 
     let down = false, startX = 0, startL = 0, moved = false;
     let lastScrollLeft = strip.scrollLeft;
@@ -158,6 +159,10 @@
       });
 
       cards.forEach((c) => c.classList.toggle('is-center', c === closestCard));
+      if (counterEl && cards.length) {
+        const aIdx = Math.max(0, cards.indexOf(closestCard));
+        counterEl.textContent = `${String(aIdx + 1).padStart(2, '0')} / ${String(cards.length).padStart(2, '0')}`;
+      }
     }
 
     function stepDecay() {
@@ -208,8 +213,23 @@
       if (moved) { e.preventDefault(); e.stopPropagation(); moved = false; }
     }, true);
 
-    if (prevBtn) prevBtn.addEventListener('click', () => strip.scrollBy({ left: -340, behavior: REDUCE ? 'auto' : 'smooth' }));
-    if (nextBtn) nextBtn.addEventListener('click', () => strip.scrollBy({ left: 340, behavior: REDUCE ? 'auto' : 'smooth' }));
+    const stepBy = (delta) => {
+      const maxScroll = Math.max(0, strip.scrollWidth - strip.clientWidth);
+      const dest = Math.max(0, Math.min(maxScroll, strip.scrollLeft + delta));
+      if (!REDUCE && window.gsap) {
+        window.gsap.to(strip, { scrollLeft: dest, duration: 0.55, ease: 'power3.out' });
+      } else {
+        strip.scrollBy({ left: delta, behavior: REDUCE ? 'auto' : 'smooth' });
+      }
+    };
+    if (prevBtn) prevBtn.addEventListener('click', () => stepBy(-340));
+    if (nextBtn) nextBtn.addEventListener('click', () => stepBy(340));
+    strip.addEventListener('wheel', (e) => {
+      if (e.shiftKey && e.deltaY !== 0) {
+        e.preventDefault();
+        strip.scrollLeft += e.deltaY;
+      }
+    }, { passive: false });
   }
 
   /* --------------------------------------------------------------------------
@@ -260,6 +280,15 @@
      -------------------------------------------------------------------------- */
   function initLightbox() {
     if (!$('[data-lb]')) return;
+    $$('.ref-card .ref-media').forEach((media) => {
+      if (!media.querySelector('.ref-hover-cta')) {
+        const cta = document.createElement('span');
+        cta.className = 'ref-hover-cta';
+        cta.innerHTML = 'İncele <svg class="ico"><use href="#i-expand"/></svg>';
+        media.appendChild(cta);
+      }
+    });
+
     const lb = document.createElement('div');
     lb.className = 'lb';
     lb.setAttribute('role', 'dialog');
@@ -271,8 +300,8 @@
       <button type="button" class="lb-btn lb-prev" aria-label="Önceki"><svg class="ico"><use href="#i-left"/></svg></button>
       <button type="button" class="lb-btn lb-next" aria-label="Sonraki"><svg class="ico"><use href="#i-right"/></svg></button>
       <figure class="lb-fig">
-        <img class="lb-img" alt="">
-        <figcaption class="lb-cap"><b></b><span></span></figcaption>
+        <div class="lb-corners"><img class="lb-img" alt=""></div>
+        <figcaption class="lb-cap"><b></b><span></span><a class="btn btn--cobalt btn--sm lb-cta" href="iletisim.html">Benzer Proje Başlat <svg class="ico"><use href="#i-arrow"/></svg></a><small class="lb-hint">← / → · ESC</small></figcaption>
       </figure>
     `;
     document.body.appendChild(lb);
@@ -379,14 +408,19 @@
     const outList = $('#bbList');
     const outText = $('#bbText');
     const formBtn = $('#bbForm');
+    const copyBtn = $('#bbCopy');
     const mailBtn = $('#bbMail');
     const instaBtn = $('#bbInsta');
+    const countEl = $('#bbCount');
+    const clearBtn = $('#bbClear');
     const chosen = new Set();
     let goal = '';
     let currentSendMsg = 'Merhaba Pey Medya, markamız için 360° dijital ajans hizmetleriniz hakkında bilgi almak istiyorum.';
 
     function render(animate) {
       const sv = Array.from(chosen);
+      if (countEl) countEl.textContent = sv.length ? `${sv.length} alan seçildi` : '';
+      if (clearBtn) clearBtn.hidden = (sv.length === 0 && !goal);
       if (outList) {
         outList.innerHTML = sv.length
           ? [...sv, ...(goal ? ['Hedef: ' + goal] : [])].map((v) => `<li>${v}</li>`).join('')
@@ -440,6 +474,26 @@
       popChip(c);
       render(true);
     }));
+
+    if (clearBtn) {
+      clearBtn.addEventListener('click', () => {
+        chosen.clear();
+        goal = '';
+        $$('.chip', svcWrap).forEach((c) => c.setAttribute('aria-pressed', 'false'));
+        goals.forEach((g) => g.setAttribute('aria-pressed', 'false'));
+        render(true);
+      });
+    }
+
+    if (copyBtn) {
+      let copyReset = 0;
+      copyBtn.addEventListener('click', async () => {
+        try { await navigator.clipboard.writeText(currentSendMsg); } catch (_) {}
+        clearTimeout(copyReset);
+        copyBtn.textContent = 'Kopyalandı ✓';
+        copyReset = setTimeout(() => { copyBtn.textContent = 'Metni Kopyala'; }, 2000);
+      });
+    }
 
     if (instaBtn) {
       let copyTimer = 0;
@@ -576,6 +630,15 @@
         if (!wasOpen) {
           it.classList.add('is-open');
           btn.setAttribute('aria-expanded', 'true');
+          if (!REDUCE && window.gsap) {
+            const ansP = it.querySelector('.faq-a p');
+            if (ansP) {
+              window.gsap.fromTo(ansP,
+                { y: 6, opacity: 0 },
+                { y: 0, opacity: 1, duration: 0.34, ease: 'power2.out', clearProps: 'transform,opacity' }
+              );
+            }
+          }
         }
       });
     });

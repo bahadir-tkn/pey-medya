@@ -544,7 +544,7 @@
     });
 
     // Kart ızgaraları toplu kademeli odaklanma
-    const batchTargets = Array.from(document.querySelectorAll('.ref-card, .gallery-card, .channel-card, .faq-item'));
+    const batchTargets = Array.from(document.querySelectorAll('.ref-card, .gallery-card, .channel-card, .faq-item, .discipline-card, .process-step, .impact-item'));
     if (batchTargets.length) {
       gsap.set(batchTargets, { opacity: 0, y: 28, scale: 0.97, filter: 'blur(5px)' });
       ScrollTrigger.batch(batchTargets, {
@@ -563,6 +563,23 @@
           });
         }
       });
+    }
+
+    const procLine = document.querySelector('.process-line-fill');
+    if (procLine) {
+      gsap.fromTo(procLine,
+        { scaleX: 0 },
+        {
+          scaleX: 1,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: procLine.closest('.process-timeline') || procLine,
+            start: 'top 92%',
+            end: 'bottom 55%',
+            scrub: true
+          }
+        }
+      );
     }
 
     // SplitText ile maskeli satır açılışları (fontlar hazır olduğunda veya 180ms içinde)
@@ -746,7 +763,7 @@
      8. TÜRKÇE METRİK SAYAÇLARI (.ref-reach)
      -------------------------------------------------------------------------- */
   function initMetricCounters() {
-    const els = Array.from(document.querySelectorAll('.ref-reach'));
+    const els = Array.from(document.querySelectorAll('.ref-reach, .impact-val'));
     if (!els.length || REDUCE || !gsap || !ScrollTrigger) return;
 
     els.forEach((el) => {
@@ -854,9 +871,10 @@
   function initOpticalTilt() {
     if (!FINE || REDUCE || !gsap) return;
 
-    document.querySelectorAll('.ref-card, .hz-frame, .gallery-card').forEach((el) => {
+    document.querySelectorAll('.ref-card, .hz-frame, .gallery-card, .discipline-card').forEach((el) => {
       const qRX = gsap.quickTo(el, 'rotateX', { duration: 0.35, ease: 'power2.out' });
       const qRY = gsap.quickTo(el, 'rotateY', { duration: 0.35, ease: 'power2.out' });
+      const maxDeg = el.classList.contains('discipline-card') ? 2.8 : 3.2;
       let rect = null;
 
       gsap.set(el, { transformPerspective: 1100, transformStyle: 'preserve-3d' });
@@ -873,8 +891,8 @@
         const cx = Math.max(-1, Math.min(1, nx));
         const cy = Math.max(-1, Math.min(1, ny));
 
-        qRX(-cy * 3.2);
-        qRY(cx * 3.2);
+        qRX(-cy * maxDeg);
+        qRY(cx * maxDeg);
         el.style.setProperty('--gx', (50 + cx * 42).toFixed(1) + '%');
         el.style.setProperty('--gy', (50 + cy * 42).toFixed(1) + '%');
       }, { passive: true });

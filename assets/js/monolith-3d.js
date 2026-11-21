@@ -78,7 +78,7 @@
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.setClearColor(0x000000, 0);
     if (T.ACESFilmicToneMapping) renderer.toneMapping = T.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.08;
+    renderer.toneMappingExposure = 1.16;
 
     const scene = new T.Scene();
 
@@ -90,25 +90,29 @@
     const cam = new T.PerspectiveCamera(32, 1, 0.1, 40);
     cam.position.set(0, 0, 8.2);
 
-    // Kalibre Obsidian Sinema Stüdyo 3 Nokta + Rim + Saç Işıkları
-    scene.add(new T.AmbientLight('#9CB2E4', 0.22));
-    scene.add(new T.HemisphereLight('#B8CCF8', '#050814', 0.34));
+    // Sculpted Obsidian Sinema Stüdyo 3 Nokta + Rim + Kicker Aydınlatması
+    scene.add(new T.AmbientLight('#B4C8F2', 0.44));
+    scene.add(new T.HemisphereLight('#CFE0FF', '#101B38', 0.60));
 
-    const key = new T.DirectionalLight('#FFF4E2', 2.45);
+    const key = new T.DirectionalLight('#FFF4E2', 3.05);
     key.position.set(4.8, 6.0, 5.8);
     scene.add(key);
 
-    const rim = new T.DirectionalLight('#3B6BFF', 3.8);
+    const rim = new T.DirectionalLight('#4A7CFF', 4.1);
     rim.position.set(-5.2, 2.8, -2.6);
     scene.add(rim);
 
-    const hair = new T.DirectionalLight('#EED5A4', 2.0);
+    const hair = new T.DirectionalLight('#F2DAA8', 2.3);
     hair.position.set(1.4, 5.0, 2.2);
     scene.add(hair);
 
-    const fill = new T.DirectionalLight('#6F8FE0', 0.52);
+    const fill = new T.DirectionalLight('#8AA8EA', 1.05);
     fill.position.set(-4.6, 1.4, 4.8);
     scene.add(fill);
+
+    const kicker = new T.DirectionalLight('#F5DCAC', 2.5);
+    kicker.position.set(5.6, 2.2, -3.2);
+    scene.add(kicker);
 
     const flashBurst = new T.PointLight('#fff6d8', 0, 18, 2.0);
     scene.add(flashBurst);
@@ -351,6 +355,9 @@
       const wrapRect = wrap.getBoundingClientRect();
       const heroP = REDUCE ? 0 : clamp01(-wrapRect.top / Math.max(1, wrap.offsetHeight));
 
+      if (rig.setFocusRack) {
+        rig.setFocusRack(REDUCE ? 0 : heroP * 0.65 + beamFlashBoost * 0.45);
+      }
       rig.setExplode(0, nowSec);
       rig.setDialSpin(REDUCE ? 0 : heroP * 2.2);
 

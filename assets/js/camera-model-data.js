@@ -57,25 +57,29 @@ window.PEY_CAMERA_ASSET = {"meta":{"lensAxis":[0.26360399999999995,0.07665,0],"h
 
   function makeBadgeTex(T) {
     const c = document.createElement('canvas');
-    c.width = 768; c.height = 192;
+    c.width = 1024; c.height = 256;
     const ctx = c.getContext('2d');
-    const bg = ctx.createLinearGradient(0, 0, 768, 192);
-    bg.addColorStop(0, '#0c111d');
-    bg.addColorStop(0.5, '#151d2e');
-    bg.addColorStop(1, '#0c111d');
+    const bg = ctx.createLinearGradient(0, 0, 1024, 256);
+    bg.addColorStop(0, '#091022');
+    bg.addColorStop(0.5, '#14203B');
+    bg.addColorStop(1, '#091022');
     ctx.fillStyle = bg;
-    ctx.fillRect(0, 0, 768, 192);
+    ctx.fillRect(0, 0, 1024, 256);
 
-    ctx.strokeStyle = 'rgba(223, 199, 159, 0.58)';
-    ctx.lineWidth = 2.5;
-    ctx.strokeRect(8, 8, 752, 176);
+    ctx.strokeStyle = '#F0D6A4';
+    ctx.lineWidth = 5;
+    ctx.strokeRect(10, 10, 1004, 236);
 
-    ctx.fillStyle = '#f4f2ec';
+    ctx.save();
+    ctx.shadowColor = 'rgba(240, 214, 164, 0.45)';
+    ctx.shadowBlur = 12;
+    ctx.fillStyle = '#FFFFFF';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.font = '800 64px "Poppins", "Segoe UI", sans-serif';
-    ctx.letterSpacing = '10px';
-    ctx.fillText('PEY MEDYA', 384, 96);
+    ctx.font = '800 108px "Poppins", "Segoe UI", sans-serif';
+    ctx.letterSpacing = '8px';
+    ctx.fillText('PEY MEDYA', 512, 130);
+    ctx.restore();
 
     const t = new T.CanvasTexture(c);
     if (T.SRGBColorSpace) t.colorSpace = T.SRGBColorSpace;
@@ -203,14 +207,14 @@ window.PEY_CAMERA_ASSET = {"meta":{"lensAxis":[0.26360399999999995,0.07665,0],"h
         envScene.add(panel);
       };
 
-      addPanel(11, 2.2, [0.5, 7.2, 2.2], '#FFF4DF');
-      addPanel(7, 4.2, [-8.5, 1.4, -1.5], '#3E6EFF');
-      addPanel(5.5, 3.0, [8.5, 2.2, -3.0], '#DFC79F');
-      addPanel(4.2, 2.6, [5.5, 3.2, 7.0], '#A8BBE0');
+      addPanel(12, 2.8, [0.5, 7.2, 2.2], '#FFFFFF');
+      addPanel(8, 4.8, [-8.2, 1.4, -1.2], '#5888FF');
+      addPanel(6.5, 3.6, [8.2, 2.2, -2.8], '#F2D8A8');
+      addPanel(5.2, 3.2, [5.2, 3.2, 6.8], '#C6D8FA');
 
       const floorBounce = new T.Mesh(
-        new T.PlaneGeometry(16, 16),
-        new T.MeshBasicMaterial({ color: '#0C1634', side: T.DoubleSide })
+        new T.PlaneGeometry(18, 18),
+        new T.MeshBasicMaterial({ color: '#1A2852', side: T.DoubleSide })
       );
       floorBounce.position.set(0, -6.5, 0);
       floorBounce.rotation.x = -Math.PI / 2;
@@ -244,15 +248,15 @@ window.PEY_CAMERA_ASSET = {"meta":{"lensAxis":[0.26360399999999995,0.07665,0],"h
         const lum = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
         if (lum < 150) {
           const t = lum / 150;
-          const curved = Math.pow(t, 1.55);
-          d[i]     = Math.round(curved * 78);
-          d[i + 1] = Math.round(curved * 84);
-          d[i + 2] = Math.round(curved * 102);
+          const curved = Math.pow(t, 1.22);
+          d[i]     = Math.round(curved * 108);
+          d[i + 1] = Math.round(curved * 116);
+          d[i + 2] = Math.round(curved * 136);
         } else {
-          const hi = Math.min(1, (lum - 150) / 55);
-          d[i]     = Math.round(78 + (238 - 78) * hi);
-          d[i + 1] = Math.round(84 + (243 - 84) * hi);
-          d[i + 2] = Math.round(102 + (252 - 102) * hi);
+          const hi = Math.min(1, (lum - 150) / 52);
+          d[i]     = Math.round(108 + (246 - 108) * hi);
+          d[i + 1] = Math.round(116 + (249 - 116) * hi);
+          d[i + 2] = Math.round(136 + (255 - 136) * hi);
         }
       }
       ctx.putImageData(imgData, 0, 0);
@@ -273,12 +277,12 @@ window.PEY_CAMERA_ASSET = {"meta":{"lensAxis":[0.26360399999999995,0.07665,0],"h
     const maxAniso = renderer && renderer.capabilities ? Math.min(8, renderer.capabilities.getMaxAnisotropy()) : 4;
 
     const pbrMat = new T.MeshPhysicalMaterial({
-      color: '#141926',
-      roughness: 0.44,
+      color: '#1f2638',
+      roughness: 0.40,
       metalness: 0.45,
-      clearcoat: 0.22,
-      clearcoatRoughness: 0.34,
-      envMapIntensity: 1.05
+      clearcoat: 0.28,
+      clearcoatRoughness: 0.30,
+      envMapIntensity: 1.32
     });
 
     const lensGlassMat = new T.MeshPhysicalMaterial({
@@ -302,10 +306,10 @@ window.PEY_CAMERA_ASSET = {"meta":{"lensAxis":[0.26360399999999995,0.07665,0],"h
       envMapIntensity: 1.35
     });
     const anodizedBlackMat = new T.MeshStandardMaterial({
-      color: '#101521',
-      roughness: 0.30,
-      metalness: 0.85,
-      envMapIntensity: 1.15
+      color: '#192133',
+      roughness: 0.28,
+      metalness: 0.84,
+      envMapIntensity: 1.30
     });
     const champagneGoldMat = new T.MeshStandardMaterial({
       color: '#d9bd82',
@@ -333,19 +337,19 @@ window.PEY_CAMERA_ASSET = {"meta":{"lensAxis":[0.26360399999999995,0.07665,0],"h
           }
           remaining--;
           if (remaining <= 0) {
-            pbrMat.color.set('#dce4f5');
+            pbrMat.color.set('#e8eefc');
             if (loaded.baseColor) pbrMat.map = loaded.baseColor;
             if (loaded.roughness) {
-              pbrMat.roughness = 0.86;
+              pbrMat.roughness = 0.78;
               pbrMat.roughnessMap = loaded.roughness;
             }
             if (loaded.metallic) {
-              pbrMat.metalness = 0.92;
+              pbrMat.metalness = 0.90;
               pbrMat.metalnessMap = loaded.metallic;
             }
             if (loaded.normal) {
               pbrMat.normalMap = loaded.normal;
-              pbrMat.normalScale = new T.Vector2(0.56, 0.56);
+              pbrMat.normalScale = new T.Vector2(0.58, 0.58);
             }
             pbrMat.needsUpdate = true;
             if (typeof onTexturesReady === 'function') onTexturesReady();
@@ -404,8 +408,8 @@ window.PEY_CAMERA_ASSET = {"meta":{"lensAxis":[0.26360399999999995,0.07665,0],"h
     lockWheelRing.position.y = 0.068;
     speedliteGroup.add(lockWheelRing);
 
-    const flashHead = new T.Mesh(new T.RoundedBoxGeometry(0.84, 0.24, 0.50, 5, 0.055), anodizedBlackMat);
-    flashHead.position.set(0, 0.25, 0.14);
+    const flashHead = new T.Mesh(new T.RoundedBoxGeometry(0.96, 0.32, 0.52, 5, 0.055), anodizedBlackMat);
+    flashHead.position.set(0, 0.26, 0.14);
     flashHead.castShadow = true;
     speedliteGroup.add(flashHead);
 
@@ -416,27 +420,31 @@ window.PEY_CAMERA_ASSET = {"meta":{"lensAxis":[0.26360399999999995,0.07665,0],"h
       roughness: 0.16,
       metalness: 0.25
     });
-    const xenonGlass = new T.Mesh(new T.PlaneGeometry(0.68, 0.13), xenonMat);
-    xenonGlass.position.set(0, 0.28, 0.394);
+    const xenonGlass = new T.Mesh(new T.PlaneGeometry(0.82, 0.085), xenonMat);
+    xenonGlass.position.set(0, 0.355, 0.404);
     speedliteGroup.add(xenonGlass);
 
     const badgeTex = makeBadgeTex(T);
+    badgeTex.anisotropy = maxAniso;
     const badgeGroup = new T.Group();
-    badgeGroup.position.set(0, 0.115, 0.405);
-    const badgeBacking = new T.Mesh(new T.BoxGeometry(0.74, 0.125, 0.024), anodizedBlackMat);
+    badgeGroup.position.set(0, 0.19, 0.412);
+    badgeGroup.rotation.x = -0.04;
+    const badgeBacking = new T.Mesh(new T.BoxGeometry(0.92, 0.22, 0.024), anodizedBlackMat);
     badgeGroup.add(badgeBacking);
+    const badgeTrim = new T.Mesh(new T.BoxGeometry(0.94, 0.23, 0.016), champagneGoldMat);
+    badgeGroup.add(badgeTrim);
     const badgeFace = new T.Mesh(
-      new T.PlaneGeometry(0.70, 0.11),
+      new T.PlaneGeometry(0.88, 0.20),
       new T.MeshStandardMaterial({
         map: badgeTex,
-        roughness: 0.34,
-        metalness: 0.65,
-        emissive: '#ffffff',
+        roughness: 0.24,
+        metalness: 0.32,
+        emissive: '#FFF6E4',
         emissiveMap: badgeTex,
-        emissiveIntensity: 0.18
+        emissiveIntensity: 0.85
       })
     );
-    badgeFace.position.z = 0.014;
+    badgeFace.position.z = 0.015;
     badgeGroup.add(badgeFace);
     speedliteGroup.add(badgeGroup);
 
@@ -448,7 +456,7 @@ window.PEY_CAMERA_ASSET = {"meta":{"lensAxis":[0.26360399999999995,0.07665,0],"h
       depthWrite: false
     });
     const flashHalo = new T.Mesh(new T.PlaneGeometry(3.2, 2.2), flashHaloMat);
-    flashHalo.position.set(0, 0.28, 0.45);
+    flashHalo.position.set(0, 0.355, 0.46);
     speedliteGroup.add(flashHalo);
 
     // 5. Gerçek 3D Modelin Ayrışabilen Objektif Bileşenleri (Optik Eksen Merkezli)
@@ -568,12 +576,17 @@ window.PEY_CAMERA_ASSET = {"meta":{"lensAxis":[0.26360399999999995,0.07665,0],"h
     tallyLed.position.set(-0.78, 0.58, 0.54);
     cameraImpulseGroup.add(tallyLed);
 
+    let focusRackRad = 0;
+    function setFocusRack(rad) {
+      focusRackRad = rad || 0;
+    }
+
     function setExplode(explodeT, nowSec) {
       lensMount.position.z = explodeT * 0.10;
       lensZoomRing.position.z = explodeT * 0.72;
-      lensZoomRing.rotation.z = -explodeT * 0.48;
+      lensZoomRing.rotation.z = -explodeT * 0.48 - focusRackRad * 0.42;
       lensFocusRing.position.z = explodeT * 1.46;
-      lensFocusRing.rotation.z = explodeT * 1.40;
+      lensFocusRing.rotation.z = explodeT * 1.40 + focusRackRad;
       lensFrontHood.position.z = explodeT * 2.18;
       lensGlass.position.z = explodeT * 2.52;
       deepCoatGlass.position.z = 1.24 + explodeT * 1.65;
@@ -624,6 +637,7 @@ window.PEY_CAMERA_ASSET = {"meta":{"lensAxis":[0.26360399999999995,0.07665,0],"h
       lensAxisGroup,
       speedliteGroup,
       setExplode,
+      setFocusRack,
       setDialSpin,
       setFlashVisual
     };

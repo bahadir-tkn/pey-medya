@@ -241,7 +241,7 @@
   renderer.shadowMap.enabled = true;
   if (T.PCFSoftShadowMap) renderer.shadowMap.type = T.PCFSoftShadowMap;
   if (T.ACESFilmicToneMapping) renderer.toneMapping = T.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.08;
+  renderer.toneMappingExposure = 1.16;
 
   const scene = new T.Scene();
 
@@ -253,11 +253,11 @@
   const viewCam = new T.PerspectiveCamera(32, 1.6, 0.1, 45);
   viewCam.position.set(0, 0, 9.0);
 
-  // Kalibre Obsidian Sinema Aydınlatması (Koyu gövde derinliğini korur, kenarları heykelleştirir)
-  scene.add(new T.AmbientLight('#9CB2E4', 0.22));
-  scene.add(new T.HemisphereLight('#B8CCF8', '#050814', 0.34));
+  // Sculpted Obsidian Sinema Aydınlatması (Koyu gövdeyi netleştirir, kenar hatlarını parlatır)
+  scene.add(new T.AmbientLight('#B4C8F2', 0.44));
+  scene.add(new T.HemisphereLight('#CFE0FF', '#101B38', 0.60));
 
-  const keyLight = new T.DirectionalLight('#FFF4E2', 2.45);
+  const keyLight = new T.DirectionalLight('#FFF4E2', 3.05);
   keyLight.position.set(4.8, 6.2, 6.0);
   keyLight.castShadow = true;
   keyLight.shadow.mapSize.width = 1024;
@@ -271,17 +271,21 @@
   keyLight.shadow.bias = -0.0004;
   scene.add(keyLight);
 
-  const rimLight = new T.DirectionalLight('#3B6BFF', 3.9);
+  const rimLight = new T.DirectionalLight('#4A7CFF', 4.2);
   rimLight.position.set(-5.2, 3.0, -2.8);
   scene.add(rimLight);
 
-  const hairLight = new T.DirectionalLight('#EED5A4', 2.1);
+  const hairLight = new T.DirectionalLight('#F2DAA8', 2.3);
   hairLight.position.set(1.5, 5.2, 2.2);
   scene.add(hairLight);
 
-  const fillLight = new T.DirectionalLight('#6F8FE0', 0.52);
+  const fillLight = new T.DirectionalLight('#8AA8EA', 1.05);
   fillLight.position.set(-4.8, 1.4, 5.2);
   scene.add(fillLight);
+
+  const kickerLight = new T.DirectionalLight('#F5DCAC', 2.6);
+  kickerLight.position.set(5.6, 2.2, -3.2);
+  scene.add(kickerLight);
 
   // Xenon Flaş Stüdyo Patlaması
   const wallFlashSpot = new T.SpotLight('#FFF8E8', 0, 28, Math.PI * 0.44, 0.6, 1.2);
@@ -694,6 +698,7 @@
   let recoilZ = 0;
   let recoilRX = 0;
   let beamFlashBoost = 0;
+  let focusPulse = 0;
 
   let introStart = performance.now();
   let lastFrameNow = introStart;
@@ -745,6 +750,7 @@
     recoilZ = -0.15;
     recoilRX = -0.055;
     beamFlashBoost = 1.0;
+    focusPulse = 0.55;
 
     if (window.PEY_MOTION && window.PEY_MOTION.pulseViewfinder) {
       window.PEY_MOTION.pulseViewfinder();
@@ -862,6 +868,22 @@
           refSec.scrollIntoView({ behavior: REDUCE ? 'auto' : 'smooth' });
         }
       }
+    }
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.defaultPrevented || (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft')) return;
+    const activeEl = document.activeElement;
+    if (activeEl && /^(INPUT|TEXTAREA|SELECT)$/.test(activeEl.tagName)) return;
+    if (document.querySelector('.lb.is-open')) return;
+    const tr = track.getBoundingClientRect();
+    if (tr.top > 80 || tr.bottom < window.innerHeight * 0.6) return;
+    if (e.key === 'ArrowRight' && activeChapter < CHAPTERS.length - 1) {
+      e.preventDefault();
+      jumpToChapter(activeChapter + 1);
+    } else if (e.key === 'ArrowLeft' && activeChapter > 0) {
+      e.preventDefault();
+      jumpToChapter(activeChapter - 1);
     }
   });
 
@@ -1151,6 +1173,7 @@
       if (flashVeil) flashVeil.classList.remove('is-flashing');
       flashTime = -999;
       beamFlashBoost = 0;
+      focusPulse = 0;
       recoilZ = 0;
       recoilRX = 0;
       document.documentElement.classList.add('is-settling');
@@ -1243,7 +1266,12 @@
     const curRY = lerp(introPose.ry, timelinePose.ry, effectiveBlend);
     const curRZ = lerp(introPose.rz, timelinePose.rz, effectiveBlend);
 
-    // Daima bütün lens (parça dağılımı yok), canlı kadran hareketi
+    // Daima bütün lens (parça dağılımı yok), canlı odak halkası & kadran hareketi
+    const dampFocus = 1 - Math.exp(-5.0 * dt);
+    focusPulse += (0 - focusPulse) * dampFocus;
+    if (rig.setFocusRack) {
+      rig.setFocusRack(p * 1.4 + focusPulse + Math.sin(nowSec * 0.9) * 0.04);
+    }
     rig.setExplode(0, nowSec);
     rig.setDialSpin(p * Math.PI * 4.0);
 
@@ -1382,6 +1410,15 @@
 
     lensSpotLight.color.copy(activeBeamColor);
     lensSpotLight.intensity = 38 * beamGate * introWarmup * boostMul;
+
+    const targetLightX = 50 + Math.sin(curRY) * 32;
+    sticky.style.setProperty('--beam-x', `${targetLightX.toFixed(1)}%`);
+    sticky.style.setProperty('--beam-y', `${(48 - curRX * 18).toFixed(1)}%`);
+    sticky.style.setProperty('--beam-a', (0.28 * beamGate).toFixed(3));
+    sticky.style.setProperty(
+      '--beam-rgb',
+      `${Math.round(activeBeamColor.r * 255)}, ${Math.round(activeBeamColor.g * 255)}, ${Math.round(activeBeamColor.b * 255)}`
+    );
 
     // Konik ışık içindeki toz partiküllerini canlandır
     if (!REDUCE) {

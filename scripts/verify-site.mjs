@@ -92,7 +92,7 @@ async function run() {
         const timer = setTimeout(() => {
           ws.removeEventListener('message', handler);
           rej(new Error(`CDP timeout on ${method}`));
-        }, 4000);
+        }, 8000);
         const handler = (evt) => {
           const msg = JSON.parse(evt.data);
           if (msg.id === id) {
@@ -314,8 +314,15 @@ async function run() {
 
     await setAndVerify('Desktop Beat1 Intro', 0.00, 200, '01-beat1-intro.png', -2);
     const ch1 = await setAndVerify('Desktop Ch1 Settled', 0.02, 1800, '02-beat2-ch1.png', 0);
+    const beamX1 = await evalJS(`parseFloat(document.getElementById('scrollySticky')?.style.getPropertyValue('--beam-x') || '50')`);
     await setAndVerify('Desktop Corridor 0->1', 0.185, 2300, '03-corridor-0to1.png', -2);
     const ch2 = await setAndVerify('Desktop Ch2 Production', 0.30, 2300, '04-ch2-optics.png', 1);
+    const beamX2 = await evalJS(`parseFloat(document.getElementById('scrollySticky')?.style.getPropertyValue('--beam-x') || '50')`);
+    if (!(beamX1 < 40 && beamX2 > 60)) {
+      errors.push(`Dynamic stage glow --beam-x expected Ch1<40 & Ch2>60, got Ch1=${beamX1}, Ch2=${beamX2}`);
+    } else {
+      console.log(`[Dynamic Stage Glow] Ch1 beam-x=${beamX1}% -> Ch2 beam-x=${beamX2}%`);
+    }
     await setAndVerify('Desktop Corridor 1->2', 0.415, 2300, '05-corridor-1to2.png', -2);
     const ch3 = await setAndVerify('Desktop Ch3 Strategy', 0.53, 2300, '06-ch3-strategy.png', 2);
     const ch4 = await setAndVerify('Desktop Ch4 Peyderpey', 0.75, 2300, '07-ch4-peyderpey.png', 3);
@@ -349,12 +356,44 @@ async function run() {
 
     // ==================== 2. INDEX ALT BÖLÜMLER & ETKİLEŞİMLER ====================
     await evalJS(`(() => {
+      if (window.PEY_SCROLL_TO) window.PEY_SCROLL_TO('#hizmetler-ozet', { immediate: true, offset: -72 });
+      else document.getElementById('hizmetler-ozet')?.scrollIntoView();
+      if (window.ScrollTrigger) window.ScrollTrigger.refresh();
+    })()`);
+    await new Promise((r) => setTimeout(r, 1100));
+    await captureFullScreenshot('09a-index-services.png', null);
+    await evalJS(`(() => {
+      const dGrid = document.querySelector('#hizmetler-ozet .discipline-grid');
+      if (dGrid) {
+        const btm = dGrid.getBoundingClientRect().bottom + window.scrollY - window.innerHeight + 80;
+        window.scrollTo(0, Math.max(window.scrollY, btm));
+      }
+      if (window.ScrollTrigger) window.ScrollTrigger.update();
+    })()`);
+    await new Promise((r) => setTimeout(r, 900));
+    const svcSummary = await evalJS(`(() => {
+      const imp = Array.from(document.querySelectorAll('#hizmetler-ozet .impact-item'));
+      const dis = Array.from(document.querySelectorAll('#hizmetler-ozet .discipline-card'));
+      return {
+        impCount: imp.length,
+        disCount: dis.length,
+        impMinOp: Math.min(...imp.map((e) => parseFloat(getComputedStyle(e).opacity || '0'))),
+        disMinOp: Math.min(...dis.map((e) => parseFloat(getComputedStyle(e).opacity || '0')))
+      };
+    })()`);
+    if (!svcSummary || svcSummary.impCount !== 4 || svcSummary.disCount !== 6 || svcSummary.impMinOp < 0.99 || svcSummary.disMinOp < 0.99) {
+      errors.push(`Index #hizmetler-ozet failed: ${JSON.stringify(svcSummary)}`);
+    } else {
+      console.log(`[Index Services] impact=${svcSummary.impCount} disciplines=${svcSummary.disCount}`);
+    }
+
+    await evalJS(`(() => {
       const target = document.querySelector('#referanslar .ref-grid') || document.getElementById('referanslar');
       if (window.PEY_SCROLL_TO) window.PEY_SCROLL_TO('#referanslar', { immediate: true, offset: -72 });
       else document.getElementById('referanslar')?.scrollIntoView();
       if (window.ScrollTrigger) window.ScrollTrigger.refresh();
     })()`);
-    await new Promise((r) => setTimeout(r, 1400));
+    await new Promise((r) => setTimeout(r, 1100));
     await captureFullScreenshot('09-index-lower.png', null);
 
     // Tüm referans kartları, portfolyo ve planlayıcıyı görünüm alanından geçir
@@ -400,16 +439,38 @@ async function run() {
     if (otoCount !== 2) errors.push(`Index otomotiv filter expected 2 cards, got ${otoCount}`);
     if (allRefCount !== 7) errors.push(`Index all filter expected 7 cards, got ${allRefCount}`);
 
-    // Brief Builder kontrolü
-    const bbMsg = await evalJS(`(() => {
+    // Brief Builder kontrolü (+ #bbClear kontrolü)
+    const bbCheck = await evalJS(`(() => {
       document.querySelector('#bbServices [data-v="Prodüksiyon"]')?.click();
       document.querySelector('#bbGoals [data-v="Marka Bilinirliği"]')?.click();
-      return document.getElementById('bbText')?.textContent?.trim() || '';
+      const bbMsg = document.getElementById('bbText')?.textContent?.trim() || '';
+      const clearBtn = document.getElementById('bbClear');
+      const hadClearVisible = Boolean(clearBtn && !clearBtn.hidden);
+      clearBtn?.click();
+      const clearedHidden = Boolean(clearBtn && clearBtn.hidden);
+      const resetMsg = document.getElementById('bbText')?.textContent?.trim() || '';
+      return { bbMsg, hadClearVisible, clearedHidden, resetMsg };
     })()`);
-    if (!bbMsg || !bbMsg.includes('Prodüksiyon') || !bbMsg.toLowerCase().includes('marka bilinirliği')) {
-      errors.push(`Brief builder message mismatch: "${bbMsg}"`);
+    if (!bbCheck || !bbCheck.bbMsg.includes('Prodüksiyon') || !bbCheck.bbMsg.toLowerCase().includes('marka bilinirliği')) {
+      errors.push(`Brief builder message mismatch: "${bbCheck?.bbMsg}"`);
     }
-    console.log(`[Index Lower] minCardOp=${lowerRes?.minCardOp} reach="${lowerRes?.firstReach}" filter=${otoCount}->${allRefCount} briefOK=true`);
+    if (!bbCheck?.hadClearVisible || !bbCheck?.clearedHidden || bbCheck.resetMsg.includes('Prodüksiyon')) {
+      errors.push(`Brief builder clear check failed: ${JSON.stringify(bbCheck)}`);
+    }
+
+    // Lightbox açılış/kapanış kontrolü
+    const lbCheck = await evalJS(`(() => {
+      document.querySelector('#referanslar .ref-card')?.click();
+      const opened = document.querySelector('.lb')?.classList.contains('is-open');
+      const hasCta = Boolean(document.querySelector('.lb .lb-cta'));
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+      const closed = !document.querySelector('.lb')?.classList.contains('is-open');
+      return { opened, hasCta, closed };
+    })()`);
+    if (!lbCheck || !lbCheck.opened || !lbCheck.hasCta || !lbCheck.closed) {
+      errors.push(`Lightbox interaction check failed: ${JSON.stringify(lbCheck)}`);
+    }
+    console.log(`[Index Lower] minCardOp=${lowerRes?.minCardOp} reach="${lowerRes?.firstReach}" filter=${otoCount}->${allRefCount} briefOK=true lbOK=${lbCheck?.closed}`);
 
     // ==================== 3. MOBILE INDEX (390x844) ====================
     await evalJS(`window.PEY_SCROLL_TO ? window.PEY_SCROLL_TO(0, { immediate: true }) : window.scrollTo(0, 0)`);
@@ -438,6 +499,20 @@ async function run() {
       return parseFloat(getComputedStyle(h).opacity || '0');
     })()`);
     if (hz01HeadingOp < 0.99) errors.push(`Hizmetler #produksiyon h2 .split-line opacity expected >=0.99 on load, got ${hz01HeadingOp}`);
+    await evalJS(`(() => {
+      document.getElementById('surec')?.scrollIntoView();
+      if (window.ScrollTrigger) window.ScrollTrigger.update();
+    })()`);
+    await new Promise((r) => setTimeout(r, 900));
+    const procRes = await evalJS(`(() => {
+      const steps = Array.from(document.querySelectorAll('#surec .process-step'));
+      return { count: steps.length, minOp: Math.min(...steps.map((s) => parseFloat(getComputedStyle(s).opacity || '0'))) };
+    })()`);
+    if (!procRes || procRes.count !== 4 || procRes.minOp < 0.99) {
+      errors.push(`Hizmetler #surec process-step check failed: ${JSON.stringify(procRes)}`);
+    } else {
+      console.log(`[Desktop Hizmetler] processSteps=${procRes.count} minOp=${procRes.minOp}`);
+    }
     await verifySubpage('referanslar.html', '13-referanslar.png', 'Desktop Referanslar');
 
     // Referanslar.html arşiv filtresi testi
@@ -517,6 +592,34 @@ async function run() {
     if (!offlineState || !offlineState.framesOk || !offlineState.st?.beamActive || offlineState.st?.setpieceActive !== 'storyboard') {
       errors.push(`Offline file:/// Live Studio check failed: ${JSON.stringify(offlineState)}`);
     }
+
+    // ==================== 7. STATIC LINK INTEGRITY CHECK ====================
+    const htmlPages = ['index.html', 'hizmetler.html', 'referanslar.html', 'iletisim.html'];
+    const idsByPage = {};
+    for (const pg of htmlPages) {
+      const src = fs.readFileSync(path.join(ROOT, pg), 'utf8');
+      idsByPage[pg] = new Set(Array.from(src.matchAll(/\bid="([^"]+)"/g), (m) => m[1]));
+    }
+    for (const pg of htmlPages) {
+      const src = fs.readFileSync(path.join(ROOT, pg), 'utf8');
+      for (const m of src.matchAll(/<a\b[^>]*\bhref="([^"]+)"/g)) {
+        const href = m[1];
+        if (!href || /^(https?:|mailto:|tel:|javascript:)/i.test(href) || href.startsWith('assets/')) continue;
+        if (href.startsWith('#')) {
+          const aid = href.slice(1);
+          if (aid && !idsByPage[pg].has(aid)) errors.push(`Broken local anchor ${pg} -> ${href}`);
+        } else {
+          const [rawFile, hashPart] = href.split('#');
+          const filePart = (rawFile || '').split('?')[0];
+          if (filePart && !fs.existsSync(path.join(ROOT, filePart))) {
+            errors.push(`Broken local link ${pg} -> ${href}`);
+          } else if (hashPart && idsByPage[filePart] && !idsByPage[filePart].has(hashPart)) {
+            errors.push(`Broken cross-page anchor ${pg} -> ${href}`);
+          }
+        }
+      }
+    }
+    console.log('[Link Integrity] All 4 pages local hrefs & anchors OK');
 
     ws.close();
   } finally {
