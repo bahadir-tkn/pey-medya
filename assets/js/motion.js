@@ -225,7 +225,7 @@
     const tryDismiss = () => {
       if (preloaderDismissed) return;
       const elapsed = performance.now() - startTs;
-      const wait = Math.max(0, 420 - elapsed);
+      const wait = Math.max(0, 220 - elapsed);
       clearTimeout(preloaderMinTimer);
       preloaderMinTimer = setTimeout(() => dismissPreloader(false), wait);
     };
@@ -235,7 +235,7 @@
     } else {
       window.addEventListener('pey:camera-ready', tryDismiss, { once: true });
     }
-    preloaderTimer = setTimeout(() => dismissPreloader(false), 1150);
+    preloaderTimer = setTimeout(() => dismissPreloader(false), 680);
   }
 
   /* --------------------------------------------------------------------------
@@ -365,11 +365,11 @@
      4. VİZÖR TELEMETRİ & KÖŞE ÇERÇEVELERİ
      -------------------------------------------------------------------------- */
   const CHAPTER_META = [
-    'SAHNE 01 · 35MM F/1.4',
-    'SAHNE 02 · 50MM STÜDYO',
-    'SAHNE 03 · 85MM HEDEF',
-    'SAHNE 04 · 24MM TAKİP',
-    'SAHNE 05 · 360° ORBİT'
+    'SAHNE 01 · VİZYON · 35MM',
+    'SAHNE 02 · PRODÜKSİYON · 50MM',
+    'SAHNE 03 · STRATEJİ · 85MM',
+    'SAHNE 04 · PEYDERPEY · 24MM',
+    'SAHNE 05 · 360° EKOSİSTEM'
   ];
 
   function setChapterMeta(chIdx) {
@@ -485,9 +485,13 @@
     // Alt bölüm eyebrow çizgi animasyonu
     document.querySelectorAll('.eyebrow').forEach((ey) => {
       if (subHero && subHero.contains(ey)) return;
+      if (ey.getBoundingClientRect().top < window.innerHeight + 40) {
+        ey.classList.add('is-drawn');
+        return;
+      }
       ScrollTrigger.create({
         trigger: ey,
-        start: 'top 92%',
+        start: 'top 103%',
         once: true,
         onEnter: () => ey.classList.add('is-drawn')
       });
@@ -499,18 +503,21 @@
       '.hz-copy .lead, .hz-copy .btn, .brief-group, .brief-card, .form-box, .filter-pills'
     ));
     focusTargets.forEach((el) => {
+      const inViewNow = el.getBoundingClientRect().top < window.innerHeight + 40;
       gsap.from(el, {
-        y: 22,
+        y: 20,
         opacity: 0,
-        filter: 'blur(5px)',
-        duration: 0.72,
+        filter: 'blur(4px)',
+        duration: 0.65,
         ease: 'power3.out',
         clearProps: 'transform,opacity,filter',
-        scrollTrigger: {
-          trigger: el,
-          start: 'top 92%',
-          once: true
-        }
+        ...(inViewNow ? {} : {
+          scrollTrigger: {
+            trigger: el,
+            start: 'top 103%',
+            once: true
+          }
+        })
       });
     });
 
@@ -518,27 +525,30 @@
     document.querySelectorAll('.hz-copy .check-list').forEach((list) => {
       const items = Array.from(list.querySelectorAll('li'));
       if (!items.length) return;
+      const inViewNow = list.getBoundingClientRect().top < window.innerHeight + 40;
       gsap.from(items, {
         x: -14,
         opacity: 0,
-        duration: 0.55,
-        stagger: 0.06,
+        duration: 0.52,
+        stagger: 0.055,
         ease: 'power3.out',
         clearProps: 'transform,opacity',
-        scrollTrigger: {
-          trigger: list,
-          start: 'top 92%',
-          once: true
-        }
+        ...(inViewNow ? {} : {
+          scrollTrigger: {
+            trigger: list,
+            start: 'top 103%',
+            once: true
+          }
+        })
       });
     });
 
     // Kart ızgaraları toplu kademeli odaklanma
     const batchTargets = Array.from(document.querySelectorAll('.ref-card, .gallery-card, .channel-card, .faq-item'));
     if (batchTargets.length) {
-      gsap.set(batchTargets, { opacity: 0, y: 32, scale: 0.965, filter: 'blur(6px)' });
+      gsap.set(batchTargets, { opacity: 0, y: 28, scale: 0.97, filter: 'blur(5px)' });
       ScrollTrigger.batch(batchTargets, {
-        start: 'top 93%',
+        start: 'top 99%',
         once: true,
         onEnter: (batch) => {
           gsap.to(batch, {
@@ -546,8 +556,8 @@
             opacity: 1,
             scale: 1,
             filter: 'blur(0px)',
-            duration: 0.72,
-            stagger: 0.065,
+            duration: 0.68,
+            stagger: 0.06,
             ease: 'power3.out',
             clearProps: 'transform,opacity,filter'
           });
@@ -555,10 +565,10 @@
       });
     }
 
-    // SplitText ile maskeli satır açılışları (fontlar hazır olduğunda veya 450ms içinde)
+    // SplitText ile maskeli satır açılışları (fontlar hazır olduğunda veya 180ms içinde)
     const fontWait = Promise.race([
       document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve(),
-      new Promise((resolve) => setTimeout(resolve, 450))
+      new Promise((resolve) => setTimeout(resolve, 180))
     ]);
 
     fontWait.then(() => {
@@ -576,8 +586,8 @@
               return gsap.from(self.lines, {
                 yPercent: 112,
                 opacity: 0,
-                duration: 0.85,
-                stagger: 0.08,
+                duration: 0.72,
+                stagger: 0.075,
                 ease: 'power4.out',
                 clearProps: 'transform,opacity'
               });
@@ -588,6 +598,7 @@
 
       document.querySelectorAll('.section-head .h2, .hz-copy h2').forEach((heading) => {
         try {
+          const inViewNow = heading.getBoundingClientRect().top < window.innerHeight + 60;
           SplitText.create(heading, {
             type: 'lines',
             mask: 'lines',
@@ -597,15 +608,17 @@
               return gsap.from(self.lines, {
                 yPercent: 112,
                 opacity: 0,
-                duration: 0.82,
-                stagger: 0.085,
+                duration: 0.72,
+                stagger: 0.08,
                 ease: 'power4.out',
                 clearProps: 'transform,opacity',
-                scrollTrigger: {
-                  trigger: heading,
-                  start: 'top 92%',
-                  once: true
-                }
+                ...(inViewNow ? {} : {
+                  scrollTrigger: {
+                    trigger: heading,
+                    start: 'top 103%',
+                    once: true
+                  }
+                })
               });
             }
           });
@@ -671,9 +684,9 @@
     document.querySelectorAll('.ref-media img').forEach((img) => {
       const card = img.closest('.ref-card') || img;
       gsap.fromTo(img,
-        { yPercent: -3 },
+        { yPercent: -2 },
         {
-          yPercent: 3,
+          yPercent: 2,
           ease: 'none',
           scrollTrigger: {
             trigger: card,
@@ -770,7 +783,7 @@
         ease: 'power3.out',
         scrollTrigger: {
           trigger: el,
-          start: 'top 92%',
+          start: 'top 97%',
           once: true
         },
         onUpdate: () => {
@@ -841,7 +854,7 @@
   function initOpticalTilt() {
     if (!FINE || REDUCE || !gsap) return;
 
-    document.querySelectorAll('.ref-card, .hz-frame, .brief-card, .form-box').forEach((el) => {
+    document.querySelectorAll('.ref-card, .hz-frame, .gallery-card').forEach((el) => {
       const qRX = gsap.quickTo(el, 'rotateX', { duration: 0.35, ease: 'power2.out' });
       const qRY = gsap.quickTo(el, 'rotateY', { duration: 0.35, ease: 'power2.out' });
       let rect = null;
@@ -850,6 +863,7 @@
 
       el.addEventListener('pointerenter', () => {
         rect = el.getBoundingClientRect();
+        gsap.set(el, { transformPerspective: 1100 });
       }, { passive: true });
 
       el.addEventListener('pointermove', (e) => {
@@ -859,8 +873,8 @@
         const cx = Math.max(-1, Math.min(1, nx));
         const cy = Math.max(-1, Math.min(1, ny));
 
-        qRX(-cy * 5.5);
-        qRY(cx * 5.5);
+        qRX(-cy * 3.2);
+        qRY(cx * 3.2);
         el.style.setProperty('--gx', (50 + cx * 42).toFixed(1) + '%');
         el.style.setProperty('--gy', (50 + cy * 42).toFixed(1) + '%');
       }, { passive: true });
@@ -876,9 +890,29 @@
           rotateY: 0,
           duration: 0.5,
           ease: 'power3.out',
-          onComplete: () => gsap.set(el, { clearProps: 'transform' })
+          onComplete: () => gsap.set(el, { clearProps: 'rotateX,rotateY' })
         });
       });
+    });
+
+    // Brief & İletişim formlarında eğim olmadan yumuşak ışık takibi
+    document.querySelectorAll('.brief-card, .form-box').forEach((el) => {
+      let rect = null;
+      el.addEventListener('pointerenter', () => {
+        rect = el.getBoundingClientRect();
+      }, { passive: true });
+      el.addEventListener('pointermove', (e) => {
+        if (!rect) rect = el.getBoundingClientRect();
+        const cx = Math.max(-1, Math.min(1, (e.clientX - (rect.left + rect.width / 2)) / Math.max(1, rect.width / 2)));
+        const cy = Math.max(-1, Math.min(1, (e.clientY - (rect.top + rect.height / 2)) / Math.max(1, rect.height / 2)));
+        el.style.setProperty('--gx', (50 + cx * 42).toFixed(1) + '%');
+        el.style.setProperty('--gy', (50 + cy * 42).toFixed(1) + '%');
+      }, { passive: true });
+      el.addEventListener('pointerleave', () => {
+        rect = null;
+        el.style.setProperty('--gx', '50%');
+        el.style.setProperty('--gy', '50%');
+      }, { passive: true });
     });
   }
 
@@ -960,7 +994,12 @@
       } else if (t.closest('[data-lb]')) {
         setState('lock', 'İNCELE');
       } else if (t.closest('#worldCanvas, #subpage3dCanvas')) {
-        setState('lock', 'FLAŞ');
+        const cvs = t.closest('#worldCanvas, #subpage3dCanvas');
+        if (cvs && cvs.dataset.camHover === '1') {
+          setState('lock', 'DEKLANŞÖR');
+        } else {
+          setState('', '');
+        }
       } else if (t.closest('#filmstrip')) {
         setState('lock', 'SÜRÜKLE');
       } else if (t.closest('.btn, .nav-link, .chip, .filter-pill, .hud-dot, .hud-pill, .hud-nav-btn, .circle-arrow, .channel-card, .faq-q, .subnav-inner a')) {

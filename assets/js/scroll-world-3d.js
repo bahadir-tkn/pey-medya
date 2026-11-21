@@ -29,7 +29,7 @@
   const wallHeadline = document.getElementById('wallHeadline');
   const wallSub = document.getElementById('wallSub');
   const flashBtn = document.getElementById('triggerFlashBtn');
-  const replayBtn = document.getElementById('replayIntroBtn');
+  const skipBtn = document.getElementById('skipStudioBtn');
   const prevBtn = document.getElementById('prevChapterBtn');
   const nextBtn = document.getElementById('nextChapterBtn');
   const hudCounter = document.getElementById('hudCounter');
@@ -41,7 +41,7 @@
   const takeToast = document.getElementById('takeToast');
 
   const CHAPTERS = [
-    { name: 'Motor',       p: 0.05 },
+    { name: 'Vizyon',      p: 0.05 },
     { name: 'Prodüksiyon', p: 0.30 },
     { name: 'Strateji',    p: 0.53 },
     { name: 'Peyderpey',   p: 0.75 },
@@ -241,29 +241,23 @@
   renderer.shadowMap.enabled = true;
   if (T.PCFSoftShadowMap) renderer.shadowMap.type = T.PCFSoftShadowMap;
   if (T.ACESFilmicToneMapping) renderer.toneMapping = T.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.24;
+  renderer.toneMappingExposure = 1.08;
 
   const scene = new T.Scene();
 
-  if (T.PMREMGenerator && T.RoomEnvironment) {
-    try {
-      const pmrem = new T.PMREMGenerator(renderer);
-      const env = new T.RoomEnvironment();
-      const rt = pmrem.fromScene(env, 0.04);
-      scene.environment = rt.texture;
-      env.dispose && env.dispose();
-      pmrem.dispose && pmrem.dispose();
-    } catch (_) {}
+  if (typeof window.PEY_CREATE_STUDIO_ENV === 'function') {
+    const studioEnv = window.PEY_CREATE_STUDIO_ENV(T, renderer);
+    if (studioEnv) scene.environment = studioEnv;
   }
 
   const viewCam = new T.PerspectiveCamera(32, 1.6, 0.1, 45);
   viewCam.position.set(0, 0, 9.0);
 
-  // 3 Nokta + Saç/Rim Stüdyo Aydınlatması (Siyah gövdeyi arka plandan bıçak gibi ayırır)
-  scene.add(new T.AmbientLight('#C8D6F8', 0.92));
-  scene.add(new T.HemisphereLight('#DCE8FF', '#090F22', 1.12));
+  // Kalibre Obsidian Sinema Aydınlatması (Koyu gövde derinliğini korur, kenarları heykelleştirir)
+  scene.add(new T.AmbientLight('#9CB2E4', 0.22));
+  scene.add(new T.HemisphereLight('#B8CCF8', '#050814', 0.34));
 
-  const keyLight = new T.DirectionalLight('#FFF5E4', 3.4);
+  const keyLight = new T.DirectionalLight('#FFF4E2', 2.45);
   keyLight.position.set(4.8, 6.2, 6.0);
   keyLight.castShadow = true;
   keyLight.shadow.mapSize.width = 1024;
@@ -277,15 +271,15 @@
   keyLight.shadow.bias = -0.0004;
   scene.add(keyLight);
 
-  const rimLight = new T.DirectionalLight('#3C6BFF', 4.4);
+  const rimLight = new T.DirectionalLight('#3B6BFF', 3.9);
   rimLight.position.set(-5.2, 3.0, -2.8);
   scene.add(rimLight);
 
-  const hairLight = new T.DirectionalLight('#F0D9AA', 2.6);
+  const hairLight = new T.DirectionalLight('#EED5A4', 2.1);
   hairLight.position.set(1.5, 5.2, 2.2);
   scene.add(hairLight);
 
-  const fillLight = new T.DirectionalLight('#9EB8FF', 1.45);
+  const fillLight = new T.DirectionalLight('#6F8FE0', 0.52);
   fillLight.position.set(-4.8, 1.4, 5.2);
   scene.add(fillLight);
 
@@ -345,10 +339,10 @@
 
   const beamConeTex = createBeamConeTexture();
   const beamLayerSpecs = [
-    { r: 2.35, h: 7.4, zOff: 1.50, color: '#7FA6FF', baseOp: 0.038 },
-    { r: 1.72, h: 7.0, zOff: 1.50, color: '#8CB4FF', baseOp: 0.056 },
-    { r: 1.18, h: 6.6, zOff: 1.48, color: '#BFD8FF', baseOp: 0.088 },
-    { r: 0.68, h: 5.8, zOff: 1.48, color: '#E8F2FF', baseOp: 0.135 }
+    { r: 2.25, h: 7.2, zOff: 1.50, color: '#6E99FF', baseOp: 0.026 },
+    { r: 1.60, h: 6.8, zOff: 1.50, color: '#86B0FF', baseOp: 0.044 },
+    { r: 1.06, h: 6.2, zOff: 1.48, color: '#B4D0FF', baseOp: 0.072 },
+    { r: 0.58, h: 5.4, zOff: 1.48, color: '#DCEBFF', baseOp: 0.115 }
   ];
   const beamLayers = beamLayerSpecs.map((sp) => {
     const mat = new T.MeshBasicMaterial({
@@ -395,8 +389,8 @@
   lensFlareGlow.position.z = 1.55;
   beamGroup.add(lensFlareGlow);
 
-  // Konik ışık içinde süzülen 110 adet stüdyo toz partikülü
-  const DUST_COUNT = 110;
+  // Konik ışık içinde süzülen 64 adet rafine stüdyo toz partikülü
+  const DUST_COUNT = 64;
   const dustBasePos = new Float32Array(DUST_COUNT * 3);
   const dustLivePos = new Float32Array(DUST_COUNT * 3);
   const dustPhases = new Float32Array(DUST_COUNT);
@@ -421,10 +415,10 @@
   dustGeo.setAttribute('position', dustPosAttr);
   const dustMat = new T.PointsMaterial({
     map: createSoftRadialTexture(232, 240, 255),
-    size: 0.085,
+    size: 0.068,
     color: '#E8F0FF',
     transparent: true,
-    opacity: 0.55,
+    opacity: 0.48,
     blending: T.AdditiveBlending,
     depthWrite: false
   });
@@ -462,29 +456,22 @@
   function create3DPosterFrame(key, title, wCard, hCard) {
     const g = new T.Group();
     const backing = new T.Mesh(
-      new T.RoundedBoxGeometry(wCard + 0.05, hCard + 0.06, 0.036, 2, 0.015),
+      new T.RoundedBoxGeometry(wCard + 0.036, hCard + 0.044, 0.028, 2, 0.012),
       slateFrameMat
     );
     g.add(backing);
 
     const goldRim = new T.Mesh(
-      new T.BoxGeometry(wCard + 0.064, hCard + 0.074, 0.016),
+      new T.BoxGeometry(wCard + 0.048, hCard + 0.056, 0.012),
       goldTrimMat
     );
-    goldRim.position.z = -0.006;
+    goldRim.position.z = -0.005;
     g.add(goldRim);
-
-    const tally = new T.Mesh(
-      new T.BoxGeometry(wCard * 0.36, 0.018, 0.042),
-      cobaltAccentMat
-    );
-    tally.position.set(0, hCard / 2 + 0.02, 0.004);
-    g.add(tally);
 
     const tex = loadFrameTex(key, title);
     const faceMat = new T.MeshBasicMaterial({ map: tex, transparent: true, opacity: 1 });
     const face = new T.Mesh(new T.PlaneGeometry(wCard, hCard), faceMat);
-    face.position.z = 0.020;
+    face.position.z = 0.016;
     g.add(face);
     return { group: g, faceMat };
   }
@@ -493,12 +480,12 @@
   const storyboardGroup = new T.Group();
   scene.add(storyboardGroup);
   const sbSpecs = [
-    { key: 'kadraj',    title: 'KADRAJ',    x: -0.92, y: 0.96, z: -1.45, ry: 0.36 },
-    { key: 'peyderpey', title: 'PEYDERPEY', x: -0.04, y: 1.08, z: -1.65, ry: 0.14 },
-    { key: 'hizmet360', title: '360°',      x: -1.80, y: 0.90, z: -1.18, ry: 0.54 }
+    { key: 'kadraj',    title: 'KADRAJ',    x: -1.35, y: 1.08, z: -1.35, ry:  0.34 },
+    { key: 'peyderpey', title: 'PEYDERPEY', x: -0.45, y: 1.24, z: -1.62, ry:  0.14 },
+    { key: 'hizmet360', title: '360°',      x:  0.42, y: 1.02, z: -1.25, ry: -0.06 }
   ];
   const storyboardCards = sbSpecs.map((spec) => {
-    const card = create3DPosterFrame(spec.key, spec.title, 0.74, 0.925);
+    const card = create3DPosterFrame(spec.key, spec.title, 0.72, 0.90);
     card.group.position.set(spec.x, spec.y, spec.z);
     card.group.rotation.y = spec.ry;
     card.baseY = spec.y;
@@ -527,9 +514,9 @@
   });
 
   const reticleSpecs = [
-    { z: 2.15, r: 0.56, tube: 0.008, mat: reticleCobaltMat, speed: 0.55 },
-    { z: 2.90, r: 0.78, tube: 0.007, mat: reticleGoldMat,   speed: -0.42 },
-    { z: 3.70, r: 1.02, tube: 0.009, mat: reticleCobaltMat, speed: 0.32 }
+    { z: 2.15, r: 0.56, tube: 0.005, mat: reticleCobaltMat, speed: 0.55 },
+    { z: 2.90, r: 0.78, tube: 0.005, mat: reticleGoldMat,   speed: -0.42 },
+    { z: 3.70, r: 1.02, tube: 0.005, mat: reticleCobaltMat, speed: 0.32 }
   ];
   const reticleRings = reticleSpecs.map((rs, idx) => {
     const rg = new T.Group();
@@ -538,7 +525,7 @@
     rg.add(ring);
     for (let k = 0; k < 4; k++) {
       const ang = (k / 4) * Math.PI * 2 + idx * 0.35;
-      const tick = new T.Mesh(new T.BoxGeometry(0.10, 0.012, 0.012), rs.mat);
+      const tick = new T.Mesh(new T.BoxGeometry(0.075, 0.008, 0.008), rs.mat);
       tick.position.set(Math.cos(ang) * rs.r, Math.sin(ang) * rs.r, 0);
       tick.rotation.z = ang;
       rg.add(tick);
@@ -547,7 +534,7 @@
     return { group: rg, speed: rs.speed };
   });
 
-  // SETPIECE 4 (Sahne 04): "PEYDERPEY" Mimarisi + Altın Yükseliş Eğrisi + Kristal Küre
+  // SETPIECE 4 (Sahne 04): "PEYDERPEY" Mimarisi + Altın Yükseliş Eğrisi + Safir Kristal Küre
   const peyderpeyGroup = new T.Group();
   scene.add(peyderpeyGroup);
 
@@ -560,11 +547,11 @@
   const stepMeshes = stepSpecs.map((s) => {
     const g = new T.Group();
     const blockMat = new T.MeshStandardMaterial({
-      color: s.isCobalt ? '#1832B8' : '#0E162E',
-      emissive: s.isCobalt ? '#122994' : '#080E20',
-      emissiveIntensity: s.isCobalt ? 0.65 : 0.25,
-      roughness: s.isCobalt ? 0.26 : 0.42,
-      metalness: s.isCobalt ? 0.48 : 0.62
+      color: s.isCobalt ? '#11225E' : '#0A1124',
+      emissive: s.isCobalt ? '#122670' : '#060B1A',
+      emissiveIntensity: s.isCobalt ? 0.28 : 0.12,
+      roughness: 0.24,
+      metalness: 0.78
     });
     const body = new T.Mesh(new T.RoundedBoxGeometry(0.56, s.h, 0.62, 3, 0.04), blockMat);
     body.position.y = s.h / 2;
@@ -591,51 +578,60 @@
     return g;
   });
 
-  // Altın yükseliş eğrisi (TubeGeometry) & iridisan kristal küre (post-peyderpey.jpg ilhamlı)
+  // Altın yükseliş eğrisi (monolit arkası / üstünden yükselir, yazıları kapatmaz)
   const curvePath = new T.QuadraticBezierCurve3(
-    new T.Vector3(-1.35, 0.26, 0.34),
-    new T.Vector3(-0.05, 0.72, 0.46),
-    new T.Vector3(1.16, 1.72, 0.14)
+    new T.Vector3(-1.26, 0.54, -0.04),
+    new T.Vector3(0.0, 0.98, -0.04),
+    new T.Vector3(1.12, 1.62, -0.04)
   );
   const goldCurveMat = new T.MeshStandardMaterial({
     color: '#F2DCAD',
     emissive: '#A68452',
-    emissiveIntensity: 0.75,
+    emissiveIntensity: 0.65,
     roughness: 0.2,
     metalness: 0.92,
     transparent: true,
     opacity: 0.95
   });
-  const goldCurveMesh = new T.Mesh(new T.TubeGeometry(curvePath, 44, 0.024, 10, false), goldCurveMat);
+  const goldCurveMesh = new T.Mesh(new T.TubeGeometry(curvePath, 48, 0.014, 10, false), goldCurveMat);
   peyderpeyGroup.add(goldCurveMesh);
 
+  const crystalGroup = new T.Group();
+  crystalGroup.position.set(0.96, 1.84, 0.08);
   const crystalSphere = new T.Mesh(
-    new T.SphereGeometry(0.24, 28, 28),
+    new T.SphereGeometry(0.20, 28, 28),
     new T.MeshPhysicalMaterial({
-      color: '#4F7BFF',
-      emissive: '#1832B8',
-      emissiveIntensity: 0.35,
-      roughness: 0.04,
+      color: '#1738A8',
+      emissive: '#0E2470',
+      emissiveIntensity: 0.18,
+      roughness: 0.03,
       metalness: 0.15,
       clearcoat: 1.0,
       clearcoatRoughness: 0.02,
       iridescence: 1.0,
       iridescenceIOR: 1.45,
       transparent: true,
-      opacity: 0.90
+      opacity: 0.88
     })
   );
-  crystalSphere.position.set(0.96, 1.82, 0.16);
-  peyderpeyGroup.add(crystalSphere);
+  crystalGroup.add(crystalSphere);
 
-  // SETPIECE 5 (Sahne 05): 360° Yörünge Ekosistemi + 4 Kampanya Ekranı
+  const crystalHalo = new T.Mesh(
+    new T.TorusGeometry(0.28, 0.008, 10, 40),
+    goldTrimMat
+  );
+  crystalHalo.rotation.x = 1.1;
+  crystalGroup.add(crystalHalo);
+  peyderpeyGroup.add(crystalGroup);
+
+  // SETPIECE 5 (Sahne 05): İnce Mimari 360° Yörünge Ekosistemi + 4 Kampanya Ekranı
   const orbitGroup = new T.Group();
   scene.add(orbitGroup);
 
   const ringMatGold = new T.MeshStandardMaterial({
     color: '#DFC79F',
     emissive: '#7A5E35',
-    emissiveIntensity: 0.45,
+    emissiveIntensity: 0.25,
     roughness: 0.22,
     metalness: 0.9,
     transparent: true,
@@ -644,14 +640,14 @@
   const ringMatCobalt = new T.MeshStandardMaterial({
     color: '#4876FF',
     emissive: '#1832B8',
-    emissiveIntensity: 0.65,
+    emissiveIntensity: 0.25,
     roughness: 0.28,
     metalness: 0.72,
     transparent: true,
     opacity: 0
   });
-  const ringOuter = new T.Mesh(new T.TorusGeometry(1.52, 0.015, 16, 108), ringMatGold);
-  const ringInner = new T.Mesh(new T.TorusGeometry(1.24, 0.012, 16, 96), ringMatCobalt);
+  const ringOuter = new T.Mesh(new T.TorusGeometry(1.72, 0.006, 16, 108), ringMatGold);
+  const ringInner = new T.Mesh(new T.TorusGeometry(1.44, 0.005, 16, 96), ringMatCobalt);
   orbitGroup.add(ringOuter, ringInner);
 
   const orbitTilesGroup = new T.Group();
@@ -711,7 +707,10 @@
     window.addEventListener('pey:preloader-done', () => {
       waitingForPreloader = false;
       introStart = performance.now();
+      setTimeout(revealStageUI, 180);
     }, { once: true });
+  } else if (!REDUCE) {
+    setTimeout(revealStageUI, 180);
   }
 
   function lerp(a, b, t) { return a + (b - a) * t; }
@@ -729,14 +728,14 @@
     if (siteNav) siteNav.classList.add('is-revealed');
   }
 
-  function showTakeToast(num) {
-    if (!takeToast) return;
+  function showTakeToast(msg) {
+    if (!takeToast || !msg) return;
     clearTimeout(takeToastTimer);
-    takeToast.textContent = `TAKE ${String(num).padStart(2, '0')} · KARE KAYDEDİLDİ · 24FPS RAW`;
+    takeToast.textContent = msg;
     takeToast.classList.add('is-visible');
     takeToastTimer = setTimeout(() => {
       takeToast.classList.remove('is-visible');
-    }, 2100);
+    }, 2000);
   }
 
   function fireFlash(cycleSlogan) {
@@ -753,28 +752,32 @@
 
     if (cycleSlogan) {
       takeCount += 1;
-      showTakeToast(takeCount);
 
-      sloganIdx = (sloganIdx + 1) % SLOGANS.length;
-      const targets = [wallKicker, wallHeadline, wallSub].filter(Boolean);
-      if (!REDUCE && window.gsap && targets.length) {
-        window.gsap.killTweensOf(targets);
-        window.gsap.to(targets, {
-          opacity: 0,
-          y: -8,
-          filter: 'blur(6px)',
-          duration: 0.09,
-          ease: 'power2.in',
-          onComplete: () => {
-            setSlogan(sloganIdx);
-            window.gsap.fromTo(targets,
-              { opacity: 0, y: 12, filter: 'blur(6px)' },
-              { opacity: 1, y: 0, filter: 'blur(0px)', duration: 0.42, stagger: 0.04, ease: 'power3.out', clearProps: 'transform,opacity,filter' }
-            );
-          }
-        });
+      if (activeChapter === 0) {
+        sloganIdx = (sloganIdx + 1) % SLOGANS.length;
+        const targets = [wallKicker, wallHeadline, wallSub].filter(Boolean);
+        if (!REDUCE && window.gsap && targets.length) {
+          window.gsap.killTweensOf(targets);
+          window.gsap.to(targets, {
+            opacity: 0,
+            y: -8,
+            filter: 'blur(6px)',
+            duration: 0.09,
+            ease: 'power2.in',
+            onComplete: () => {
+              setSlogan(sloganIdx);
+              window.gsap.fromTo(targets,
+                { opacity: 0, y: 12, filter: 'blur(6px)' },
+                { opacity: 1, y: 0, filter: 'blur(0px)', duration: 0.42, stagger: 0.04, ease: 'power3.out', clearProps: 'transform,opacity,filter' }
+              );
+            }
+          });
+        } else {
+          setSlogan(sloganIdx);
+        }
+        showTakeToast(`KADRAJ 0${sloganIdx + 1} / 03 · ODAK KİLİTLENDİ`);
       } else {
-        setSlogan(sloganIdx);
+        showTakeToast(`SAHNE 0${activeChapter + 1} · ODAK YENİLENDİ · #${String(takeCount).padStart(2, '0')}`);
       }
     }
     if (flashVeil && !REDUCE) {
@@ -786,31 +789,23 @@
       revealStageUI();
     } else {
       clearTimeout(revealTimer);
-      revealTimer = setTimeout(revealStageUI, 340);
+      revealTimer = setTimeout(revealStageUI, 180);
     }
   }
 
-  function replayIntro() {
-    clearTimeout(revealTimer);
-    clearTimeout(takeToastTimer);
-    if (takeToast) takeToast.classList.remove('is-visible');
-    sloganIdx = 0;
-    setSlogan(0);
-    initialFlashFired = false;
-    flashTime = -999;
-    introStart = performance.now();
-    sticky.classList.remove('is-revealed');
-    if (siteNav && window.scrollY < 40) siteNav.classList.remove('is-revealed');
+  function skipToContent() {
+    const refSec = document.getElementById('referanslar');
+    if (!refSec) return;
     if (typeof window.PEY_SCROLL_TO === 'function') {
-      window.PEY_SCROLL_TO(0, { duration: 0.9 });
+      window.PEY_SCROLL_TO(refSec, { offset: -72, duration: 1.05 });
     } else {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      refSec.scrollIntoView({ behavior: REDUCE ? 'auto' : 'smooth' });
     }
   }
 
   if (REDUCE) revealStageUI();
   if (flashBtn) flashBtn.addEventListener('click', () => fireFlash(true));
-  if (replayBtn) replayBtn.addEventListener('click', replayIntro);
+  if (skipBtn) skipBtn.addEventListener('click', skipToContent);
   if (flashVeil) {
     flashVeil.addEventListener('animationend', () => flashVeil.classList.remove('is-flashing'));
   }
@@ -872,6 +867,20 @@
 
   const raycaster = new T.Raycaster();
   const ndc = new T.Vector2();
+  canvas.addEventListener('pointermove', (e) => {
+    if (isMobile || e.pointerType === 'touch') return;
+    const r = canvas.getBoundingClientRect();
+    ndc.x = ((e.clientX - r.left) / r.width) * 2 - 1;
+    ndc.y = -(((e.clientY - r.top) / r.height) * 2 - 1);
+    raycaster.setFromCamera(ndc, viewCam);
+    const hit = raycaster.intersectObject(cameraRoot, true).length > 0;
+    canvas.dataset.camHover = hit ? '1' : '';
+    canvas.style.cursor = hit ? 'pointer' : 'default';
+  }, { passive: true });
+  canvas.addEventListener('pointerleave', () => {
+    canvas.dataset.camHover = '';
+    canvas.style.cursor = 'default';
+  }, { passive: true });
   canvas.addEventListener('click', (e) => {
     const r = canvas.getBoundingClientRect();
     ndc.x = ((e.clientX - r.left) / r.width) * 2 - 1;
@@ -1149,7 +1158,7 @@
       targetScrollP = pVal;
       if (typeof elapsedOverrideMs === 'number') {
         introStart = performance.now() - elapsedOverrideMs;
-        if (elapsedOverrideMs >= 1000) {
+        if (elapsedOverrideMs >= 800) {
           initialFlashFired = true;
           revealStageUI();
         } else {
@@ -1205,14 +1214,14 @@
     const rawVel = (smoothScrollP - prevP) / dt;
     scrollVelocity = Math.max(-1.2, Math.min(1.2, rawVel * 0.18));
 
-    if (!REDUCE && !waitingForPreloader && !initialFlashFired && elapsed >= 0.85 && targetScrollP < 0.02) {
+    if (!REDUCE && !waitingForPreloader && !initialFlashFired && elapsed >= 0.42 && targetScrollP < 0.02) {
       fireFlash(false);
     }
 
     const p = smoothScrollP;
-    const heroSettledT = REDUCE ? 1 : smoothstep(0.90, 1.88, elapsed);
-    const introInT = REDUCE ? 1 : smoothstep(0.0, 0.70, elapsed);
-    const introTextGate = REDUCE ? 1 : smoothstep(0.68, 0.98, heroSettledT);
+    const heroSettledT = REDUCE ? 1 : smoothstep(0.32, 1.05, elapsed);
+    const introInT = REDUCE ? 1 : smoothstep(0.0, 0.36, elapsed);
+    const introTextGate = REDUCE ? 1 : smoothstep(0.45, 0.92, heroSettledT);
 
     const introPose = {
       x: 0,
@@ -1242,8 +1251,8 @@
     const sbVisT = smoothstep(0.19, 0.26, p) * (1 - smoothstep(0.35, 0.41, p));
     storyboardGroup.visible = sbVisT > 0.01;
     if (storyboardGroup.visible) {
-      storyboardGroup.position.set(isMobile ? 0.85 : 0.0, isMobile ? -0.35 : 0.0, 0);
-      storyboardGroup.scale.setScalar(isMobile ? 0.48 : 1.0);
+      storyboardGroup.position.set(isMobile ? 0.45 : 0.0, isMobile ? -0.42 : 0.0, 0);
+      storyboardGroup.scale.setScalar(isMobile ? 0.46 : 1.0);
       storyboardCards.forEach((card, idx) => {
         const stag = smoothstep(idx * 0.12, 0.55 + idx * 0.12, sbVisT);
         card.group.position.y = lerp(card.baseY - 0.8, card.baseY, stag) + Math.sin(nowSec * 1.4 + idx * 1.3) * 0.035;
@@ -1255,15 +1264,15 @@
     // --- SETPIECE 3: OPTİK HEDEFLEME NİŞANGAHLARI (Sahne 03) ---
     const retVisT = smoothstep(0.42, 0.48, p) * (1 - smoothstep(0.58, 0.64, p));
     reticleGroup.visible = retVisT > 0.01;
-    reticleCobaltMat.opacity = retVisT * 0.62;
-    reticleGoldMat.opacity = retVisT * 0.58;
+    reticleCobaltMat.opacity = retVisT * 0.42;
+    reticleGoldMat.opacity = retVisT * 0.38;
     if (reticleGroup.visible) {
       reticleRings.forEach((rr) => {
         rr.group.rotation.z = nowSec * rr.speed;
       });
     }
 
-    // --- SETPIECE 4: PEYDERPEY MİMARİSİ + ALTIN EĞRİ + KRİSTAL KÜRE (Sahne 04) ---
+    // --- SETPIECE 4: PEYDERPEY MİMARİSİ + ALTIN EĞRİ + SAFİR KÜRE (Sahne 04) ---
     const peyVisT = smoothstep(0.64, 0.71, p) * (1 - smoothstep(0.81, 0.86, p));
     peyderpeyGroup.visible = peyVisT > 0.01;
     if (peyderpeyGroup.visible) {
@@ -1279,8 +1288,9 @@
         m.position.y = lerp(-2.4, 0, stagger);
       });
       goldCurveMat.opacity = peyVisT * 0.95;
-      crystalSphere.position.y = 1.82 + Math.sin(nowSec * 1.8) * 0.05;
-      crystalSphere.scale.setScalar(Math.max(0.01, peyVisT));
+      crystalGroup.position.y = 1.84 + Math.sin(nowSec * 1.8) * 0.04;
+      crystalGroup.scale.setScalar(Math.max(0.01, peyVisT));
+      crystalHalo.rotation.z = nowSec * 0.65;
     }
 
     // --- SETPIECE 5: 360° YÖRÜNGE EKOSİSTEMİ + 4 KAMPANYA EKRANI (Sahne 05) ---
@@ -1289,18 +1299,18 @@
     if (orbitGroup.visible) {
       orbitGroup.position.set(curX, curY + 0.06, curZ - 0.05);
       orbitGroup.scale.setScalar(Math.max(0.01, orbitVisT * (isMobile ? 0.58 : 0.90)));
-      ringMatGold.opacity = orbitVisT * 0.88;
-      ringMatCobalt.opacity = orbitVisT * 0.82;
+      ringMatGold.opacity = orbitVisT * 0.85;
+      ringMatCobalt.opacity = orbitVisT * 0.78;
       ringOuter.rotation.set(1.22 + Math.sin(nowSec * 0.6) * 0.06, 0.18, nowSec * 0.30);
       ringInner.rotation.set(1.76, -0.22 + Math.cos(nowSec * 0.5) * 0.06, -nowSec * 0.42);
 
       orbitTiles.forEach((tile, idx) => {
         const a = nowSec * 0.42 + (idx / orbitTiles.length) * Math.PI * 2;
-        const rOrbit = 1.56;
+        const rOrbit = 1.82;
         tile.group.position.set(
           Math.cos(a) * rOrbit,
-          Math.sin(a * 1.0) * 0.42 + Math.cos(a * 2) * 0.08,
-          Math.sin(a) * (rOrbit * 0.48) - 0.18
+          Math.sin(a * 1.0) * 0.42 + Math.cos(a * 2) * 0.06,
+          Math.min(-0.22, Math.sin(a) * 0.55 - 0.55)
         );
         tile.group.rotation.y = -a * 0.25;
         tile.faceMat.opacity = orbitVisT;
@@ -1355,22 +1365,23 @@
       .lerp(cPey, tPey)
       .lerp(cOrbit, tOrb);
 
-    const introWarmup = REDUCE ? 1 : lerp(0.55, 1.0, smoothstep(0.0, 0.9, elapsed));
+    const introWarmup = REDUCE ? 1 : lerp(0.55, 1.0, smoothstep(0.0, 0.75, elapsed));
+    const beamGate = smoothstep(0.24, 0.52, Math.abs(curRY));
     const shimmer = 1 + Math.sin(nowSec * 2.4) * 0.05;
     const boostMul = 1 + beamFlashBoost * 1.25;
-    const mobBeamScale = isMobile ? 0.56 : 1.0;
+    const mobBeamScale = isMobile ? 0.58 : 1.0;
 
     beamLayers.forEach((layer, idx) => {
       if (idx <= 1) layer.mat.color.copy(activeBeamColor);
-      layer.mat.opacity = clamp01(layer.baseOp * introWarmup * shimmer * boostMul * mobBeamScale);
+      layer.mat.opacity = clamp01(layer.baseOp * beamGate * introWarmup * shimmer * boostMul * mobBeamScale);
     });
-    flareStreakMat.opacity = clamp01((isMobile ? 0.36 : 0.54) * introWarmup * boostMul);
-    flareGlowMat.opacity = clamp01((isMobile ? 0.26 : 0.40) * introWarmup * boostMul);
-    dustMat.opacity = (isMobile ? 0.34 : 0.55) * introWarmup;
+    flareStreakMat.opacity = clamp01((isMobile ? 0.34 : 0.48) * beamGate * introWarmup * boostMul);
+    flareGlowMat.opacity = clamp01((isMobile ? 0.24 : 0.36) * beamGate * introWarmup * boostMul);
+    dustMat.opacity = (isMobile ? 0.30 : 0.46) * beamGate * introWarmup;
     lensFlareStreak.scale.set(1 + beamFlashBoost * 0.45, 1 + beamFlashBoost * 0.35, 1);
 
     lensSpotLight.color.copy(activeBeamColor);
-    lensSpotLight.intensity = 42 * introWarmup * boostMul;
+    lensSpotLight.intensity = 38 * beamGate * introWarmup * boostMul;
 
     // Konik ışık içindeki toz partiküllerini canlandır
     if (!REDUCE) {
@@ -1392,7 +1403,7 @@
     rig.setFlashVisual(flashEnv, nowSec);
 
     wallFlashSpot.position.set(cameraRoot.position.x, cameraRoot.position.y + 1.6, cameraRoot.position.z + 1.0);
-    wallFlashSpot.intensity = (initialFlashFired ? 18 : 4) + flashEnv * 175;
+    wallFlashSpot.intensity = flashEnv * 115;
     flashBurstPoint.position.set(cameraRoot.position.x, cameraRoot.position.y + 1.8, cameraRoot.position.z + 1.4);
     flashBurstPoint.intensity = flashEnv * 38;
 

@@ -60,30 +60,25 @@ window.PEY_CAMERA_ASSET = {"meta":{"lensAxis":[0.26360399999999995,0.07665,0],"h
     c.width = 768; c.height = 192;
     const ctx = c.getContext('2d');
     const bg = ctx.createLinearGradient(0, 0, 768, 192);
-    bg.addColorStop(0, '#101521');
-    bg.addColorStop(0.5, '#1d2536');
-    bg.addColorStop(1, '#0e131e');
+    bg.addColorStop(0, '#0c111d');
+    bg.addColorStop(0.5, '#151d2e');
+    bg.addColorStop(1, '#0c111d');
     ctx.fillStyle = bg;
     ctx.fillRect(0, 0, 768, 192);
 
-    ctx.strokeStyle = 'rgba(217, 189, 130, 0.78)';
-    ctx.lineWidth = 4;
+    ctx.strokeStyle = 'rgba(223, 199, 159, 0.58)';
+    ctx.lineWidth = 2.5;
     ctx.strokeRect(8, 8, 752, 176);
 
-    ctx.fillStyle = '#f8f6f1';
+    ctx.fillStyle = '#f4f2ec';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.font = '800 74px "Poppins", "Segoe UI", sans-serif';
-    ctx.letterSpacing = '12px';
-    ctx.fillText('PEY MEDYA', 384, 78);
-
-    ctx.fillStyle = '#d9bd82';
-    ctx.font = '700 22px monospace';
-    ctx.letterSpacing = '6px';
-    ctx.fillText('360° KREATİF STÜDYO', 384, 140);
+    ctx.font = '800 64px "Poppins", "Segoe UI", sans-serif';
+    ctx.letterSpacing = '10px';
+    ctx.fillText('PEY MEDYA', 384, 96);
 
     const t = new T.CanvasTexture(c);
-    t.colorSpace = T.SRGBColorSpace;
+    if (T.SRGBColorSpace) t.colorSpace = T.SRGBColorSpace;
     return t;
   }
 
@@ -91,32 +86,31 @@ window.PEY_CAMERA_ASSET = {"meta":{"lensAxis":[0.26360399999999995,0.07665,0],"h
     const c = document.createElement('canvas');
     c.width = 512; c.height = 256;
     const ctx = c.getContext('2d');
-    const bg = ctx.createRadialGradient(256, 128, 12, 256, 128, 250);
-    bg.addColorStop(0, '#eef2f6');
-    bg.addColorStop(0.45, '#d3dbe5');
-    bg.addColorStop(0.88, '#a6b1bf');
-    bg.addColorStop(1, '#788496');
+    const bg = ctx.createRadialGradient(256, 128, 10, 256, 128, 252);
+    bg.addColorStop(0, '#1d273c');
+    bg.addColorStop(0.58, '#131b2c');
+    bg.addColorStop(1, '#0d1322');
     ctx.fillStyle = bg;
     ctx.fillRect(0, 0, 512, 256);
 
-    ctx.strokeStyle = 'rgba(30, 41, 59, 0.28)';
-    ctx.lineWidth = 2;
-    for (let x = 16; x < 500; x += 14) {
-      ctx.beginPath(); ctx.moveTo(x, 8); ctx.lineTo(x, 248); ctx.stroke();
+    ctx.strokeStyle = 'rgba(180, 205, 255, 0.16)';
+    ctx.lineWidth = 1.25;
+    for (let x = 16; x < 500; x += 12) {
+      ctx.beginPath(); ctx.moveTo(x, 12); ctx.lineTo(x, 244); ctx.stroke();
     }
-    for (let r = 22; r < 270; r += 20) {
+    for (let r = 24; r < 260; r += 22) {
       ctx.beginPath();
-      ctx.ellipse(256, 128, r, r * 0.52, 0, 0, Math.PI * 2);
+      ctx.ellipse(256, 128, r, r * 0.48, 0, 0, Math.PI * 2);
       ctx.stroke();
     }
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.72)';
-    ctx.lineWidth = 10;
+    ctx.strokeStyle = 'rgba(220, 235, 255, 0.22)';
+    ctx.lineWidth = 4;
     ctx.beginPath();
     ctx.moveTo(96, 128);
     ctx.lineTo(416, 128);
     ctx.stroke();
     const t = new T.CanvasTexture(c);
-    t.colorSpace = T.SRGBColorSpace;
+    if (T.SRGBColorSpace) t.colorSpace = T.SRGBColorSpace;
     return t;
   }
 
@@ -187,31 +181,118 @@ window.PEY_CAMERA_ASSET = {"meta":{"lensAxis":[0.26360399999999995,0.07665,0],"h
     return t;
   }
 
+  window.PEY_CREATE_STUDIO_ENV = function (T, renderer) {
+    if (!T || !renderer || !T.PMREMGenerator) return null;
+    try {
+      const pmrem = new T.PMREMGenerator(renderer);
+      const envScene = new T.Scene();
+
+      const dome = new T.Mesh(
+        new T.SphereGeometry(16, 24, 16),
+        new T.MeshBasicMaterial({ color: '#040712', side: T.BackSide })
+      );
+      envScene.add(dome);
+
+      const addPanel = (w, h, pos, color) => {
+        const panel = new T.Mesh(
+          new T.PlaneGeometry(w, h),
+          new T.MeshBasicMaterial({ color, side: T.DoubleSide })
+        );
+        panel.position.set(pos[0], pos[1], pos[2]);
+        panel.lookAt(0, 0, 0);
+        envScene.add(panel);
+      };
+
+      addPanel(11, 2.2, [0.5, 7.2, 2.2], '#FFF4DF');
+      addPanel(7, 4.2, [-8.5, 1.4, -1.5], '#3E6EFF');
+      addPanel(5.5, 3.0, [8.5, 2.2, -3.0], '#DFC79F');
+      addPanel(4.2, 2.6, [5.5, 3.2, 7.0], '#A8BBE0');
+
+      const floorBounce = new T.Mesh(
+        new T.PlaneGeometry(16, 16),
+        new T.MeshBasicMaterial({ color: '#0C1634', side: T.DoubleSide })
+      );
+      floorBounce.position.set(0, -6.5, 0);
+      floorBounce.rotation.x = -Math.PI / 2;
+      envScene.add(floorBounce);
+
+      const rt = pmrem.fromScene(envScene, 0.035);
+      pmrem.dispose && pmrem.dispose();
+      return rt.texture;
+    } catch (_) {
+      return null;
+    }
+  };
+
+  function gradeBaseColorTexture(T, img, maxAniso) {
+    const fallbackTex = new T.CanvasTexture(img);
+    fallbackTex.anisotropy = maxAniso;
+    if (T.SRGBColorSpace) fallbackTex.colorSpace = T.SRGBColorSpace;
+    fallbackTex.needsUpdate = true;
+
+    try {
+      const cw = img.naturalWidth || img.width || 1024;
+      const ch = img.naturalHeight || img.height || 1024;
+      const c = document.createElement('canvas');
+      c.width = cw;
+      c.height = ch;
+      const ctx = c.getContext('2d');
+      ctx.drawImage(img, 0, 0, cw, ch);
+      const imgData = ctx.getImageData(0, 0, cw, ch);
+      const d = imgData.data;
+      for (let i = 0; i < d.length; i += 4) {
+        const lum = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+        if (lum < 150) {
+          const t = lum / 150;
+          const curved = Math.pow(t, 1.55);
+          d[i]     = Math.round(curved * 78);
+          d[i + 1] = Math.round(curved * 84);
+          d[i + 2] = Math.round(curved * 102);
+        } else {
+          const hi = Math.min(1, (lum - 150) / 55);
+          d[i]     = Math.round(78 + (238 - 78) * hi);
+          d[i + 1] = Math.round(84 + (243 - 84) * hi);
+          d[i + 2] = Math.round(102 + (252 - 102) * hi);
+        }
+      }
+      ctx.putImageData(imgData, 0, 0);
+      const graded = new T.CanvasTexture(c);
+      graded.anisotropy = maxAniso;
+      if (T.SRGBColorSpace) graded.colorSpace = T.SRGBColorSpace;
+      graded.needsUpdate = true;
+      return graded;
+    } catch (_) {
+      return fallbackTex;
+    }
+  }
+
   window.PEY_BUILD_CAMERA_RIG = function (T, renderer, onTexturesReady) {
     const asset = window.PEY_CAMERA_ASSET;
     if (!asset || !T) return null;
 
     const maxAniso = renderer && renderer.capabilities ? Math.min(8, renderer.capabilities.getMaxAnisotropy()) : 4;
 
-    const pbrMat = new T.MeshStandardMaterial({
-      color: '#1e2128',
-      roughness: 0.48,
-      metalness: 0.35,
-      envMapIntensity: 1.38
+    const pbrMat = new T.MeshPhysicalMaterial({
+      color: '#141926',
+      roughness: 0.44,
+      metalness: 0.45,
+      clearcoat: 0.22,
+      clearcoatRoughness: 0.34,
+      envMapIntensity: 1.05
     });
 
     const lensGlassMat = new T.MeshPhysicalMaterial({
-      color: '#0e2244',
-      roughness: 0.03,
-      metalness: 0.10,
+      color: '#09152c',
+      roughness: 0.02,
+      metalness: 0.12,
       clearcoat: 1.0,
-      clearcoatRoughness: 0.03,
-      iridescence: 0.95,
-      iridescenceIOR: 1.46,
+      clearcoatRoughness: 0.02,
+      iridescence: 1.0,
+      iridescenceIOR: 1.48,
       transparent: true,
-      opacity: 0.72,
+      opacity: 0.74,
       side: T.DoubleSide,
-      envMapIntensity: 1.8
+      envMapIntensity: 1.65
     });
 
     const satinTitaniumMat = new T.MeshStandardMaterial({
@@ -221,9 +302,9 @@ window.PEY_CAMERA_ASSET = {"meta":{"lensAxis":[0.26360399999999995,0.07665,0],"h
       envMapIntensity: 1.35
     });
     const anodizedBlackMat = new T.MeshStandardMaterial({
-      color: '#161a23',
-      roughness: 0.36,
-      metalness: 0.80,
+      color: '#101521',
+      roughness: 0.30,
+      metalness: 0.85,
       envMapIntensity: 1.15
     });
     const champagneGoldMat = new T.MeshStandardMaterial({
@@ -241,26 +322,30 @@ window.PEY_CAMERA_ASSET = {"meta":{"lensAxis":[0.26360399999999995,0.07665,0],"h
         if (!dataUrl) { remaining--; return; }
         const img = new Image();
         img.onload = () => {
-          const tex = new T.CanvasTexture(img);
-          tex.anisotropy = maxAniso;
-          if (isSRGB && T.SRGBColorSpace) tex.colorSpace = T.SRGBColorSpace;
-          tex.needsUpdate = true;
-          loaded[key] = tex;
+          if (key === 'baseColor') {
+            loaded.baseColor = gradeBaseColorTexture(T, img, maxAniso);
+          } else {
+            const tex = new T.CanvasTexture(img);
+            tex.anisotropy = maxAniso;
+            if (isSRGB && T.SRGBColorSpace) tex.colorSpace = T.SRGBColorSpace;
+            tex.needsUpdate = true;
+            loaded[key] = tex;
+          }
           remaining--;
           if (remaining <= 0) {
-            pbrMat.color.set('#ffffff');
+            pbrMat.color.set('#dce4f5');
             if (loaded.baseColor) pbrMat.map = loaded.baseColor;
             if (loaded.roughness) {
-              pbrMat.roughness = 1.0;
+              pbrMat.roughness = 0.86;
               pbrMat.roughnessMap = loaded.roughness;
             }
             if (loaded.metallic) {
-              pbrMat.metalness = 1.0;
+              pbrMat.metalness = 0.92;
               pbrMat.metalnessMap = loaded.metallic;
             }
             if (loaded.normal) {
               pbrMat.normalMap = loaded.normal;
-              pbrMat.normalScale = new T.Vector2(1.0, 1.0);
+              pbrMat.normalScale = new T.Vector2(0.56, 0.56);
             }
             pbrMat.needsUpdate = true;
             if (typeof onTexturesReady === 'function') onTexturesReady();
@@ -298,56 +383,62 @@ window.PEY_CAMERA_ASSET = {"meta":{"lensAxis":[0.26360399999999995,0.07665,0],"h
       });
     }
 
-    // 3. Hot-Shoe Speedlite Köprüsü & Ön "PEY MEDYA" Plakası (Lens üstü, tamamen engelsiz)
+    // 3. Hot-Shoe Düşük Profilli Sinema Ünitesi & "PEY MEDYA" Plakası
     const lx = asset.meta.lensAxis[0];
     const ly = asset.meta.lensAxis[1];
 
     const speedliteGroup = new T.Group();
-    speedliteGroup.position.set(lx, 0.935, -0.26);
+    speedliteGroup.position.set(lx, 0.92, -0.24);
     cameraImpulseGroup.add(speedliteGroup);
 
-    const shoeFoot = new T.Mesh(new T.BoxGeometry(0.46, 0.07, 0.48), anodizedBlackMat);
-    shoeFoot.position.y = 0.035;
+    const shoeFoot = new T.Mesh(new T.BoxGeometry(0.44, 0.05, 0.44), anodizedBlackMat);
+    shoeFoot.position.y = 0.025;
     speedliteGroup.add(shoeFoot);
 
-    const lockWheel = new T.Mesh(new T.CylinderGeometry(0.24, 0.24, 0.05, 28), champagneGoldMat);
-    lockWheel.position.y = 0.085;
+    const lockWheel = new T.Mesh(new T.CylinderGeometry(0.20, 0.21, 0.035, 28), anodizedBlackMat);
+    lockWheel.position.y = 0.068;
     speedliteGroup.add(lockWheel);
 
-    const flashNeck = new T.Mesh(new T.RoundedBoxGeometry(0.90, 0.22, 0.54, 4, 0.05), anodizedBlackMat);
-    flashNeck.position.set(0, 0.16, 0.20);
-    speedliteGroup.add(flashNeck);
+    const lockWheelRing = new T.Mesh(new T.TorusGeometry(0.205, 0.008, 10, 32), champagneGoldMat);
+    lockWheelRing.rotation.x = Math.PI / 2;
+    lockWheelRing.position.y = 0.068;
+    speedliteGroup.add(lockWheelRing);
 
-    const badgeGroup = new T.Group();
-    badgeGroup.position.set(0, 0.16, 0.47);
-    badgeGroup.rotation.x = -0.06;
-    const badgeBacking = new T.Mesh(new T.BoxGeometry(0.86, 0.195, 0.042), anodizedBlackMat);
-    badgeGroup.add(badgeBacking);
-    const badgeTrim = new T.Mesh(new T.BoxGeometry(0.88, 0.205, 0.032), champagneGoldMat);
-    badgeGroup.add(badgeTrim);
-    const badgeFace = new T.Mesh(
-      new T.PlaneGeometry(0.83, 0.18),
-      new T.MeshBasicMaterial({ map: makeBadgeTex(T) })
-    );
-    badgeFace.position.z = 0.023;
-    badgeGroup.add(badgeFace);
-    speedliteGroup.add(badgeGroup);
-
-    const flashHead = new T.Mesh(new T.RoundedBoxGeometry(0.94, 0.34, 0.56, 5, 0.07), anodizedBlackMat);
-    flashHead.position.set(0, 0.43, 0.12);
+    const flashHead = new T.Mesh(new T.RoundedBoxGeometry(0.84, 0.24, 0.50, 5, 0.055), anodizedBlackMat);
+    flashHead.position.set(0, 0.25, 0.14);
     flashHead.castShadow = true;
     speedliteGroup.add(flashHead);
 
     const xenonMat = new T.MeshStandardMaterial({
       map: makeFresnelTex(T),
       emissive: '#ffffff',
-      emissiveIntensity: 0.14,
-      roughness: 0.24,
-      metalness: 0.16
+      emissiveIntensity: 0.03,
+      roughness: 0.16,
+      metalness: 0.25
     });
-    const xenonGlass = new T.Mesh(new T.PlaneGeometry(0.76, 0.22), xenonMat);
-    xenonGlass.position.set(0, 0.43, 0.402);
+    const xenonGlass = new T.Mesh(new T.PlaneGeometry(0.68, 0.13), xenonMat);
+    xenonGlass.position.set(0, 0.28, 0.394);
     speedliteGroup.add(xenonGlass);
+
+    const badgeTex = makeBadgeTex(T);
+    const badgeGroup = new T.Group();
+    badgeGroup.position.set(0, 0.115, 0.405);
+    const badgeBacking = new T.Mesh(new T.BoxGeometry(0.74, 0.125, 0.024), anodizedBlackMat);
+    badgeGroup.add(badgeBacking);
+    const badgeFace = new T.Mesh(
+      new T.PlaneGeometry(0.70, 0.11),
+      new T.MeshStandardMaterial({
+        map: badgeTex,
+        roughness: 0.34,
+        metalness: 0.65,
+        emissive: '#ffffff',
+        emissiveMap: badgeTex,
+        emissiveIntensity: 0.18
+      })
+    );
+    badgeFace.position.z = 0.014;
+    badgeGroup.add(badgeFace);
+    speedliteGroup.add(badgeGroup);
 
     const flashHaloMat = new T.MeshBasicMaterial({
       map: makeSoftGlowTex(T),
@@ -357,7 +448,7 @@ window.PEY_CAMERA_ASSET = {"meta":{"lensAxis":[0.26360399999999995,0.07665,0],"h
       depthWrite: false
     });
     const flashHalo = new T.Mesh(new T.PlaneGeometry(3.2, 2.2), flashHaloMat);
-    flashHalo.position.set(0, 0.43, 0.46);
+    flashHalo.position.set(0, 0.28, 0.45);
     speedliteGroup.add(flashHalo);
 
     // 5. Gerçek 3D Modelin Ayrışabilen Objektif Bileşenleri (Optik Eksen Merkezli)
@@ -378,15 +469,15 @@ window.PEY_CAMERA_ASSET = {"meta":{"lensAxis":[0.26360399999999995,0.07665,0],"h
     });
     lensAxisGroup.add(lensGlass);
 
-    // İç Derinlik Kaplama Merceği (lensGlass arkasında zengin yansıma derinliği sağlar)
+    // İç Derinlik Kaplama Merceği & Optik Baffle Halkası
     const deepCoatGlass = new T.Mesh(
       new T.SphereGeometry(0.56, 36, 16, 0, Math.PI * 2, 0, Math.PI * 0.16),
       new T.MeshPhysicalMaterial({
-        color: '#103b2a',
-        roughness: 0.04,
+        color: '#071226',
+        roughness: 0.03,
         metalness: 0.12,
         clearcoat: 1.0,
-        iridescence: 0.9,
+        iridescence: 0.95,
         iridescenceIOR: 1.5,
         side: T.DoubleSide
       })
@@ -394,6 +485,13 @@ window.PEY_CAMERA_ASSET = {"meta":{"lensAxis":[0.26360399999999995,0.07665,0],"h
     deepCoatGlass.rotation.x = Math.PI / 2;
     deepCoatGlass.position.z = 1.24;
     lensAxisGroup.add(deepCoatGlass);
+
+    const baffleRing = new T.Mesh(
+      new T.TorusGeometry(0.50, 0.045, 12, 42),
+      new T.MeshStandardMaterial({ color: '#05070e', roughness: 0.42, metalness: 0.72 })
+    );
+    baffleRing.position.z = 1.26;
+    lensAxisGroup.add(baffleRing);
 
     // Bölüm 2 Optik Ayrışma İçin İç Mekanik Elemanlar (explodeT=0 iken tamamen gizlidir)
     const sensorGroup = new T.Group();
@@ -512,7 +610,7 @@ window.PEY_CAMERA_ASSET = {"meta":{"lensAxis":[0.26360399999999995,0.07665,0],"h
     }
 
     function setFlashVisual(flashEnv, nowSec) {
-      xenonMat.emissiveIntensity = 0.14 + flashEnv * 18.0;
+      xenonMat.emissiveIntensity = 0.03 + flashEnv * 16.0;
       flashHaloMat.opacity = flashEnv * 0.85;
       flashHalo.scale.setScalar(0.85 + (1 - flashEnv) * 0.55);
       tallyLed.material.emissiveIntensity = 0.75 + Math.sin(nowSec * 4.5) * 0.25;
@@ -531,4 +629,3 @@ window.PEY_CAMERA_ASSET = {"meta":{"lensAxis":[0.26360399999999995,0.07665,0],"h
     };
   };
 })();
-

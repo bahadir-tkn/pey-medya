@@ -312,8 +312,8 @@ async function run() {
     })()`);
     if (!framesOk) errors.push('Desktop Index missing PEY_STUDIO_FRAMES keys');
 
-    await setAndVerify('Desktop Beat1 Intro', 0.00, 350, '01-beat1-intro.png', -2);
-    const ch1 = await setAndVerify('Desktop Ch1 Settled', 0.02, 2300, '02-beat2-ch1.png', 0);
+    await setAndVerify('Desktop Beat1 Intro', 0.00, 200, '01-beat1-intro.png', -2);
+    const ch1 = await setAndVerify('Desktop Ch1 Settled', 0.02, 1800, '02-beat2-ch1.png', 0);
     await setAndVerify('Desktop Corridor 0->1', 0.185, 2300, '03-corridor-0to1.png', -2);
     const ch2 = await setAndVerify('Desktop Ch2 Production', 0.30, 2300, '04-ch2-optics.png', 1);
     await setAndVerify('Desktop Corridor 1->2', 0.415, 2300, '05-corridor-1to2.png', -2);
@@ -430,6 +430,14 @@ async function run() {
       await captureFullScreenshot(outFile, snap);
     };
     await verifySubpage('hizmetler.html', '12-hizmetler.png', 'Desktop Hizmetler');
+    const hz01HeadingOp = await evalJS(`(() => {
+      const h = document.querySelector('#produksiyon h2');
+      if (!h) return 0;
+      const lines = Array.from(h.querySelectorAll('.split-line'));
+      if (lines.length) return Math.min(...lines.map((l) => parseFloat(getComputedStyle(l).opacity || '0')));
+      return parseFloat(getComputedStyle(h).opacity || '0');
+    })()`);
+    if (hz01HeadingOp < 0.99) errors.push(`Hizmetler #produksiyon h2 .split-line opacity expected >=0.99 on load, got ${hz01HeadingOp}`);
     await verifySubpage('referanslar.html', '13-referanslar.png', 'Desktop Referanslar');
 
     // Referanslar.html arşiv filtresi testi
@@ -445,16 +453,22 @@ async function run() {
 
     await verifySubpage('iletisim.html', '14-iletisim.png', 'Desktop İletişim');
 
-    // İletişim formu gönderim testi
-    const formDone = await evalJS(`(() => {
+    // İletişim formu gönderim + donePreview + no tilt kontrolü
+    const formCheck = await evalJS(`(() => {
+      const box = document.querySelector('#contactForm.form-box');
+      const tiltVal = box ? box.style.transform : '';
       document.getElementById('fName').value = 'Test Kullanıcı';
       document.getElementById('fContact').value = 'test@peymedya.com';
       document.getElementById('fMsg').value = 'Yeni proje talebi hakkında görüşmek istiyoruz.';
       document.getElementById('contactForm')?.dispatchEvent(new Event('submit', { cancelable: true, bubbles: true }));
-      return document.getElementById('contactForm')?.classList.contains('is-done');
+      const isDone = document.getElementById('contactForm')?.classList.contains('is-done');
+      const preview = document.getElementById('donePreview')?.textContent || '';
+      return { isDone, previewHasUser: preview.includes('Test Kullanıcı'), tiltVal };
     })()`);
-    if (!formDone) errors.push('Iletisim form did not transition to .is-done on valid submit');
-    console.log(`[İletişim Form] submitted is-done=${formDone}`);
+    if (!formCheck || !formCheck.isDone) errors.push('Iletisim form did not transition to .is-done on valid submit');
+    if (!formCheck || !formCheck.previewHasUser) errors.push('Iletisim form #donePreview missing submitted summary');
+    if (formCheck && formCheck.tiltVal) errors.push(`Iletisim .form-box expected no inline tilt transform, got "${formCheck.tiltVal}"`);
+    console.log(`[İletişim Form] submitted is-done=${formCheck?.isDone} previewOK=${formCheck?.previewHasUser}`);
 
     // ==================== 5. MOBILE SUBPAGE (hizmetler.html 390x844) ====================
     await send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 2, mobile: true });

@@ -196,12 +196,14 @@
       if (Math.abs(dx) > 6) { moved = true; strip.classList.add('is-dragging'); }
       if (moved) strip.scrollLeft = startL - dx;
     });
-    strip.addEventListener('pointerup', () => {
+    const releaseDrag = () => {
       if (down) {
         down = false;
         setTimeout(() => strip.classList.remove('is-dragging'), 40);
       }
-    });
+    };
+    strip.addEventListener('pointerup', releaseDrag);
+    strip.addEventListener('pointercancel', releaseDrag);
     strip.addEventListener('click', (e) => {
       if (moved) { e.preventDefault(); e.stopPropagation(); moved = false; }
     }, true);
@@ -381,6 +383,7 @@
     const instaBtn = $('#bbInsta');
     const chosen = new Set();
     let goal = '';
+    let currentSendMsg = 'Merhaba Pey Medya, markamız için 360° dijital ajans hizmetleriniz hakkında bilgi almak istiyorum.';
 
     function render(animate) {
       const sv = Array.from(chosen);
@@ -395,11 +398,16 @@
           );
         }
       }
-      const msg = sv.length
+      const displayMsg = sv.length
         ? `Merhaba Pey Medya, ${goal ? goal.toLocaleLowerCase('tr') + ' hedefiyle ' : ''}${trJoin(sv)} konusunda destek almak istiyorum. Detayları görüşebilir miyiz?`
         : 'Hizmet alanlarını ve hedefinizi seçtiğinizde proje mesajınız burada otomatik hazırlanır.';
+      currentSendMsg = sv.length
+        ? displayMsg
+        : (goal
+            ? `Merhaba Pey Medya, ${goal.toLocaleLowerCase('tr')} hedefiyle markamız için dijital ajans desteği almak istiyoruz.`
+            : 'Merhaba Pey Medya, markamız için 360° dijital ajans hizmetleriniz hakkında bilgi almak istiyorum.');
       if (outText) {
-        outText.textContent = msg;
+        outText.textContent = displayMsg;
         if (animate && !REDUCE && window.gsap) {
           window.gsap.fromTo(outText,
             { opacity: 0.45, y: 4 },
@@ -412,7 +420,7 @@
       if (sv.length) q.set('hizmet', sv.join('|'));
       if (goal) q.set('hedef', goal);
       if (formBtn) formBtn.href = 'iletisim.html' + (q.toString() ? '?' + q.toString() : '');
-      if (mailBtn) mailBtn.href = `mailto:${MAIL_TO}?subject=${encodeURIComponent('Pey Medya — Proje Talebi')}&body=${encodeURIComponent(msg)}`;
+      if (mailBtn) mailBtn.href = `mailto:${MAIL_TO}?subject=${encodeURIComponent('Pey Medya — Proje Talebi')}&body=${encodeURIComponent(currentSendMsg)}`;
     }
 
     $$('.chip', svcWrap).forEach((c) => c.addEventListener('click', () => {
@@ -434,12 +442,13 @@
     }));
 
     if (instaBtn) {
+      let copyTimer = 0;
+      const origHtml = instaBtn.innerHTML;
       instaBtn.addEventListener('click', async () => {
-        const msg = outText ? outText.textContent : '';
-        try { await navigator.clipboard.writeText(msg); } catch (_) {}
-        const prev = instaBtn.innerHTML;
+        try { await navigator.clipboard.writeText(currentSendMsg); } catch (_) {}
+        clearTimeout(copyTimer);
         instaBtn.textContent = 'Mesaj Kopyalandı — Instagram Açılıyor';
-        setTimeout(() => { instaBtn.innerHTML = prev; }, 2200);
+        copyTimer = setTimeout(() => { instaBtn.innerHTML = origHtml; }, 2200);
         window.open(INSTA_URL, '_blank', 'noopener');
       });
     }
@@ -507,14 +516,24 @@
         '', `Mesaj: ${msg}`
       ].filter((x) => x !== null).join('\n');
 
+      const previewEl = $('#donePreview');
+      if (previewEl) previewEl.textContent = body;
+
       const mailBtn = $('#doneMail');
       if (mailBtn) mailBtn.href = `mailto:${MAIL_TO}?subject=${encodeURIComponent('Proje Talebi — ' + name)}&body=${encodeURIComponent(body)}`;
 
       const instaBtn = $('#doneInsta');
       if (instaBtn) {
+        if (!instaBtn.dataset.origHtml) instaBtn.dataset.origHtml = instaBtn.innerHTML;
+        clearTimeout(Number(instaBtn.dataset.copyTimer || 0));
+        instaBtn.innerHTML = instaBtn.dataset.origHtml;
         instaBtn.onclick = async () => {
           try { await navigator.clipboard.writeText(body); } catch (_) {}
           instaBtn.textContent = 'Mesaj Kopyalandı — Instagram Açılıyor';
+          const tid = setTimeout(() => {
+            if (instaBtn.dataset.origHtml) instaBtn.innerHTML = instaBtn.dataset.origHtml;
+          }, 2200);
+          instaBtn.dataset.copyTimer = String(tid);
           window.open(INSTA_URL, '_blank', 'noopener');
         };
       }

@@ -78,41 +78,35 @@
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.setClearColor(0x000000, 0);
     if (T.ACESFilmicToneMapping) renderer.toneMapping = T.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.24;
+    renderer.toneMappingExposure = 1.08;
 
     const scene = new T.Scene();
 
-    if (T.PMREMGenerator && T.RoomEnvironment) {
-      try {
-        const pmrem = new T.PMREMGenerator(renderer);
-        const env = new T.RoomEnvironment();
-        const rt = pmrem.fromScene(env, 0.04);
-        scene.environment = rt.texture;
-        env.dispose && env.dispose();
-        pmrem.dispose && pmrem.dispose();
-      } catch (_) {}
+    if (typeof window.PEY_CREATE_STUDIO_ENV === 'function') {
+      const studioEnv = window.PEY_CREATE_STUDIO_ENV(T, renderer);
+      if (studioEnv) scene.environment = studioEnv;
     }
 
     const cam = new T.PerspectiveCamera(32, 1, 0.1, 40);
     cam.position.set(0, 0, 8.2);
 
-    // Obsidian Sinema Stüdyo 3 Nokta + Rim + Saç Işıkları
-    scene.add(new T.AmbientLight('#C8D6F8', 0.95));
-    scene.add(new T.HemisphereLight('#DCE8FF', '#090F22', 1.15));
+    // Kalibre Obsidian Sinema Stüdyo 3 Nokta + Rim + Saç Işıkları
+    scene.add(new T.AmbientLight('#9CB2E4', 0.22));
+    scene.add(new T.HemisphereLight('#B8CCF8', '#050814', 0.34));
 
-    const key = new T.DirectionalLight('#FFF5E4', 3.4);
+    const key = new T.DirectionalLight('#FFF4E2', 2.45);
     key.position.set(4.8, 6.0, 5.8);
     scene.add(key);
 
-    const rim = new T.DirectionalLight('#3C6BFF', 4.2);
+    const rim = new T.DirectionalLight('#3B6BFF', 3.8);
     rim.position.set(-5.2, 2.8, -2.6);
     scene.add(rim);
 
-    const hair = new T.DirectionalLight('#F0D9AA', 2.6);
+    const hair = new T.DirectionalLight('#EED5A4', 2.0);
     hair.position.set(1.4, 5.0, 2.2);
     scene.add(hair);
 
-    const fill = new T.DirectionalLight('#9EB8FF', 1.45);
+    const fill = new T.DirectionalLight('#6F8FE0', 0.52);
     fill.position.set(-4.6, 1.4, 4.8);
     scene.add(fill);
 
@@ -136,10 +130,10 @@
 
     const beamTex = createBeamConeTexture();
     const beamLayerSpecs = [
-      { r: 2.05, h: 6.2, color: '#6E9BFF', baseOp: 0.036 },
-      { r: 1.52, h: 5.9, color: '#8BB0FF', baseOp: 0.052 },
-      { r: 1.05, h: 5.5, color: '#B5CEFF', baseOp: 0.082 },
-      { r: 0.60, h: 5.0, color: '#E4EEFF', baseOp: 0.130 }
+      { r: 2.05, h: 6.2, color: '#6E9BFF', baseOp: 0.024 },
+      { r: 1.52, h: 5.9, color: '#8BB0FF', baseOp: 0.040 },
+      { r: 1.05, h: 5.5, color: '#B5CEFF', baseOp: 0.068 },
+      { r: 0.60, h: 5.0, color: '#E4EEFF', baseOp: 0.112 }
     ];
     const beamLayers = beamLayerSpecs.map((spec) => {
       const mat = new T.MeshBasicMaterial({
@@ -185,8 +179,8 @@
     lensFlareGlow.position.z = 1.55;
     beamGroup.add(lensFlareGlow);
 
-    // 60 adet süzülen ışık tozu partikülü
-    const DUST_COUNT = 60;
+    // 38 adet rafine ışık tozu partikülü
+    const DUST_COUNT = 38;
     const dustBasePos = new Float32Array(DUST_COUNT * 3);
     const dustLivePos = new Float32Array(DUST_COUNT * 3);
     const dustPhases = new Float32Array(DUST_COUNT);
@@ -211,10 +205,10 @@
     dustGeo.setAttribute('position', dustAttr);
     const dustMat = new T.PointsMaterial({
       map: createSoftRadialTexture(232, 240, 255),
-      size: 0.08,
+      size: 0.068,
       color: '#E8F0FF',
       transparent: true,
-      opacity: 0.52,
+      opacity: 0.44,
       blending: T.AdditiveBlending,
       depthWrite: false
     });
@@ -277,6 +271,20 @@
 
     const raycaster = new T.Raycaster();
     const ndc = new T.Vector2();
+    canvas.addEventListener('pointermove', (e) => {
+      if (isMobile || e.pointerType === 'touch') return;
+      const r = canvas.getBoundingClientRect();
+      ndc.x = ((e.clientX - r.left) / r.width) * 2 - 1;
+      ndc.y = -(((e.clientY - r.top) / r.height) * 2 - 1);
+      raycaster.setFromCamera(ndc, cam);
+      const hit = raycaster.intersectObject(camRoot, true).length > 0;
+      canvas.dataset.camHover = hit ? '1' : '';
+      canvas.style.cursor = hit ? 'pointer' : 'default';
+    }, { passive: true });
+    canvas.addEventListener('pointerleave', () => {
+      canvas.dataset.camHover = '';
+      canvas.style.cursor = 'default';
+    }, { passive: true });
     canvas.addEventListener('click', (e) => {
       if (e.target && e.target.closest && e.target.closest('a, button')) return;
       const r = canvas.getBoundingClientRect();
@@ -378,6 +386,7 @@
       });
       flareStreakMat.opacity = clamp01(0.52 * mobScale * boostMul);
       flareGlowMat.opacity = clamp01(0.40 * mobScale * boostMul);
+      dustMat.opacity = isMobile ? 0 : 0.44;
       lensSpot.intensity = 34 * boostMul;
 
       if (!REDUCE) {
