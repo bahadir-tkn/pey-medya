@@ -128,6 +128,24 @@
     let lastScrollLeft = strip.scrollLeft;
     let velocityLean = 0;
     let rafHandle = 0;
+    let scrollTween = null;
+    let targetScrollLeft = strip.scrollLeft;
+    const scrollProxy = { x: strip.scrollLeft };
+
+    function stopScrollTween() {
+      if (scrollTween) {
+        scrollTween.kill();
+        scrollTween = null;
+      }
+    }
+
+    function getCardStep() {
+      if (cards.length >= 2) {
+        const diff = cards[1].offsetLeft - cards[0].offsetLeft;
+        if (diff > 0) return diff;
+      }
+      return (cards[0]?.offsetWidth || 295) + 20;
+    }
 
     function updateProgress() {
       if (!progFill) return;
@@ -185,16 +203,45 @@
       if (!rafHandle) rafHandle = requestAnimationFrame(stepDecay);
     }
 
+    function animateScrollTo(dest, duration) {
+      const maxScroll = Math.max(0, strip.scrollWidth - strip.clientWidth);
+      targetScrollLeft = Math.max(0, Math.min(maxScroll, dest));
+      if (REDUCE || !window.gsap) {
+        stopScrollTween();
+        strip.scrollLeft = targetScrollLeft;
+        updatePerspective();
+        return;
+      }
+      stopScrollTween();
+      scrollProxy.x = strip.scrollLeft;
+      scrollTween = window.gsap.to(scrollProxy, {
+        x: targetScrollLeft,
+        duration: typeof duration === 'number' ? duration : 0.65,
+        ease: 'power3.out',
+        onUpdate: () => {
+          strip.scrollLeft = scrollProxy.x;
+          kickPerspective();
+        },
+        onComplete: () => {
+          strip.scrollLeft = targetScrollLeft;
+          scrollTween = null;
+          kickPerspective();
+        }
+      });
+    }
+
     strip.addEventListener('scroll', kickPerspective, { passive: true });
     window.addEventListener('resize', updatePerspective, { passive: true });
     updatePerspective();
 
     strip.addEventListener('pointerdown', (e) => {
       if (e.pointerType !== 'mouse' || e.button !== 0) return;
+      stopScrollTween();
       down = true; moved = false;
       startX = e.clientX; startL = strip.scrollLeft;
       strip.setPointerCapture(e.pointerId);
     });
+    strip.addEventListener('touchstart', stopScrollTween, { passive: true });
     strip.addEventListener('pointermove', (e) => {
       if (!down) return;
       const dx = e.clientX - startX;
@@ -213,21 +260,19 @@
       if (moved) { e.preventDefault(); e.stopPropagation(); moved = false; }
     }, true);
 
-    const stepBy = (delta) => {
-      const maxScroll = Math.max(0, strip.scrollWidth - strip.clientWidth);
-      const dest = Math.max(0, Math.min(maxScroll, strip.scrollLeft + delta));
-      if (!REDUCE && window.gsap) {
-        window.gsap.to(strip, { scrollLeft: dest, duration: 0.55, ease: 'power3.out' });
-      } else {
-        strip.scrollBy({ left: delta, behavior: REDUCE ? 'auto' : 'smooth' });
-      }
+    const stepBy = (dir) => {
+      const base = (scrollTween && scrollTween.isActive()) ? targetScrollLeft : strip.scrollLeft;
+      animateScrollTo(base + dir * getCardStep(), 0.65);
     };
-    if (prevBtn) prevBtn.addEventListener('click', () => stepBy(-340));
-    if (nextBtn) nextBtn.addEventListener('click', () => stepBy(340));
+    if (prevBtn) prevBtn.addEventListener('click', () => stepBy(-1));
+    if (nextBtn) nextBtn.addEventListener('click', () => stepBy(1));
     strip.addEventListener('wheel', (e) => {
       if (e.shiftKey && e.deltaY !== 0) {
         e.preventDefault();
-        strip.scrollLeft += e.deltaY;
+        const base = (scrollTween && scrollTween.isActive()) ? targetScrollLeft : strip.scrollLeft;
+        animateScrollTo(base + e.deltaY, 0.35);
+      } else if (Math.abs(e.deltaX) > 0) {
+        stopScrollTween();
       }
     }, { passive: false });
   }

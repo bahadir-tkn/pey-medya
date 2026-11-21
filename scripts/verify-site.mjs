@@ -441,6 +441,29 @@ async function run() {
     })()`);
     await new Promise((r) => setTimeout(r, 950));
     await captureFullScreenshot('09b-index-screening.png', null);
+    const filmCheck = await evalJS(`(async () => {
+      const strip = document.getElementById('filmstrip');
+      if (!strip) return null;
+      strip.scrollLeft = 0;
+      await new Promise((r) => setTimeout(r, 60));
+      const samples = [Math.round(strip.scrollLeft)];
+      document.getElementById('filmNext')?.click();
+      await new Promise((r) => setTimeout(r, 100));
+      samples.push(Math.round(strip.scrollLeft));
+      await new Promise((r) => setTimeout(r, 120));
+      samples.push(Math.round(strip.scrollLeft));
+      await new Promise((r) => setTimeout(r, 560));
+      samples.push(Math.round(strip.scrollLeft));
+      document.getElementById('filmPrev')?.click();
+      await new Promise((r) => setTimeout(r, 780));
+      const backLeft = Math.round(strip.scrollLeft);
+      return { samples, backLeft };
+    })()`);
+    if (!filmCheck || !(filmCheck.samples[1] > 10 && filmCheck.samples[1] < filmCheck.samples[3] - 20 && filmCheck.samples[3] > 200 && filmCheck.backLeft <= 2)) {
+      errors.push(`Filmstrip smooth scroll transition check failed: ${JSON.stringify(filmCheck)}`);
+    } else {
+      console.log(`[Filmstrip Smooth] next=${JSON.stringify(filmCheck.samples)} prevBack=${filmCheck.backLeft}`);
+    }
     await evalJS(`(() => {
       if (window.PEY_SCROLL_TO) window.PEY_SCROLL_TO('#planlayici', { immediate: true, offset: -72 });
       if (window.ScrollTrigger) window.ScrollTrigger.update();

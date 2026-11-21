@@ -1081,15 +1081,13 @@ html.js-motion .eyebrow.is-drawn::before { transform: scaleX(1); }
   gap: 20px;
   overflow-x: auto;
   padding: 18px var(--pad) 28px;
-  scroll-snap-type: x proximity;
   scrollbar-width: none;
   cursor: grab;
 }
 .filmstrip::-webkit-scrollbar { display: none; }
-.filmstrip.is-dragging { cursor: grabbing; scroll-snap-type: none; }
+.filmstrip.is-dragging { cursor: grabbing; }
 .film-card {
   flex: 0 0 clamp(240px, 23vw, 295px);
-  scroll-snap-align: center;
   border-radius: var(--radius);
   overflow: hidden;
   background: rgba(14, 22, 46, 0.84);
