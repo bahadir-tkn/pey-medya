@@ -28,16 +28,13 @@
   const wallKicker = document.getElementById('wallKicker');
   const wallHeadline = document.getElementById('wallHeadline');
   const wallSub = document.getElementById('wallSub');
-  const flashBtn = document.getElementById('triggerFlashBtn');
   const skipBtn = document.getElementById('skipStudioBtn');
   const prevBtn = document.getElementById('prevChapterBtn');
   const nextBtn = document.getElementById('nextChapterBtn');
-  const hudCounter = document.getElementById('hudCounter');
   const trackFill = document.getElementById('hudTrackFill');
   const hudDots = Array.from(document.querySelectorAll('[data-ch-jump]'));
   const panels = Array.from(document.querySelectorAll('[data-ch-panel]'));
   const panelBoxes = panels.map((p) => p.querySelector('.chapter-box'));
-  const scrollHint = document.getElementById('scrollHint');
   const takeToast = document.getElementById('takeToast');
 
   const CHAPTERS = [
@@ -781,9 +778,9 @@
         } else {
           setSlogan(sloganIdx);
         }
-        showTakeToast(`KADRAJ 0${sloganIdx + 1} / 03 · ODAK KİLİTLENDİ`);
+        showTakeToast(`KADRAJ 0${sloganIdx + 1} / 03`);
       } else {
-        showTakeToast(`SAHNE 0${activeChapter + 1} · ODAK YENİLENDİ · #${String(takeCount).padStart(2, '0')}`);
+        showTakeToast('ODAK KİLİTLENDİ');
       }
     }
     if (flashVeil && !REDUCE) {
@@ -800,17 +797,16 @@
   }
 
   function skipToContent() {
-    const refSec = document.getElementById('referanslar');
-    if (!refSec) return;
+    const targetSec = document.getElementById('hizmetler-ozet') || document.getElementById('referanslar');
+    if (!targetSec) return;
     if (typeof window.PEY_SCROLL_TO === 'function') {
-      window.PEY_SCROLL_TO(refSec, { offset: -72, duration: 1.05 });
+      window.PEY_SCROLL_TO(targetSec, { offset: -72, duration: 1.05 });
     } else {
-      refSec.scrollIntoView({ behavior: REDUCE ? 'auto' : 'smooth' });
+      targetSec.scrollIntoView({ behavior: REDUCE ? 'auto' : 'smooth' });
     }
   }
 
   if (REDUCE) revealStageUI();
-  if (flashBtn) flashBtn.addEventListener('click', () => fireFlash(true));
   if (skipBtn) skipBtn.addEventListener('click', skipToContent);
   if (flashVeil) {
     flashVeil.addEventListener('animationend', () => flashVeil.classList.remove('is-flashing'));
@@ -860,12 +856,12 @@
   if (nextBtn) nextBtn.addEventListener('click', () => {
     if (activeChapter < CHAPTERS.length - 1) jumpToChapter(activeChapter + 1);
     else {
-      const refSec = document.getElementById('referanslar');
-      if (refSec) {
+      const targetSec = document.getElementById('hizmetler-ozet') || document.getElementById('referanslar');
+      if (targetSec) {
         if (typeof window.PEY_SCROLL_TO === 'function') {
-          window.PEY_SCROLL_TO(refSec, { offset: -72, duration: 1.1 });
+          window.PEY_SCROLL_TO(targetSec, { offset: -72, duration: 1.1 });
         } else {
-          refSec.scrollIntoView({ behavior: REDUCE ? 'auto' : 'smooth' });
+          targetSec.scrollIntoView({ behavior: REDUCE ? 'auto' : 'smooth' });
         }
       }
     }
@@ -953,10 +949,6 @@
 
     if (ch !== lastHudCh) {
       lastHudCh = ch;
-      if (hudCounter) hudCounter.innerHTML = `0${ch + 1}<span>/ 05</span>`;
-      if (window.PEY_MOTION && window.PEY_MOTION.setChapterMeta) {
-        window.PEY_MOTION.setChapterMeta(ch);
-      }
       hudDots.forEach((dot, i) => {
         const active = i === ch;
         dot.classList.toggle('is-active', active);
@@ -972,14 +964,9 @@
         if (ch < CHAPTERS.length - 1) {
           nextBtn.innerHTML = `<span><b>${CHAPTERS[ch + 1].name}</b> <em>Sonraki</em></span><svg class="ico"><use href="#i-right"/></svg>`;
         } else {
-          nextBtn.innerHTML = `<span><b>Referanslar</b> <em>Keşfet</em></span><svg class="ico"><use href="#i-arrow"/></svg>`;
+          nextBtn.innerHTML = `<span><b>Hizmetler</b> <em>Keşfet</em></span><svg class="ico"><use href="#i-arrow"/></svg>`;
         }
       }
-    }
-
-    if (scrollHint) {
-      const hideHint = p > 0.03 || !sticky.classList.contains('is-revealed');
-      scrollHint.classList.toggle('is-hidden', hideHint);
     }
 
     panels.forEach((panel, i) => {

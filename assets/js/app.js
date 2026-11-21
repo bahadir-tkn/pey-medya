@@ -280,14 +280,6 @@
      -------------------------------------------------------------------------- */
   function initLightbox() {
     if (!$('[data-lb]')) return;
-    $$('.ref-card .ref-media').forEach((media) => {
-      if (!media.querySelector('.ref-hover-cta')) {
-        const cta = document.createElement('span');
-        cta.className = 'ref-hover-cta';
-        cta.innerHTML = 'İncele <svg class="ico"><use href="#i-expand"/></svg>';
-        media.appendChild(cta);
-      }
-    });
 
     const lb = document.createElement('div');
     lb.className = 'lb';
@@ -301,7 +293,7 @@
       <button type="button" class="lb-btn lb-next" aria-label="Sonraki"><svg class="ico"><use href="#i-right"/></svg></button>
       <figure class="lb-fig">
         <div class="lb-corners"><img class="lb-img" alt=""></div>
-        <figcaption class="lb-cap"><b></b><span></span><a class="btn btn--cobalt btn--sm lb-cta" href="iletisim.html">Benzer Proje Başlat <svg class="ico"><use href="#i-arrow"/></svg></a><small class="lb-hint">← / → · ESC</small></figcaption>
+        <figcaption class="lb-cap"><b></b><span></span><a class="btn btn--cobalt btn--sm lb-cta" href="iletisim.html">Benzer Proje Başlat <svg class="ico"><use href="#i-arrow"/></svg></a></figcaption>
       </figure>
     `;
     document.body.appendChild(lb);
@@ -408,7 +400,6 @@
     const outList = $('#bbList');
     const outText = $('#bbText');
     const formBtn = $('#bbForm');
-    const copyBtn = $('#bbCopy');
     const mailBtn = $('#bbMail');
     const instaBtn = $('#bbInsta');
     const countEl = $('#bbCount');
@@ -482,16 +473,6 @@
         $$('.chip', svcWrap).forEach((c) => c.setAttribute('aria-pressed', 'false'));
         goals.forEach((g) => g.setAttribute('aria-pressed', 'false'));
         render(true);
-      });
-    }
-
-    if (copyBtn) {
-      let copyReset = 0;
-      copyBtn.addEventListener('click', async () => {
-        try { await navigator.clipboard.writeText(currentSendMsg); } catch (_) {}
-        clearTimeout(copyReset);
-        copyBtn.textContent = 'Kopyalandı ✓';
-        copyReset = setTimeout(() => { copyBtn.textContent = 'Metni Kopyala'; }, 2000);
       });
     }
 

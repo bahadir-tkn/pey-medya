@@ -362,23 +362,8 @@
   }
 
   /* --------------------------------------------------------------------------
-     4. VİZÖR TELEMETRİ & KÖŞE ÇERÇEVELERİ
+     4. VİZÖR KÖŞE ÇERÇEVELERİ
      -------------------------------------------------------------------------- */
-  const CHAPTER_META = [
-    'SAHNE 01 · VİZYON · 35MM',
-    'SAHNE 02 · PRODÜKSİYON · 50MM',
-    'SAHNE 03 · STRATEJİ · 85MM',
-    'SAHNE 04 · PEYDERPEY · 24MM',
-    'SAHNE 05 · 360° EKOSİSTEM'
-  ];
-
-  function setChapterMeta(chIdx) {
-    const metaEl = document.getElementById('vfMeta');
-    if (metaEl && CHAPTER_META[chIdx]) {
-      metaEl.textContent = CHAPTER_META[chIdx];
-    }
-  }
-
   function pulseViewfinder() {
     if (REDUCE || !gsap) return;
     const brackets = document.querySelectorAll('.vf-corners i');
@@ -387,55 +372,6 @@
       { scale: 1.24, borderColor: '#DFC79F' },
       { scale: 1, borderColor: 'rgba(223, 199, 159, 0.34)', duration: 0.55, ease: 'power3.out', clearProps: 'transform,borderColor' }
     );
-  }
-
-  function initViewfinderChrome() {
-    const tcEl = document.getElementById('vfTimecode');
-    const track = document.getElementById('scrollyTrack');
-    if (!tcEl || !track || REDUCE) return;
-
-    let frames = 0;
-    let inView = true;
-    let timer = 0;
-
-    function formatTC(totalFrames) {
-      const f = totalFrames % 24;
-      const totalSec = Math.floor(totalFrames / 24);
-      const s = totalSec % 60;
-      const m = Math.floor(totalSec / 60) % 60;
-      const h = Math.floor(totalSec / 3600) % 24;
-      const pad = (n) => String(n).padStart(2, '0');
-      return `${pad(h)}:${pad(m)}:${pad(s)}:${pad(f)}`;
-    }
-
-    function startTC() {
-      if (timer || !inView || document.hidden) return;
-      timer = setInterval(() => {
-        if (!inView || document.hidden) return;
-        frames = (frames + 1) % (24 * 3600);
-        tcEl.textContent = formatTC(frames);
-      }, 1000 / 12);
-    }
-
-    function stopTC() {
-      if (timer) {
-        clearInterval(timer);
-        timer = 0;
-      }
-    }
-
-    if ('IntersectionObserver' in window) {
-      new IntersectionObserver(([entry]) => {
-        inView = entry.isIntersecting;
-        if (inView) startTC();
-        else stopTC();
-      }, { threshold: 0.01 }).observe(track);
-    }
-    document.addEventListener('visibilitychange', () => {
-      if (document.hidden) stopTC();
-      else startTC();
-    });
-    startTC();
   }
 
   /* --------------------------------------------------------------------------
@@ -456,7 +392,6 @@
     if (subHero) {
       const ey = subHero.querySelector('.eyebrow');
       const lead = subHero.querySelector('.lead');
-      const tags = Array.from(subHero.querySelectorAll('.scope-tag'));
       if (ey) ey.classList.add('is-drawn');
       if (lead) {
         gsap.from(lead, {
@@ -467,17 +402,6 @@
           delay: 0.14,
           ease: 'power3.out',
           clearProps: 'transform,opacity,filter'
-        });
-      }
-      if (tags.length) {
-        gsap.from(tags, {
-          y: 12,
-          opacity: 0,
-          duration: 0.55,
-          stagger: 0.025,
-          delay: 0.22,
-          ease: 'power3.out',
-          clearProps: 'transform,opacity'
         });
       }
     }
@@ -717,50 +641,7 @@
   }
 
   /* --------------------------------------------------------------------------
-     7. KİNETİK STÜDYO MARQUEE ŞERİDİ (.studio-marquee)
-     -------------------------------------------------------------------------- */
-  function initStudioMarquee() {
-    const marquee = document.querySelector('.studio-marquee');
-    const track = marquee ? marquee.querySelector('.marquee-track') : null;
-    if (!marquee || !track || REDUCE || !gsap) return;
-
-    const tween = gsap.to(track, {
-      xPercent: -50,
-      duration: 34,
-      ease: 'none',
-      repeat: -1
-    });
-
-    if (ScrollTrigger) {
-      ScrollTrigger.create({
-        trigger: marquee,
-        start: 'top bottom',
-        end: 'bottom top',
-        onEnter: () => tween.play(),
-        onLeave: () => tween.pause(),
-        onEnterBack: () => tween.play(),
-        onLeaveBack: () => tween.pause()
-      });
-    }
-
-    if (lenis) {
-      let decayTween = null;
-      lenis.on('scroll', (e) => {
-        const vel = e && typeof e.velocity === 'number' ? e.velocity : scrollVelocity;
-        const boost = 1 + Math.min(2.5, Math.abs(vel) * 0.08);
-        tween.timeScale(boost);
-        if (decayTween) decayTween.kill();
-        decayTween = gsap.to(tween, {
-          timeScale: 1,
-          duration: 0.65,
-          ease: 'power2.out'
-        });
-      });
-    }
-  }
-
-  /* --------------------------------------------------------------------------
-     8. TÜRKÇE METRİK SAYAÇLARI (.ref-reach)
+     7. TÜRKÇE METRİK SAYAÇLARI (.ref-reach, .impact-val)
      -------------------------------------------------------------------------- */
   function initMetricCounters() {
     const els = Array.from(document.querySelectorAll('.ref-reach, .impact-val'));
@@ -971,43 +852,71 @@
   }
 
   /* --------------------------------------------------------------------------
-     12. ÖZEL VİZÖR İMLECİ (.vf-cursor)
+     11. ÖZEL VİZÖR İMLECİ (.vf-cursor & .vf-cursor-dot)
      -------------------------------------------------------------------------- */
   function initViewfinderCursor() {
     if (!FINE || REDUCE || !gsap) return;
+    document.documentElement.classList.add('has-vf-cursor');
 
     const cursor = document.createElement('div');
     cursor.className = 'vf-cursor';
     cursor.setAttribute('aria-hidden', 'true');
     cursor.innerHTML = '<div class="vf-cursor-ring"><i></i><i></i><i></i><i></i></div><span class="vf-cursor-label"></span>';
+
+    const dot = document.createElement('div');
+    dot.className = 'vf-cursor-dot';
+    dot.setAttribute('aria-hidden', 'true');
+
     document.body.appendChild(cursor);
+    document.body.appendChild(dot);
 
     const labelEl = cursor.querySelector('.vf-cursor-label');
-    gsap.set(cursor, { xPercent: -50, yPercent: -50, x: -120, y: -120 });
+    gsap.set([cursor, dot], { xPercent: -50, yPercent: -50, x: -120, y: -120 });
 
-    const qX = gsap.quickTo(cursor, 'x', { duration: 0.18, ease: 'power3.out' });
-    const qY = gsap.quickTo(cursor, 'y', { duration: 0.18, ease: 'power3.out' });
+    const qX = gsap.quickTo(cursor, 'x', { duration: 0.11, ease: 'power3.out' });
+    const qY = gsap.quickTo(cursor, 'y', { duration: 0.11, ease: 'power3.out' });
+    let lastX = -1;
+    let lastY = -1;
 
     function setState(mode, labelText) {
-      cursor.classList.toggle('is-hidden', mode === 'hidden');
-      cursor.classList.toggle('is-lock', mode === 'lock');
+      const hidden = mode === 'hidden';
+      const lock = mode === 'lock';
+      cursor.classList.toggle('is-hidden', hidden);
+      dot.classList.toggle('is-hidden', hidden);
+      cursor.classList.toggle('is-lock', lock);
+      dot.classList.toggle('is-lock', lock);
       cursor.classList.toggle('is-label', Boolean(labelText));
       if (labelEl) labelEl.textContent = labelText || '';
     }
 
-    window.addEventListener('pointermove', (e) => {
-      if (e.pointerType === 'touch') return;
-      cursor.classList.add('is-active');
-      qX(e.clientX);
-      qY(e.clientY);
+    function setActive(active) {
+      cursor.classList.toggle('is-active', active);
+      dot.classList.toggle('is-active', active);
+    }
 
-      const t = e.target;
+    function setDown(down) {
+      cursor.classList.toggle('is-down', down);
+      dot.classList.toggle('is-down', down);
+    }
+
+    function updateTarget(t) {
       if (!t || !t.closest) {
+        cursor.classList.remove('is-on-dark');
+        dot.classList.remove('is-on-dark');
         setState('', '');
         return;
       }
 
-      if (t.closest('input, textarea, select')) {
+      const onLightInsideDark = Boolean(t.closest(
+        '.nav .btn--dark, .scrolly-sticky .btn--dark, .section--cinema .btn--dark, .hud-dot.is-active'
+      ));
+      const onDark = !onLightInsideDark && Boolean(t.closest(
+        '.nav, .scrolly-sticky, .section--cinema, .subpage-hero, .footer, .lb, .impact-strip, .btn--dark, .btn--cobalt, .filter-pill.is-active, .chip[aria-pressed="true"], .subnav-inner a.is-active, .ref-badge'
+      ));
+      cursor.classList.toggle('is-on-dark', onDark);
+      dot.classList.toggle('is-on-dark', onDark);
+
+      if (t.closest('input, textarea, select, [contenteditable="true"]')) {
         setState('hidden', '');
       } else if (t.closest('[data-lb]')) {
         setState('lock', 'İNCELE');
@@ -1020,15 +929,55 @@
         }
       } else if (t.closest('#filmstrip')) {
         setState('lock', 'SÜRÜKLE');
-      } else if (t.closest('.btn, .nav-link, .chip, .filter-pill, .hud-dot, .hud-pill, .hud-nav-btn, .circle-arrow, .channel-card, .faq-q, .subnav-inner a')) {
+      } else if (t.closest('a[href], button, [role="button"], .btn, .nav-link, .chip, .filter-pill, .hud-dot, .hud-pill, .hud-nav-btn, .circle-arrow, .channel-card, .faq-q, .subnav-inner a, .discipline-card, .lb-btn')) {
         setState('lock', '');
       } else {
         setState('', '');
       }
+    }
+
+    window.addEventListener('pointermove', (e) => {
+      if (e.pointerType === 'touch') {
+        document.documentElement.classList.remove('has-vf-cursor');
+        setActive(false);
+        setDown(false);
+        return;
+      }
+
+      lastX = e.clientX;
+      lastY = e.clientY;
+      document.documentElement.classList.add('has-vf-cursor');
+      setActive(true);
+      gsap.set(dot, { x: lastX, y: lastY });
+      qX(lastX);
+      qY(lastY);
+      updateTarget(e.target);
     }, { passive: true });
 
+    window.addEventListener('scroll', () => {
+      if (!cursor.classList.contains('is-active') || lastX < 0 || lastY < 0) return;
+      updateTarget(document.elementFromPoint(lastX, lastY));
+    }, { passive: true });
+
+    window.addEventListener('pointerdown', (e) => {
+      if (e.pointerType === 'touch') {
+        document.documentElement.classList.remove('has-vf-cursor');
+        setActive(false);
+        return;
+      }
+      setDown(true);
+    }, { passive: true });
+
+    window.addEventListener('pointerup', () => setDown(false), { passive: true });
+    window.addEventListener('pointercancel', () => setDown(false), { passive: true });
+
     document.documentElement.addEventListener('pointerleave', () => {
-      cursor.classList.remove('is-active');
+      setActive(false);
+      setDown(false);
+    });
+    window.addEventListener('blur', () => {
+      setActive(false);
+      setDown(false);
     });
   }
 
@@ -1038,10 +987,8 @@
   function initAll() {
     initPreloader();
     initShutterTransitions();
-    initViewfinderChrome();
     initTypographyAndReveals();
     initImageRevealsAndParallax();
-    initStudioMarquee();
     initMetricCounters();
     initOpticalTilt();
     initMagnetics();
@@ -1067,7 +1014,6 @@
     refresh() {
       if (ScrollTrigger) ScrollTrigger.refresh();
     },
-    pulseViewfinder,
-    setChapterMeta
+    pulseViewfinder
   };
 })();

@@ -341,17 +341,46 @@ async function run() {
       if (res.st.setpieceActive !== expSet) errors.push(`Desktop ${nm} expected setpieceActive="${expSet}", got "${res.st.setpieceActive}"`);
     }
 
-    // Kare Çek butonu takeCount kontrolü
-    const takeCheck = await evalJS(`(() => {
-      const before = window.__PEY_DEBUG.getState().takeCount;
-      document.getElementById('triggerFlashBtn')?.click();
-      const after = window.__PEY_DEBUG.getState().takeCount;
-      return { before, after };
+    // Gereksiz buton/telemetri temizliği + 3D Kamera hover/tıklama takeCount & özel imleç kontrolü
+    const cleanupCheck = await evalJS(`(() => {
+      const removed = ['#triggerFlashBtn', '#scrollHint', '.studio-marquee', '.hud-brand-tag', '.hud-counter', '.panel-spec', '.ref-hover-cta']
+        .filter((sel) => Boolean(document.querySelector(sel)));
+      return {
+        removed,
+        hasVfClass: document.documentElement.classList.contains('has-vf-cursor'),
+        bodyCursor: getComputedStyle(document.body).cursor,
+        hasCursorEls: Boolean(document.querySelector('.vf-cursor') && document.querySelector('.vf-cursor-dot'))
+      };
     })()`);
-    if (!takeCheck || takeCheck.after !== takeCheck.before + 1) {
-      errors.push(`Kare Cek button did not increment takeCount: ${JSON.stringify(takeCheck)}`);
+    if (!cleanupCheck || cleanupCheck.removed.length) {
+      errors.push(`Expected removed clutter elements to be absent, found: ${JSON.stringify(cleanupCheck?.removed)}`);
+    }
+    if (!cleanupCheck || !cleanupCheck.hasVfClass || cleanupCheck.bodyCursor !== 'none' || !cleanupCheck.hasCursorEls) {
+      errors.push(`Desktop custom viewfinder cursor setup check failed: ${JSON.stringify(cleanupCheck)}`);
     } else {
-      console.log(`[Desktop Take] takeCount ${takeCheck.before} -> ${takeCheck.after}`);
+      console.log('[Desktop Custom Cursor] system cursor none, .vf-cursor & .vf-cursor-dot active');
+    }
+
+    const camCenter = ch5?.st?.cameraBounds
+      ? {
+          cx: (ch5.st.cameraBounds.left + ch5.st.cameraBounds.right) / 2,
+          cy: (ch5.st.cameraBounds.top + ch5.st.cameraBounds.bottom) / 2
+        }
+      : { cx: 1045, cy: 458 };
+    const takeCheck = await evalJS(`(() => {
+      const cvs = document.getElementById('worldCanvas');
+      const before = window.__PEY_DEBUG.getState().takeCount;
+      cvs?.dispatchEvent(new PointerEvent('pointermove', { clientX: ${camCenter.cx}, clientY: ${camCenter.cy}, pointerType: 'mouse', bubbles: true }));
+      const hovered = cvs?.dataset.camHover === '1';
+      const label = document.querySelector('.vf-cursor-label')?.textContent?.trim() || '';
+      cvs?.dispatchEvent(new MouseEvent('click', { clientX: ${camCenter.cx}, clientY: ${camCenter.cy}, bubbles: true }));
+      const after = window.__PEY_DEBUG.getState().takeCount;
+      return { before, after, hovered, label };
+    })()`);
+    if (!takeCheck || !takeCheck.hovered || takeCheck.label !== 'DEKLANŞÖR' || takeCheck.after !== takeCheck.before + 1) {
+      errors.push(`3D camera hover/click shutter check failed: ${JSON.stringify(takeCheck)}`);
+    } else {
+      console.log(`[Desktop Take] camHover=1 label="${takeCheck.label}" takeCount ${takeCheck.before} -> ${takeCheck.after}`);
     }
 
     // ==================== 2. INDEX ALT BÖLÜMLER & ETKİLEŞİMLER ====================
@@ -491,6 +520,13 @@ async function run() {
       await captureFullScreenshot(outFile, snap);
     };
     await verifySubpage('hizmetler.html', '12-hizmetler.png', 'Desktop Hizmetler');
+    const hzMeta = await evalJS(`(() => ({
+      hasScopeStrip: Boolean(document.querySelector('.scope-strip')),
+      hasProcessSubnav: Boolean(document.querySelector('.subnav a[href="#surec"]'))
+    }))()`);
+    if (!hzMeta || hzMeta.hasScopeStrip || !hzMeta.hasProcessSubnav) {
+      errors.push(`Hizmetler subnav/scope-strip check failed: ${JSON.stringify(hzMeta)}`);
+    }
     const hz01HeadingOp = await evalJS(`(() => {
       const h = document.querySelector('#produksiyon h2');
       if (!h) return 0;
@@ -528,22 +564,25 @@ async function run() {
 
     await verifySubpage('iletisim.html', '14-iletisim.png', 'Desktop İletişim');
 
-    // İletişim formu gönderim + donePreview + no tilt kontrolü
+    // İletişim formu gönderim + donePreview + no tilt + input cursor:text kontrolü
     const formCheck = await evalJS(`(() => {
       const box = document.querySelector('#contactForm.form-box');
       const tiltVal = box ? box.style.transform : '';
-      document.getElementById('fName').value = 'Test Kullanıcı';
+      const fNameEl = document.getElementById('fName');
+      const inputCursor = fNameEl ? getComputedStyle(fNameEl).cursor : '';
+      fNameEl.value = 'Test Kullanıcı';
       document.getElementById('fContact').value = 'test@peymedya.com';
       document.getElementById('fMsg').value = 'Yeni proje talebi hakkında görüşmek istiyoruz.';
       document.getElementById('contactForm')?.dispatchEvent(new Event('submit', { cancelable: true, bubbles: true }));
       const isDone = document.getElementById('contactForm')?.classList.contains('is-done');
       const preview = document.getElementById('donePreview')?.textContent || '';
-      return { isDone, previewHasUser: preview.includes('Test Kullanıcı'), tiltVal };
+      return { isDone, previewHasUser: preview.includes('Test Kullanıcı'), tiltVal, inputCursor };
     })()`);
     if (!formCheck || !formCheck.isDone) errors.push('Iletisim form did not transition to .is-done on valid submit');
     if (!formCheck || !formCheck.previewHasUser) errors.push('Iletisim form #donePreview missing submitted summary');
     if (formCheck && formCheck.tiltVal) errors.push(`Iletisim .form-box expected no inline tilt transform, got "${formCheck.tiltVal}"`);
-    console.log(`[İletişim Form] submitted is-done=${formCheck?.isDone} previewOK=${formCheck?.previewHasUser}`);
+    if (formCheck && formCheck.inputCursor !== 'text') errors.push(`Iletisim #fName expected cursor "text", got "${formCheck.inputCursor}"`);
+    console.log(`[İletişim Form] submitted is-done=${formCheck?.isDone} previewOK=${formCheck?.previewHasUser} inputCursor=${formCheck?.inputCursor}`);
 
     // ==================== 5. MOBILE SUBPAGE (hizmetler.html 390x844) ====================
     await send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 2, mobile: true });
