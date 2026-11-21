@@ -529,9 +529,29 @@ async function run() {
     await evalJS(`document.documentElement.classList.add('is-settling')`);
     await send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 2, mobile: true });
     await evalJS(`window.dispatchEvent(new Event('resize')); void document.body.offsetHeight; document.documentElement.classList.remove('is-settling');`);
-    await new Promise((r) => setTimeout(r, 100));
-    await setAndVerify('Mobile Ch1', 0.02, 2300, '10-mobile-ch1.png', 0);
+    await new Promise((r) => setTimeout(r, 120));
+    const m1 = await setAndVerify('Mobile Ch1', 0.02, 2300, '10-mobile-ch1.png', 0);
     await setAndVerify('Mobile Ch2 Optics', 0.30, 2300, '11-mobile-ch2.png', 1);
+    await setAndVerify('Mobile Ch4 Peyderpey', 0.75, 2300, '10b-mobile-ch4.png', 3);
+    await setAndVerify('Mobile Ch5 360', 0.95, 2300, '10c-mobile-ch5.png', 4);
+    const mobIndexCheck = await evalJS(`(() => {
+      const overflow = document.documentElement.scrollWidth > window.innerWidth;
+      const beforeScroll = window.scrollY;
+      document.getElementById('navToggle')?.click();
+      const opened = document.getElementById('navMenu')?.classList.contains('is-open');
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+      const closed = !document.getElementById('navMenu')?.classList.contains('is-open');
+      const afterScroll = window.scrollY;
+      return { overflow, opened, closed, scrollKept: Math.abs(afterScroll - beforeScroll) <= 2 };
+    })()`);
+    if (m1?.st?.viewport?.pixelRatio > 1.5) {
+      errors.push(`Mobile Index DPR expected <= 1.5, got ${m1.st.viewport.pixelRatio}`);
+    }
+    if (!mobIndexCheck || mobIndexCheck.overflow || !mobIndexCheck.opened || !mobIndexCheck.closed || !mobIndexCheck.scrollKept) {
+      errors.push(`Mobile Index overflow/menu/scroll-lock check failed: ${JSON.stringify(mobIndexCheck)}`);
+    } else {
+      console.log(`[Mobile Index 390x844] DPR=${m1?.st?.viewport?.pixelRatio} overflow=false menuLockOK=true`);
+    }
 
     // ==================== 4. SUBPAGES DESKTOP (1440x900) ====================
     await send('Emulation.setDeviceMetricsOverride', { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });
@@ -607,7 +627,7 @@ async function run() {
     if (formCheck && formCheck.inputCursor !== 'text') errors.push(`Iletisim #fName expected cursor "text", got "${formCheck.inputCursor}"`);
     console.log(`[İletişim Form] submitted is-done=${formCheck?.isDone} previewOK=${formCheck?.previewHasUser} inputCursor=${formCheck?.inputCursor}`);
 
-    // ==================== 5. MOBILE SUBPAGE (hizmetler.html 390x844) ====================
+    // ==================== 5. MOBILE SUBPAGES & iOS CHECKS (390x844 + 375x667) ====================
     await send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 2, mobile: true });
     await navPage('hizmetler.html', 'window.__PEY_SUBPAGE_DEBUG');
     await new Promise((r) => setTimeout(r, 1050));
@@ -618,6 +638,8 @@ async function run() {
       const h1 = document.querySelector('.subpage-hero .h1')?.getBoundingClientRect();
       return {
         cam: dbg.cameraBounds,
+        dpr: dbg.viewport?.pixelRatio,
+        overflow: document.documentElement.scrollWidth > window.innerWidth,
         eyTop: ey ? ey.top : null,
         h1Top: h1 ? h1.top : null,
         eyBox: ey ? { left: ey.left, right: ey.right, top: ey.top, bottom: ey.bottom } : null,
@@ -627,11 +649,45 @@ async function run() {
     if (!mobSub || !mobSub.cam || mobSub.eyTop === null) {
       errors.push('Failed to inspect Mobile Hizmetler subpage bounds');
     } else {
-      console.log(`[Mobile Hizmetler] camBottom=${Math.round(mobSub.cam.bottom)} eyTop=${Math.round(mobSub.eyTop)} h1Top=${Math.round(mobSub.h1Top)}`);
+      console.log(`[Mobile Hizmetler] camBottom=${Math.round(mobSub.cam.bottom)} eyTop=${Math.round(mobSub.eyTop)} h1Top=${Math.round(mobSub.h1Top)} dpr=${mobSub.dpr}`);
       if (rectsOverlap(mobSub.cam, mobSub.eyBox, 2) || rectsOverlap(mobSub.cam, mobSub.h1Box, 2) || mobSub.cam.bottom > mobSub.eyTop) {
         errors.push(`Mobile Hizmetler camera overlaps hero text! cam=${JSON.stringify(mobSub.cam)} eyTop=${mobSub.eyTop}`);
       }
+      if (mobSub.overflow) errors.push('Mobile Hizmetler horizontal overflow detected');
+      if (mobSub.dpr > 1.5) errors.push(`Mobile Hizmetler expected pixelRatio <= 1.5, got ${mobSub.dpr}`);
     }
+
+    await navPage('referanslar.html', 'window.__PEY_SUBPAGE_DEBUG');
+    await new Promise((r) => setTimeout(r, 700));
+    const mobRefOverflow = await evalJS(`document.documentElement.scrollWidth > window.innerWidth`);
+    if (mobRefOverflow) errors.push('Mobile Referanslar horizontal overflow detected');
+
+    await navPage('iletisim.html', 'window.__PEY_SUBPAGE_DEBUG');
+    await new Promise((r) => setTimeout(r, 950));
+    await captureFullScreenshot('16-mobile-iletisim.png', null);
+    const mobIlet = await evalJS(`(() => ({
+      overflow: document.documentElement.scrollWidth > window.innerWidth,
+      fNameFont: parseFloat(getComputedStyle(document.getElementById('fName')).fontSize || '0'),
+      fMsgFont: parseFloat(getComputedStyle(document.getElementById('fMsg')).fontSize || '0')
+    }))()`);
+    if (!mobIlet || mobIlet.overflow || mobIlet.fNameFont < 16 || mobIlet.fMsgFont < 16) {
+      errors.push(`Mobile Iletisim check failed (iOS 16px zoom / overflow): ${JSON.stringify(mobIlet)}`);
+    } else {
+      console.log(`[Mobile İletişim] fName=${mobIlet.fNameFont}px fMsg=${mobIlet.fMsgFont}px overflow=false`);
+    }
+
+    // Compact iPhone SE (375x667) stress check
+    await send('Emulation.setDeviceMetricsOverride', { width: 375, height: 667, deviceScaleFactor: 2, mobile: true });
+    await navPage('index.html', 'window.__PEY_DEBUG');
+    for (let i = 0; i < 16; i++) {
+      const done = await evalJS(`!document.documentElement.classList.contains('has-preloader')`);
+      if (done) break;
+      await new Promise((r) => setTimeout(r, 120));
+    }
+    await setAndVerify('iPhone SE Ch1', 0.02, 2300, '17-mobile-se-ch1.png', 0);
+    await setAndVerify('iPhone SE Ch2', 0.30, 2300, '18-mobile-se-ch2.png', 1);
+    const seOverflow = await evalJS(`document.documentElement.scrollWidth > window.innerWidth`);
+    if (seOverflow) errors.push('iPhone SE (375x667) horizontal overflow detected');
 
     // ==================== 6. OFFLINE file:/// VERIFICATION ====================
     await send('Emulation.setDeviceMetricsOverride', { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });
@@ -655,12 +711,15 @@ async function run() {
       errors.push(`Offline file:/// Live Studio check failed: ${JSON.stringify(offlineState)}`);
     }
 
-    // ==================== 7. STATIC LINK INTEGRITY CHECK ====================
+    // ==================== 7. STATIC LINK & iOS META INTEGRITY CHECK ====================
     const htmlPages = ['index.html', 'hizmetler.html', 'referanslar.html', 'iletisim.html'];
     const idsByPage = {};
     for (const pg of htmlPages) {
       const src = fs.readFileSync(path.join(ROOT, pg), 'utf8');
       idsByPage[pg] = new Set(Array.from(src.matchAll(/\bid="([^"]+)"/g), (m) => m[1]));
+      if (!src.includes('viewport-fit=cover') || !src.includes('name="theme-color"')) {
+        errors.push(`Missing iOS viewport-fit=cover or theme-color meta in ${pg}`);
+      }
     }
     for (const pg of htmlPages) {
       const src = fs.readFileSync(path.join(ROOT, pg), 'utf8');

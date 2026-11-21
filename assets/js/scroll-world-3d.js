@@ -226,16 +226,16 @@
   /* --------------------------------------------------------------------------
      2. THREE.JS RENDERER & OBSİDİAN SİNEMA AYDINLATMASI
      -------------------------------------------------------------------------- */
+  const IS_COARSE = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
+
   const renderer = new T.WebGLRenderer({
     canvas,
     antialias: true,
     alpha: true,
     powerPreference: 'high-performance'
   });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   renderer.setClearColor(0x000000, 0);
   renderer.setSize(sticky.clientWidth || 1440, sticky.clientHeight || 900, false);
-  renderer.shadowMap.enabled = true;
   if (T.PCFSoftShadowMap) renderer.shadowMap.type = T.PCFSoftShadowMap;
   if (T.ACESFilmicToneMapping) renderer.toneMapping = T.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.16;
@@ -256,7 +256,6 @@
 
   const keyLight = new T.DirectionalLight('#FFF4E2', 3.05);
   keyLight.position.set(4.8, 6.2, 6.0);
-  keyLight.castShadow = true;
   keyLight.shadow.mapSize.width = 1024;
   keyLight.shadow.mapSize.height = 1024;
   keyLight.shadow.camera.near = 0.5;
@@ -267,6 +266,14 @@
   keyLight.shadow.camera.bottom = -4.5;
   keyLight.shadow.bias = -0.0004;
   scene.add(keyLight);
+
+  function applyRendererQuality(compact) {
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, (compact || IS_COARSE) ? 1.5 : 2));
+    const enableShadows = !(compact || IS_COARSE);
+    renderer.shadowMap.enabled = enableShadows;
+    keyLight.castShadow = enableShadows;
+  }
+  applyRendererQuality((sticky.clientWidth || window.innerWidth) < 780);
 
   const rimLight = new T.DirectionalLight('#4A7CFF', 4.2);
   rimLight.position.set(-5.2, 3.0, -2.8);
@@ -670,19 +677,27 @@
      -------------------------------------------------------------------------- */
   let w = 1440, h = 900, isMobile = false;
   let lastAppliedFov = 32;
+  let lastResizeW = 0, lastResizeH = 0;
 
-  function handleResize() {
-    w = sticky.clientWidth || window.innerWidth;
-    h = sticky.clientHeight || window.innerHeight;
+  function handleResize(force) {
+    const nw = sticky.clientWidth || window.innerWidth;
+    const nh = sticky.clientHeight || window.innerHeight;
+    if (!force && nw < 960 && nw === lastResizeW && Math.abs(nh - lastResizeH) < 120) return;
+    lastResizeW = nw;
+    lastResizeH = nh;
+    w = nw;
+    h = nh;
     isMobile = w < 780;
+    applyRendererQuality(isMobile);
     renderer.setSize(w, h, false);
     viewCam.fov = isMobile ? 42 : 32;
     lastAppliedFov = viewCam.fov;
     viewCam.aspect = w / Math.max(1, h);
     viewCam.updateProjectionMatrix();
   }
-  window.addEventListener('resize', handleResize, { passive: true });
-  handleResize();
+  window.addEventListener('resize', () => handleResize(false), { passive: true });
+  window.addEventListener('orientationchange', () => setTimeout(() => handleResize(true), 180), { passive: true });
+  handleResize(true);
 
   let pointerX = 0, pointerY = 0;
   let smoothPX = 0, smoothPY = 0;
@@ -987,7 +1002,8 @@
 
   // Yönetmen Kamera Keyframe'leri (Lens daima sahne metnine ve setlere yönelir)
   function getTimelinePose(p) {
-    const kfs = isMobile
+    const isShortMobile = isMobile && h < 700;
+    const rawKfs = isMobile
       ? [
           { p: 0.00, x:  0.14, y: 0.96, z: -0.35, s: 0.45, rx: 0.16, ry: -0.58, rz:  0.00 },
           { p: 0.14, x:  0.14, y: 0.96, z: -0.35, s: 0.45, rx: 0.16, ry: -0.58, rz:  0.00 },
@@ -1017,6 +1033,9 @@
           { p: 0.89, x:  2.22, y: -0.14, z: -0.06, s: 0.58, rx: 0.04, ry: -0.78, rz:  0.00 },
           { p: 1.00, x:  2.22, y: -0.14, z: -0.06, s: 0.58, rx: 0.04, ry: -0.70, rz:  0.00 }
         ];
+    const kfs = isShortMobile
+      ? rawKfs.map((k) => ({ ...k, y: k.y + 0.26, s: k.s * 0.84 }))
+      : rawKfs;
 
     for (let i = 0; i < kfs.length - 1; i++) {
       const a = kfs[i];
@@ -1146,7 +1165,7 @@
       initialFlashFired,
       panelAlphas: [...panelAlphas],
       cameraBounds: getCameraScreenBounds(),
-      viewport: { w, h, isMobile },
+      viewport: { w, h, isMobile, pixelRatio: renderer.getPixelRatio() },
       beamActive: beamLayers.some((l) => l.mesh.visible && l.mat.opacity > 0.05),
       cameraYaw: cameraRoot.rotation.y,
       takeCount,
@@ -1233,11 +1252,12 @@
     const introInT = REDUCE ? 1 : smoothstep(0.0, 0.36, elapsed);
     const introTextGate = REDUCE ? 1 : smoothstep(0.45, 0.92, heroSettledT);
 
+    const isShortMobile = isMobile && h < 700;
     const introPose = {
       x: 0,
-      y: isMobile ? 0.14 : -0.10,
+      y: isMobile ? (isShortMobile ? 0.24 : 0.14) : -0.10,
       z: isMobile ? 0.16 : 0.72,
-      s: isMobile ? 0.70 : 0.88,
+      s: isMobile ? (isShortMobile ? 0.62 : 0.70) : 0.88,
       rx: lerp(0.06, 0.03, introInT),
       ry: lerp(0.14, -0.05, introInT),
       rz: 0
@@ -1458,6 +1478,15 @@
       rafId = requestAnimationFrame(tick);
     }
   }
+
+  canvas.addEventListener('webglcontextlost', (e) => {
+    e.preventDefault();
+    rafId = 0;
+  }, false);
+  canvas.addEventListener('webglcontextrestored', () => {
+    handleResize(true);
+    start();
+  }, false);
 
   document.addEventListener('visibilitychange', start);
   start();

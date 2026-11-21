@@ -64,6 +64,7 @@
     const flashVeil = document.getElementById('subpageFlashVeil');
     if (!wrap || !canvas) return;
 
+    const IS_COARSE = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
     let renderer;
     try {
       renderer = new T.WebGLRenderer({
@@ -75,7 +76,7 @@
     } catch {
       return;
     }
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, (window.innerWidth < 880 || IS_COARSE) ? 1.5 : 2));
     renderer.setClearColor(0x000000, 0);
     if (T.ACESFilmicToneMapping) renderer.toneMapping = T.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.16;
@@ -225,18 +226,34 @@
     beamGroup.add(lensSpot.target);
 
     let w = 1440, h = 420, isMobile = false;
-    function resize() {
-      w = wrap.clientWidth;
-      h = wrap.clientHeight;
-      if (!w || !h) return;
+    let lastW = 0, lastH = 0;
+    function resize(force) {
+      const nw = wrap.clientWidth;
+      const nh = wrap.clientHeight;
+      if (!nw || !nh) return;
+      if (!force && nw < 960 && nw === lastW && Math.abs(nh - lastH) < 120) return;
+      lastW = nw;
+      lastH = nh;
+      w = nw;
+      h = nh;
       isMobile = w < 880;
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, (isMobile || IS_COARSE) ? 1.5 : 2));
       renderer.setSize(w, h, false);
       cam.fov = isMobile ? 40 : 32;
       cam.aspect = w / h;
       cam.updateProjectionMatrix();
       if (REDUCE) renderFrame(performance.now(), true);
     }
-    window.addEventListener('resize', resize, { passive: true });
+    window.addEventListener('resize', () => resize(false), { passive: true });
+    window.addEventListener('orientationchange', () => setTimeout(() => resize(true), 180), { passive: true });
+    canvas.addEventListener('webglcontextlost', (e) => {
+      e.preventDefault();
+      rafId = 0;
+    }, false);
+    canvas.addEventListener('webglcontextrestored', () => {
+      resize(true);
+      start();
+    }, false);
 
     let mouseX = 0, mouseY = 0;
     let smoothMX = 0, smoothMY = 0;
@@ -365,7 +382,9 @@
       if (isMobile) {
         const camZ = 0.1;
         const visH = 2 * Math.tan((cam.fov * Math.PI / 180) / 2) * (cam.position.z - camZ);
-        const targetScreenY = 72 + 102;
+        const navEl = document.getElementById('siteNav');
+        const navH = navEl ? navEl.offsetHeight : 72;
+        const targetScreenY = navH + 102;
         const ndcY = 1 - (targetScreenY / Math.max(1, h)) * 2;
         posX = 0;
         posY = ndcY * (visH / 2);
@@ -455,7 +474,7 @@
       renderer.render(scene, cam);
       return {
         cameraBounds: getCameraScreenBounds(),
-        viewport: { w, h, isMobile },
+        viewport: { w, h, isMobile, pixelRatio: renderer.getPixelRatio() },
         beamActive: beamLayers.some((l) => l.mesh.visible && l.mat.opacity > 0.05),
         cameraYaw: camRoot.rotation.y
       };

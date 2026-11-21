@@ -47,6 +47,29 @@
     }
   }
 
+  async function copyTextSafe(text) {
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(text);
+        return true;
+      }
+    } catch (_) {}
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.cssText = 'position:fixed;left:-9999px;top:0;font-size:16px;opacity:0;';
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.setSelectionRange(0, text.length);
+      const ok = document.execCommand('copy');
+      ta.remove();
+      return Boolean(ok);
+    } catch (_) {
+      return false;
+    }
+  }
+
   function popChip(chip) {
     if (REDUCE || !window.gsap || !chip) return;
     window.gsap.fromTo(chip,
@@ -422,6 +445,23 @@
     lb.addEventListener('click', (e) => {
       if (e.target === lb || e.target.classList.contains('lb-fig')) close();
     });
+
+    let touchStartX = 0;
+    let touchStartY = 0;
+    lb.addEventListener('touchstart', (e) => {
+      if (!e.changedTouches || !e.changedTouches.length) return;
+      touchStartX = e.changedTouches[0].clientX;
+      touchStartY = e.changedTouches[0].clientY;
+    }, { passive: true });
+    lb.addEventListener('touchend', (e) => {
+      if (!lb.classList.contains('is-open') || !e.changedTouches || !e.changedTouches.length) return;
+      const dx = e.changedTouches[0].clientX - touchStartX;
+      const dy = e.changedTouches[0].clientY - touchStartY;
+      if (Math.abs(dx) > 42 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+        show(dx < 0 ? idx + 1 : idx - 1, dx < 0 ? 1 : -1);
+      }
+    }, { passive: true });
+
     document.addEventListener('keydown', (e) => {
       if (!lb.classList.contains('is-open')) return;
       if (e.key === 'Escape') close();
@@ -525,7 +565,7 @@
       let copyTimer = 0;
       const origHtml = instaBtn.innerHTML;
       instaBtn.addEventListener('click', async () => {
-        try { await navigator.clipboard.writeText(currentSendMsg); } catch (_) {}
+        await copyTextSafe(currentSendMsg);
         clearTimeout(copyTimer);
         instaBtn.textContent = 'Mesaj Kopyalandı — Instagram Açılıyor';
         copyTimer = setTimeout(() => { instaBtn.innerHTML = origHtml; }, 2200);
@@ -608,7 +648,7 @@
         clearTimeout(Number(instaBtn.dataset.copyTimer || 0));
         instaBtn.innerHTML = instaBtn.dataset.origHtml;
         instaBtn.onclick = async () => {
-          try { await navigator.clipboard.writeText(body); } catch (_) {}
+          await copyTextSafe(body);
           instaBtn.textContent = 'Mesaj Kopyalandı — Instagram Açılıyor';
           const tid = setTimeout(() => {
             if (instaBtn.dataset.origHtml) instaBtn.innerHTML = instaBtn.dataset.origHtml;

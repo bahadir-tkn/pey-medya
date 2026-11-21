@@ -17,6 +17,7 @@
   if (gsap) {
     const plugins = [ScrollTrigger, SplitText, Flip].filter(Boolean);
     if (plugins.length) gsap.registerPlugin(...plugins);
+    if (ScrollTrigger) ScrollTrigger.config({ ignoreMobileResize: true });
   }
 
   function safeSessionGet(key) {
@@ -41,7 +42,8 @@
         lerp: 0.085,
         wheelMultiplier: 0.95,
         touchMultiplier: 1.35,
-        smoothWheel: true
+        smoothWheel: true,
+        syncTouch: false
       });
       if (ScrollTrigger) {
         lenis.on('scroll', () => {
@@ -98,9 +100,36 @@
     });
   };
 
+  let scrollLocked = false;
+  let savedScrollY = 0;
+
   window.PEY_SCROLL_LOCK = function (locked) {
     const on = Boolean(locked);
-    document.body.style.overflow = on ? 'hidden' : '';
+    if (on === scrollLocked) return;
+    scrollLocked = on;
+
+    if (!FINE) {
+      if (on) {
+        savedScrollY = window.scrollY || window.pageYOffset || 0;
+        document.documentElement.classList.add('is-scroll-locked');
+        document.body.style.position = 'fixed';
+        document.body.style.top = `${-savedScrollY}px`;
+        document.body.style.left = '0';
+        document.body.style.right = '0';
+        document.body.style.width = '100%';
+      } else {
+        document.documentElement.classList.remove('is-scroll-locked');
+        document.body.style.position = '';
+        document.body.style.top = '';
+        document.body.style.left = '';
+        document.body.style.right = '';
+        document.body.style.width = '';
+        window.scrollTo({ top: savedScrollY, behavior: 'auto' });
+      }
+    } else {
+      document.body.style.overflow = on ? 'hidden' : '';
+    }
+
     if (lenis) {
       if (on) lenis.stop();
       else lenis.start();
