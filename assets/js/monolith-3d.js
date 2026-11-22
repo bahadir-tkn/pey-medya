@@ -383,14 +383,14 @@
         const camZ = 0.1;
         const visH = 2 * Math.tan((cam.fov * Math.PI / 180) / 2) * (cam.position.z - camZ);
         const navEl = document.getElementById('siteNav');
-        const navH = navEl ? navEl.offsetHeight : 72;
-        const targetScreenY = navH + 102;
+        const navH = navEl ? navEl.offsetHeight : 62;
+        const targetScreenY = navH + 92;
         const ndcY = 1 - (targetScreenY / Math.max(1, h)) * 2;
         posX = 0;
-        posY = ndcY * (visH / 2);
-        scaleVal = Math.min(0.40, (175 / Math.max(420, h)) * (visH / 2.42));
-        rotX = 0.28 - smoothMY * 0.08 + heroP * 0.08;
-        rotY = -0.18 + smoothMX * 0.12 + heroP * 0.16;
+        posY = ndcY * (visH / 2) + (REDUCE ? 0 : Math.sin(nowSec * 1.35) * 0.025);
+        scaleVal = Math.min(0.45, (186 / Math.max(420, h)) * (visH / 2.42));
+        rotX = 0.22 + heroP * 0.08;
+        rotY = -0.46 + (REDUCE ? 0 : Math.sin(nowSec * 0.72) * 0.07) + heroP * 0.18;
       } else {
         const scrollDrift = Math.min(heroP * 0.28, 0.26);
         posX = (w > 1200 ? 2.15 : 1.78) + smoothMX * 0.12;
@@ -404,15 +404,29 @@
       camRoot.scale.setScalar(scaleVal);
       camRoot.rotation.set(rotX, rotY, 0);
 
+      if (isMobile) {
+        const eyEl = wrap.querySelector('.eyebrow');
+        if (eyEl) {
+          const eyLocalTop = eyEl.getBoundingClientRect().top - wrapRect.top;
+          const b = getCameraScreenBounds();
+          const maxAllowedBottom = eyLocalTop - 14;
+          if (b.bottom > maxAllowedBottom && h > 0) {
+            const camZ = 0.1;
+            const visH = 2 * Math.tan((cam.fov * Math.PI / 180) / 2) * (cam.position.z - camZ);
+            camRoot.position.y += ((b.bottom - maxAllowedBottom) / h) * visH;
+          }
+        }
+      }
+
       const boostMul = 1 + beamFlashBoost * 1.15;
-      const mobScale = window.innerWidth < 768 ? 0.62 : 1.0;
+      const mobScale = isMobile ? 0.76 : 1.0;
       const shimmer = REDUCE ? 1 : 1 + Math.sin(nowSec * 2.2) * 0.05;
       beamLayers.forEach((layer) => {
         layer.mat.opacity = clamp01(layer.baseOp * mobScale * shimmer * boostMul);
       });
       flareStreakMat.opacity = clamp01(0.52 * mobScale * boostMul);
       flareGlowMat.opacity = clamp01(0.40 * mobScale * boostMul);
-      dustMat.opacity = isMobile ? 0 : 0.44;
+      dustMat.opacity = isMobile ? 0.28 : 0.44;
       lensSpot.intensity = 34 * boostMul;
 
       if (!REDUCE) {

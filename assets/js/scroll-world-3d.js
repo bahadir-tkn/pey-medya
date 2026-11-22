@@ -815,7 +815,7 @@
     const targetSec = document.getElementById('hizmetler-ozet') || document.getElementById('referanslar');
     if (!targetSec) return;
     if (typeof window.PEY_SCROLL_TO === 'function') {
-      window.PEY_SCROLL_TO(targetSec, { offset: -72, duration: 1.05 });
+      window.PEY_SCROLL_TO(targetSec, { offset: isMobile ? -64 : -72, duration: isMobile ? 0.78 : 1.05 });
     } else {
       targetSec.scrollIntoView({ behavior: REDUCE ? 'auto' : 'smooth' });
     }
@@ -850,7 +850,7 @@
     const trackTop = track.getBoundingClientRect().top + window.scrollY;
     const destTop = trackTop + ch.p * scrollable;
     if (typeof window.PEY_SCROLL_TO === 'function') {
-      window.PEY_SCROLL_TO(destTop, { duration: 1.05 });
+      window.PEY_SCROLL_TO(destTop, { duration: isMobile ? 0.72 : 1.05 });
     } else {
       window.scrollTo({
         top: destTop,
@@ -931,6 +931,42 @@
     pointerY = -(((e.clientY - r.top) / r.height) * 2 - 1);
   }, { passive: true });
 
+  // Mobilde yatay kaydırma (swipe) ile bölümler arası akıcı geçiş
+  let swActive = false, swX = 0, swY = 0, swT = 0;
+  sticky.addEventListener('touchstart', (e) => {
+    if (!isMobile || REDUCE || (e.touches && e.touches.length > 1) || document.querySelector('.lb.is-open')) {
+      swActive = false;
+      return;
+    }
+    if (e.target && e.target.closest && e.target.closest('.chapter-pills, .hud-track')) {
+      swActive = false;
+      return;
+    }
+    const t = e.changedTouches && e.changedTouches[0];
+    if (!t) return;
+    swActive = true;
+    swX = t.clientX;
+    swY = t.clientY;
+    swT = performance.now();
+  }, { passive: true });
+  sticky.addEventListener('touchend', (e) => {
+    if (!swActive || !isMobile || REDUCE) return;
+    swActive = false;
+    const t = e.changedTouches && e.changedTouches[0];
+    if (!t) return;
+    const dx = t.clientX - swX;
+    const dy = t.clientY - swY;
+    const dt = performance.now() - swT;
+    if (dt < 500 && Math.abs(dx) > 54 && Math.abs(dx) > Math.abs(dy) * 1.6) {
+      if (dx < 0) {
+        if (activeChapter < CHAPTERS.length - 1) jumpToChapter(activeChapter + 1);
+        else skipToContent();
+      } else if (activeChapter > 0) {
+        jumpToChapter(activeChapter - 1);
+      }
+    }
+  }, { passive: true });
+
   // Her bölümün sadece kendi platosunda görünmesini sağlayan katı scroll zarfları
   const PANEL_ENVELOPES = [
     { in0: 0.00, in1: 0.00, out0: 0.11, out1: 0.15 }, // Ch 1: Motor (Sol)
@@ -1005,16 +1041,16 @@
     const isShortMobile = isMobile && h < 700;
     const rawKfs = isMobile
       ? [
-          { p: 0.00, x:  0.14, y: 0.96, z: -0.35, s: 0.45, rx: 0.16, ry: -0.58, rz:  0.00 },
-          { p: 0.14, x:  0.14, y: 0.96, z: -0.35, s: 0.45, rx: 0.16, ry: -0.58, rz:  0.00 },
-          { p: 0.23, x: -0.18, y: 0.98, z: -0.38, s: 0.44, rx: 0.18, ry:  0.60, rz: -0.01 },
-          { p: 0.37, x: -0.18, y: 0.98, z: -0.38, s: 0.44, rx: 0.18, ry:  0.60, rz: -0.01 },
-          { p: 0.46, x:  0.16, y: 0.94, z: -0.32, s: 0.45, rx: 0.26, ry: -0.56, rz: -0.02 },
-          { p: 0.60, x:  0.16, y: 0.94, z: -0.32, s: 0.45, rx: 0.26, ry: -0.56, rz: -0.02 },
-          { p: 0.68, x: -0.14, y: 1.12, z: -0.40, s: 0.42, rx: 0.12, ry:  0.54, rz:  0.01 },
-          { p: 0.82, x: -0.14, y: 1.12, z: -0.40, s: 0.42, rx: 0.12, ry:  0.54, rz:  0.01 },
-          { p: 0.89, x:  0.12, y: 0.96, z: -0.34, s: 0.44, rx: 0.16, ry: -0.52, rz:  0.00 },
-          { p: 1.00, x:  0.12, y: 0.96, z: -0.34, s: 0.44, rx: 0.16, ry: -0.46, rz:  0.00 }
+          { p: 0.00, x:  0.14, y: 1.12, z: -0.22, s: 0.51, rx: 0.14, ry: -0.58, rz:  0.00 },
+          { p: 0.14, x:  0.14, y: 1.12, z: -0.22, s: 0.51, rx: 0.14, ry: -0.58, rz:  0.00 },
+          { p: 0.23, x: -0.24, y: 1.44, z: -0.32, s: 0.44, rx: 0.16, ry:  0.62, rz: -0.01 },
+          { p: 0.37, x: -0.24, y: 1.44, z: -0.32, s: 0.44, rx: 0.16, ry:  0.62, rz: -0.01 },
+          { p: 0.46, x:  0.20, y: 1.18, z: -0.26, s: 0.48, rx: 0.22, ry: -0.56, rz: -0.02 },
+          { p: 0.60, x:  0.20, y: 1.18, z: -0.26, s: 0.48, rx: 0.22, ry: -0.56, rz: -0.02 },
+          { p: 0.68, x: -0.22, y: 1.52, z: -0.36, s: 0.41, rx: 0.13, ry:  0.54, rz:  0.01 },
+          { p: 0.82, x: -0.22, y: 1.52, z: -0.36, s: 0.41, rx: 0.13, ry:  0.54, rz:  0.01 },
+          { p: 0.89, x:  0.04, y: 1.24, z: -0.30, s: 0.45, rx: 0.15, ry: -0.52, rz:  0.00 },
+          { p: 1.00, x:  0.04, y: 1.24, z: -0.30, s: 0.45, rx: 0.15, ry: -0.46, rz:  0.00 }
         ]
       : [
           // Ch 1: Kamera Sağda, Lens SOLA (Ana Slogana) Nişan Alır
@@ -1034,7 +1070,7 @@
           { p: 1.00, x:  2.22, y: -0.14, z: -0.06, s: 0.58, rx: 0.04, ry: -0.70, rz:  0.00 }
         ];
     const kfs = isShortMobile
-      ? rawKfs.map((k) => ({ ...k, y: k.y + 0.26, s: k.s * 0.84 }))
+      ? rawKfs.map((k) => ({ ...k, y: k.y + 0.12, s: k.s * 0.82 }))
       : rawKfs;
 
     for (let i = 0; i < kfs.length - 1; i++) {
@@ -1233,7 +1269,7 @@
 
     const dampPtr = 1 - Math.exp(-5.0 * dt);
     const hasLenis = Boolean(window.PEY_MOTION && window.PEY_MOTION.lenis);
-    const dampScr = REDUCE ? 1 : 1 - Math.exp(-(hasLenis ? 12.5 : 7.5) * dt);
+    const dampScr = REDUCE ? 1 : 1 - Math.exp(-((hasLenis || isMobile) ? 14.0 : 7.5) * dt);
 
     smoothPX += (pointerX - smoothPX) * dampPtr;
     smoothPY += (pointerY - smoothPY) * dampPtr;
@@ -1286,8 +1322,12 @@
     const sbVisT = smoothstep(0.19, 0.26, p) * (1 - smoothstep(0.35, 0.41, p));
     storyboardGroup.visible = sbVisT > 0.01;
     if (storyboardGroup.visible) {
-      storyboardGroup.position.set(isMobile ? 0.45 : 0.0, isMobile ? -0.42 : 0.0, 0);
-      storyboardGroup.scale.setScalar(isMobile ? 0.46 : 1.0);
+      storyboardGroup.position.set(
+        isMobile ? 0.28 : 0.0,
+        isMobile ? (isShortMobile ? 0.08 : -0.18) : 0.0,
+        isMobile ? -0.08 : 0
+      );
+      storyboardGroup.scale.setScalar(isMobile ? (isShortMobile ? 0.52 : 0.64) : 1.0);
       storyboardCards.forEach((card, idx) => {
         const stag = smoothstep(idx * 0.12, 0.55 + idx * 0.12, sbVisT);
         card.group.position.y = lerp(card.baseY - 0.8, card.baseY, stag) + Math.sin(nowSec * 1.4 + idx * 1.3) * 0.035;
@@ -1299,6 +1339,7 @@
     // --- SETPIECE 3: OPTİK HEDEFLEME NİŞANGAHLARI (Sahne 03) ---
     const retVisT = smoothstep(0.42, 0.48, p) * (1 - smoothstep(0.58, 0.64, p));
     reticleGroup.visible = retVisT > 0.01;
+    reticleGroup.scale.setScalar(isMobile ? 0.82 : 1.0);
     reticleCobaltMat.opacity = retVisT * 0.42;
     reticleGoldMat.opacity = retVisT * 0.38;
     if (reticleGroup.visible) {
@@ -1313,10 +1354,10 @@
     if (peyderpeyGroup.visible) {
       peyderpeyGroup.position.set(
         isMobile ? 0.0 : -1.82,
-        isMobile ? -0.30 : -1.72,
-        isMobile ? -0.35 : -0.45
+        isMobile ? (isShortMobile ? 0.06 : -0.14) : -1.72,
+        isMobile ? -0.28 : -0.45
       );
-      peyderpeyGroup.scale.setScalar(isMobile ? 0.50 : 0.82);
+      peyderpeyGroup.scale.setScalar(isMobile ? (isShortMobile ? 0.46 : 0.58) : 0.82);
       peyderpeyGroup.rotation.y = 0.28 + smoothPX * 0.04;
       stepMeshes.forEach((m, idx) => {
         const stagger = smoothstep(idx * 0.14, 0.45 + idx * 0.14, peyVisT);
@@ -1333,7 +1374,7 @@
     orbitGroup.visible = orbitVisT > 0.01;
     if (orbitGroup.visible) {
       orbitGroup.position.set(curX, curY + 0.06, curZ - 0.05);
-      orbitGroup.scale.setScalar(Math.max(0.01, orbitVisT * (isMobile ? 0.58 : 0.90)));
+      orbitGroup.scale.setScalar(Math.max(0.01, orbitVisT * (isMobile ? (isShortMobile ? 0.54 : 0.64) : 0.90)));
       ringMatGold.opacity = orbitVisT * 0.85;
       ringMatCobalt.opacity = orbitVisT * 0.78;
       ringOuter.rotation.set(1.22 + Math.sin(nowSec * 0.6) * 0.06, 0.18, nowSec * 0.30);
@@ -1341,13 +1382,13 @@
 
       orbitTiles.forEach((tile, idx) => {
         const a = nowSec * 0.42 + (idx / orbitTiles.length) * Math.PI * 2;
-        const rOrbit = 1.82;
+        const rOrbit = isMobile ? 1.62 : 1.82;
         tile.group.position.set(
           Math.cos(a) * rOrbit,
           Math.sin(a * 1.0) * 0.42 + Math.cos(a * 2) * 0.06,
           Math.min(-0.22, Math.sin(a) * 0.55 - 0.55)
         );
-        tile.group.rotation.y = -a * 0.25;
+        tile.group.rotation.y = isMobile ? Math.cos(a) * 0.26 : -a * 0.25;
         tile.faceMat.opacity = orbitVisT;
       });
     }
@@ -1363,6 +1404,7 @@
     const idleFloat = Math.sin(nowSec * 1.35) * 0.016;
     const idleRoll = Math.cos(nowSec * 1.05) * 0.008;
     const inertiaPitch = scrollVelocity * 0.03;
+    const mobYawBreath = (isMobile && !REDUCE) ? Math.sin(nowSec * 0.7) * 0.035 : 0;
 
     cameraRoot.position.set(
       curX + smoothPX * 0.05,
@@ -1372,7 +1414,7 @@
     cameraRoot.scale.setScalar(Math.max(0.001, curS));
     cameraRoot.rotation.set(
       curRX - smoothPY * 0.05 + inertiaPitch,
-      curRY + smoothPX * 0.08,
+      curRY + smoothPX * 0.08 + mobYawBreath,
       curRZ + idleRoll
     );
 
@@ -1404,15 +1446,15 @@
     const beamGate = smoothstep(0.24, 0.52, Math.abs(curRY));
     const shimmer = 1 + Math.sin(nowSec * 2.4) * 0.05;
     const boostMul = 1 + beamFlashBoost * 1.25;
-    const mobBeamScale = isMobile ? 0.58 : 1.0;
+    const mobBeamScale = isMobile ? 0.72 : 1.0;
 
     beamLayers.forEach((layer, idx) => {
       if (idx <= 1) layer.mat.color.copy(activeBeamColor);
       layer.mat.opacity = clamp01(layer.baseOp * beamGate * introWarmup * shimmer * boostMul * mobBeamScale);
     });
-    flareStreakMat.opacity = clamp01((isMobile ? 0.34 : 0.48) * beamGate * introWarmup * boostMul);
-    flareGlowMat.opacity = clamp01((isMobile ? 0.24 : 0.36) * beamGate * introWarmup * boostMul);
-    dustMat.opacity = (isMobile ? 0.30 : 0.46) * beamGate * introWarmup;
+    flareStreakMat.opacity = clamp01((isMobile ? 0.40 : 0.48) * beamGate * introWarmup * boostMul);
+    flareGlowMat.opacity = clamp01((isMobile ? 0.28 : 0.36) * beamGate * introWarmup * boostMul);
+    dustMat.opacity = (isMobile ? 0.36 : 0.46) * beamGate * introWarmup;
     lensFlareStreak.scale.set(1 + beamFlashBoost * 0.45, 1 + beamFlashBoost * 0.35, 1);
 
     lensSpotLight.color.copy(activeBeamColor);

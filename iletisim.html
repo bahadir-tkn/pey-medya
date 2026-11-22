@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="theme-color" content="#060A16">
   <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="format-detection" content="telephone=no">
   <title>İletişim — Pey Medya</title>
@@ -54,10 +55,18 @@
         <li class="mobile-cta">
           <a class="btn btn--cobalt" href="#contactForm">Proje Başlat <svg class="ico"><use href="#i-arrow"/></svg></a>
         </li>
+        <li class="mobile-drawer-foot" aria-label="Hızlı iletişim">
+          <p class="mobile-drawer-motto">“Peyderpey büyür, birlikte güçleniriz.”</p>
+          <div class="mobile-drawer-links">
+            <a href="https://www.instagram.com/peymedya/?hl=tr" target="_blank" rel="noopener"><svg class="ico"><use href="#i-instagram"/></svg> @peymedya</a>
+            <a href="mailto:iletisim@peymedya.com"><svg class="ico"><use href="#i-mail"/></svg> E-posta</a>
+          </div>
+        </li>
       </ul>
 
       <div class="nav-actions">
         <a class="btn btn--dark btn--sm" href="#contactForm">Proje Başlat <svg class="ico"><use href="#i-arrow"/></svg></a>
+        <a class="nav-mobile-quick" href="#contactForm">Teklif Al</a>
         <button class="nav-toggle" id="navToggle" type="button" aria-label="Menüyü aç" aria-expanded="false" aria-controls="navMenu">
           <span></span><span></span>
         </button>
@@ -139,24 +148,24 @@
               <div class="row-2">
                 <div class="field">
                   <label for="fName">Adınız Soyadınız *</label>
-                  <input class="input" id="fName" name="name" type="text" placeholder="Adınız soyadınız" required>
+                  <input class="input" id="fName" name="name" type="text" autocomplete="name" enterkeyhint="next" placeholder="Adınız soyadınız" required>
                   <span class="err">Lütfen adınızı ve soyadınızı girin.</span>
                 </div>
                 <div class="field">
                   <label for="fCompany">Marka / Şirket</label>
-                  <input class="input" id="fCompany" name="company" type="text" placeholder="Marka veya işletme adınız">
+                  <input class="input" id="fCompany" name="company" type="text" autocomplete="organization" enterkeyhint="next" placeholder="Marka veya işletme adınız">
                 </div>
               </div>
 
               <div class="field">
                 <label for="fContact">Size Nasıl Ulaşalım? *</label>
-                <input class="input" id="fContact" name="contact" type="text" placeholder="E-posta adresiniz veya Instagram kullanıcı adınız" required>
+                <input class="input" id="fContact" name="contact" type="text" autocomplete="email" enterkeyhint="next" placeholder="E-posta adresiniz veya Instagram kullanıcı adınız" required>
                 <span class="err">Lütfen geçerli bir iletişim bilgisi girin.</span>
               </div>
 
               <div class="field">
                 <label for="fMsg">Proje Hakkında Kısa Bilgi *</label>
-                <textarea class="textarea" id="fMsg" name="message" placeholder="Markanızdan ve hedeflerinizden kısaca bahsedin..." required></textarea>
+                <textarea class="textarea" id="fMsg" name="message" enterkeyhint="done" placeholder="Markanızdan ve hedeflerinizden kısaca bahsedin..." required></textarea>
                 <span class="err">Lütfen projenizle ilgili kısa bir not ekleyin.</span>
               </div>
 
