@@ -1,25 +1,45 @@
 # Pey Medya web sitesi
 
-Mobil öncelikli, bağımlılıksız statik site. Derleme adımı yok; dosyalar olduğu gibi yayına çıkar.
+Mobil öncelikli statik site. Gerçek zamanlı 3D giriş sahneleri (three.js), kaydırmaya bağlı kamera hareketi, kemer biçimli açılış ve sayfa geçişleri içerir. Yayın için derleme adımı gerekmez; derlenmiş efekt paketi depoda durur.
 
 ## Sayfalar
 
 | Dosya | İçerik |
 | --- | --- |
-| `index.html` | Ana sayfa: giriş, hizmet listesi, biz kimiz, süreç, teklif planlayıcı, sık sorulanlar |
-| `hizmetler.html` | Altı hizmetin detayı ve çalışma modelleri |
-| `iletisim.html` | İletişim kanalları, teklif planlayıcı, sık sorulanlar |
+| `index.html` | 3D giriş (peyderpey basamakları ve 360° hizmet halkası), kayan bant, hizmet galerisi, biz kimiz, süreç, teklif planlayıcı, sık sorulanlar |
+| `hizmetler.html` | Dönen hizmet küreleri sahnesi, altı hizmetin detayı ve hareketli çizimleri, çalışma modelleri |
+| `iletisim.html` | Parlayan kemer kapı sahnesi, iletişim kanalları, teklif planlayıcı, sık sorulanlar |
 | `404.html` | Bulunamayan sayfalar |
 
-## Dosya yapısı
+## Nasıl çalışır
 
 - `styles.css`: tüm stiller. Renkler ve yazı ölçüleri dosyanın başındaki `:root` değişkenlerinde.
-- `assets/js/main.js`: üst bar, mobil menü, telefondaki alt çubuk, teklif planlayıcı, hizmetler sayfasındaki kategori çubuğu.
-- `assets/icons.svg`: sitede kullanılan tüm ikonlar.
-- `assets/fonts/`: Urbanist yazı tipi (Türkçe karakter destekli, kendi sunucumuzdan).
-- `assets/pey-logo.png`, `assets/favicon.png`, `assets/og-image.jpg`: logo, sekme ikonu ve paylaşım görseli.
+- `assets/js/main.js`: temel işlevler. Menü, telefondaki alt çubuk, teklif planlayıcı, hizmetler kategori çubuğu. Efekt paketi yüklenmese de çalışır.
+- `assets/js/fx.js`: derlenmiş efekt paketi (three.js, GSAP, Lenis). Elle düzenlemeyin; kaynağı `dev/src/` altında.
+- `assets/icons.svg`, `assets/fonts/`, `assets/pey-logo.png`, `assets/og-image.jpg`: ikonlar, yazı tipi, logo, paylaşım görseli.
 
-Instagram gönderilerinden alınan görseller sitede kullanılmaz. Hizmet çizimleri `hizmetler.html` içinde SVG olarak durur.
+### Telefonda 3D ile metnin çakışmaması
+
+3D sahne, ekranda metnin ve butonların kaplamadığı alanı ölçer ve kamera kadrajını o alana kaydırır (`dev/src/fx/hero.js` içindeki `makeGetFree`, `dev/src/three/stage.js` içindeki `applyFraming`). Etiketler her karede 3D nesnelerin ekrandaki konumuna taşınır. Bu yüzden hangi ekran oranı olursa olsun sahne ile yazılar birbirinden kopmaz.
+
+### Performans ve yedekler
+
+- Telefon orta kalite kademesiyle başlar. Kare süresi uzarsa kalite kendiliğinden düşer (ışık parlaması, gölge ve cam kırılması kapanır).
+- Sahne ekrandan çıkınca ya da sekme arka plana geçince çizim durur.
+- WebGL olmayan cihazlarda 3D yerine CSS ile çizilmiş basamaklar görünür.
+- "Hareketi azalt" ayarı açık olan cihazlarda kaydırma kilidi, perde ve animasyonlar kapanır; sahne tek kare olarak gösterilir.
+
+## Efekt paketini derleme
+
+Yalnızca `dev/src/` altındaki dosyaları değiştirdiyseniz gerekir:
+
+```bash
+cd dev
+npm install
+npm run build
+```
+
+Çıktı `assets/js/fx.js` dosyasına yazılır. Ardından HTML dosyalarındaki `?v=6` sürüm numarasını artırın; ziyaretçiler eski dosyayı önbellekten görmez. Aynısı `styles.css` ve `main.js` değişiklikleri için de geçerlidir.
 
 ## Yerelde açma
 
@@ -27,7 +47,7 @@ Instagram gönderilerinden alınan görseller sitede kullanılmaz. Hizmet çizim
 python3 -m http.server 8000
 ```
 
-Ardından tarayıcıda `http://localhost:8000` adresini açın. İkonlar harici SVG dosyasından geldiği için sayfayı doğrudan dosya olarak (`file://`) açmak yerine bu şekilde açın.
+Ardından tarayıcıda `http://localhost:8000` adresini açın. Sayfayı doğrudan dosya olarak (`file://`) açmayın; ES modülleri ve ikonlar sunucu gerektirir.
 
 ## İletişim bilgilerini değiştirme
 
@@ -35,6 +55,4 @@ Instagram kullanıcı adı ve e-posta adresi HTML dosyalarındaki bağlantılard
 
 ## Yayın (Vercel)
 
-Depo kökü doğrudan yayınlanabilir. `vercel.json` kısa adresleri (`/hizmetler`, `/iletisim`) ve eski `/referanslar` adresinin ana sayfaya yönlendirmesini tanımlar. `backups/` ve `Kaynak ekler/` klasörleri `.vercelignore` ile yayına dahil edilmez.
-
-CSS veya JS dosyasını değiştirdiğinizde HTML'deki `styles.css?v=4` ve `main.js?v=4` sürüm numarasını artırın; ziyaretçiler eski dosyayı önbellekten görmez.
+Depo kökü doğrudan yayınlanır. `vercel.json` kısa adresleri (`/hizmetler`, `/iletisim`) ve eski `/referanslar` adresinin ana sayfaya yönlendirmesini tanımlar. `dev/`, `backups/` ve `Kaynak ekler/` klasörleri `.vercelignore` ile yayına dahil edilmez.

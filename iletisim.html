@@ -11,7 +11,7 @@
   <meta property="og:locale" content="tr_TR">
   <meta property="og:site_name" content="Pey Medya">
   <meta property="og:title" content="İletişim | Pey Medya">
-  <meta property="og:description" content="Projenizi konuşalım. Instagram: @peymedya · iletisim@peymedya.com">
+  <meta property="og:description" content="Projenizi konuşalım. Instagram: @peymedya, e-posta: iletisim@peymedya.com">
   <meta property="og:image" content="assets/og-image.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
@@ -20,11 +20,34 @@
   <link rel="apple-touch-icon" href="assets/favicon.png">
   <link rel="preload" href="assets/fonts/urbanist-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/urbanist-latin-ext.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="styles.css?v=4">
-  <script>document.documentElement.classList.add('js');</script>
-  <script src="assets/js/main.js?v=4" defer></script>
+  <link rel="modulepreload" href="assets/js/fx.js?v=6">
+  <link rel="stylesheet" href="styles.css?v=6">
+  <script>
+    (function () {
+      var d = document.documentElement;
+      d.classList.add('js');
+      if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      d.classList.add('fx-pin');
+      try {
+        if (!sessionStorage.getItem('pey-seen')) d.classList.add('has-preloader');
+        else if (sessionStorage.getItem('pey-cover')) d.classList.add('is-covered');
+      } catch (e) {}
+    })();
+  </script>
+  <script src="assets/js/main.js?v=6" defer></script>
+  <script type="module" src="assets/js/fx.js?v=6"></script>
 </head>
 <body>
+  <div class="curtain" data-curtain aria-hidden="true">
+    <div class="curtain-sweep"></div>
+    <div class="curtain-veil"></div>
+    <div class="curtain-brand">
+      <svg class="curtain-mark" viewBox="0 0 120 150"><path pathLength="1" d="M8 148V62A52 52 0 0 1 112 62V148"/></svg>
+      <img class="curtain-logo" src="assets/pey-logo.png" width="360" height="184" alt="">
+      <span class="curtain-count"><span data-count>0</span></span>
+    </div>
+  </div>
+
   <a class="skip-link" href="#icerik">İçeriğe geç</a>
 
   <header class="site-header" data-header>
@@ -65,23 +88,32 @@
   </div>
 
   <main id="icerik">
-    <section class="page-hero on-royal" data-hero aria-labelledby="sayfa-baslik">
-      <div class="page-hero-arches" aria-hidden="true"><i></i><i></i><i></i></div>
-      <div class="wrap">
-        <p class="kicker">İletişim</p>
-        <h1 class="h1" id="sayfa-baslik">Projenizi konuşalım.</h1>
-        <p class="lead">Bize Instagram’dan ya da <span class="nowrap">e-postayla</span> doğrudan yazabilirsiniz. Ne istediğinizden emin değilseniz planlayıcı üç adımda yardımcı olur.</p>
-        <div class="channels">
-          <a class="channel" href="https://ig.me/m/peymedya" target="_blank" rel="noopener">
-            <span class="channel-ic" aria-hidden="true"><svg class="icon"><use href="assets/icons.svg#ic-instagram"/></svg></span>
-            <span><small>Instagram’dan mesaj</small><b>@peymedya</b></span>
-            <svg class="icon" aria-hidden="true"><use href="assets/icons.svg#ic-chevron"/></svg>
-          </a>
-          <a class="channel" href="mailto:iletisim@peymedya.com">
-            <span class="channel-ic" aria-hidden="true"><svg class="icon"><use href="assets/icons.svg#ic-mail"/></svg></span>
-            <span><small>E-posta</small><b>iletisim@<wbr>peymedya.com</b></span>
-            <svg class="icon" aria-hidden="true"><use href="assets/icons.svg#ic-chevron"/></svg>
-          </a>
+    <section class="hero3d hero3d--page hero3d--contact on-royal" data-hero data-hero3d="portal" aria-labelledby="sayfa-baslik">
+      <div class="hero3d-stage" data-stage>
+        <canvas class="hero3d-canvas" data-canvas aria-hidden="true"></canvas>
+        <div class="hero3d-shade" aria-hidden="true"></div>
+        <div class="hero3d-copy">
+          <div class="wrap hero3d-beats">
+            <div class="beat is-active">
+              <div class="beat-text" data-hero-copy>
+                <p class="kicker">İletişim</p>
+                <h1 class="display" id="sayfa-baslik">Projenizi konuşalım.</h1>
+                <p class="lead beat-lead">Bize Instagram’dan ya da <span class="nowrap">e-postayla</span> doğrudan yazabilirsiniz. Ne istediğinizden emin değilseniz planlayıcı üç adımda yardımcı olur.</p>
+              </div>
+              <div class="channels" data-hero-cta>
+                <a class="channel" href="https://ig.me/m/peymedya" target="_blank" rel="noopener">
+                  <span class="channel-ic" aria-hidden="true"><svg class="icon"><use href="assets/icons.svg#ic-instagram"/></svg></span>
+                  <span><small>Instagram’dan mesaj</small><b>@peymedya</b></span>
+                  <svg class="icon" aria-hidden="true"><use href="assets/icons.svg#ic-chevron"/></svg>
+                </a>
+                <a class="channel" href="mailto:iletisim@peymedya.com">
+                  <span class="channel-ic" aria-hidden="true"><svg class="icon"><use href="assets/icons.svg#ic-mail"/></svg></span>
+                  <span><small>E-posta</small><b>iletisim@<wbr>peymedya.com</b></span>
+                  <svg class="icon" aria-hidden="true"><use href="assets/icons.svg#ic-chevron"/></svg>
+                </a>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
     </section>
@@ -89,8 +121,8 @@
     <section class="section section--white" id="planlayici" data-dock-hide aria-labelledby="planla-baslik">
       <div class="wrap planner-grid">
         <div class="planner-intro">
-          <h2 class="h2" id="planla-baslik">Mesajınızı birlikte hazırlayalım.</h2>
-          <p class="lead">Hizmetleri ve önceliğinizi seçin; mesajınız kendiliğinden yazılsın. Göndermeden önce dilediğiniz gibi düzenleyebilirsiniz.</p>
+          <h2 class="h2" id="planla-baslik" data-split>Mesajınızı birlikte hazırlayalım.</h2>
+          <p class="lead" data-rise>Hizmetleri ve önceliğinizi seçin; mesajınız kendiliğinden yazılsın. Göndermeden önce dilediğiniz gibi düzenleyebilirsiniz.</p>
           <ol class="mini-steps">
             <li><span aria-hidden="true">1</span>Konuyu seçin</li>
             <li><span aria-hidden="true">2</span>Önceliğinizi belirtin</li>
@@ -184,7 +216,7 @@
 
     <section class="section section--sand" id="sss" aria-labelledby="sss-baslik">
       <div class="wrap faq-grid">
-        <h2 class="h2" id="sss-baslik">Sık sorulanlar</h2>
+        <h2 class="h2" id="sss-baslik" data-split>Sık sorulanlar</h2>
         <div class="faq">
           <details>
             <summary>Hangi hizmetleri veriyorsunuz?<svg class="icon" aria-hidden="true"><use href="assets/icons.svg#ic-plus"/></svg></summary>
@@ -206,14 +238,15 @@
       </div>
     </section>
   </main>
+
   <footer class="site-footer on-royal" data-dock-hide>
     <div class="wrap">
       <div class="footer-cta">
         <div>
-          <h2 class="h2">Her fikrin bir PEY’i var.</h2>
-          <p>Fikrinizi anlatın, birlikte büyütelim.</p>
+          <h2 class="h2 footer-title" data-wave>Her fikrin bir PEY’i var.</h2>
+          <p data-rise>Fikrinizi anlatın, birlikte büyütelim.</p>
         </div>
-        <div class="footer-cta-actions">
+        <div class="footer-cta-actions" data-rise>
           <a class="btn btn--sand" href="https://ig.me/m/peymedya" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#ic-instagram"/></svg>Instagram’dan yaz</a>
           <a class="btn btn--light" href="mailto:iletisim@peymedya.com"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#ic-mail"/></svg>E-posta gönder</a>
         </div>
