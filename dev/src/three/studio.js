@@ -10,20 +10,11 @@ import {
   createSet, archFrameGeometry, archSolidGeometry, glassOrb, setOrbQuality, treadMaterial,
 } from './parts.js';
 
-const smooth = (u) => u * u * (3 - 2 * u);
-const clamp01 = (x) => Math.min(1, Math.max(0, x));
-const sstep = (a, b, x) => smooth(clamp01((x - a) / (b - a)));
-
-// Kamera anahtar kareleri: p = kaydırma ilerlemesi, k = kadraj mesafesi çarpanı
-// kp: dikey (telefon) ekranlarda kullanılan çarpan; yakın planlar metne taşmasın
-const KEYS = [
-  { p: 0.0, t: [0, 1.5, -0.3], az: 0.0, el: 0.12, k: 1.0, kp: 1.0 },
-  { p: 0.24, t: [0, 1.5, -0.3], az: -0.14, el: 0.17, k: 0.96, kp: 0.98 },
-  { p: 0.38, t: [-0.9, 1.0, 0.25], az: -0.5, el: 0.22, k: 0.82, kp: 0.86 },
-  { p: 0.6, t: [0.9, 1.55, 0.25], az: 0.38, el: 0.3, k: 0.86, kp: 0.9 },
-  { p: 0.74, t: [0, 2.05, 0.1], az: 0.22, el: 0.56, k: 0.98, kp: 1.02 },
-  { p: 1.0, t: [0, 2.05, 0.1], az: 0.92, el: 0.64, k: 1.02, kp: 1.06 },
-];
+// Peyderpey döngüsü: basamaklar sırayla yanar, sonra hepsi yanık bekler ve döngü başa döner.
+// Kaydırmaya bağlı değildir; kullanıcı ne kadar hızlı kaydırırsa kaydırsın sahne sakin kalır.
+const CYCLE = 8.5;
+const STEP_START = 0.8;
+const STEP_EACH = 1.1;
 
 export const SERVICES = [
   { icon: 'production', name: 'Prodüksiyon', href: 'hizmetler.html#produksiyon' },
@@ -34,7 +25,7 @@ export const SERVICES = [
   { icon: 'code', name: 'Yazılım', href: 'hizmetler.html#yazilim' },
 ];
 
-export function createStudio(stage, { onBeat, onStep, onHover } = {}) {
+export function createStudio(stage, { onStep, onHover } = {}) {
   const set = createSet(stage, { particleCount: 340 });
   const { materials } = set;
   const root = new Group();
@@ -132,51 +123,25 @@ export function createStudio(stage, { onBeat, onStep, onHover } = {}) {
   setOrbQuality(orbs, materials, stage.tier.glass);
 
   /* --- Durum --- */
-  const intro = { k: 1.5, el: -0.05, arch: 0, orb: 0, arrow: 0, particles: 0, done: false };
+  const intro = { k: 1.5, el: -0.05, arch: 0, orb: 0, arrow: 0, particles: 0, done: false, at: 0 };
   const stepState = STEP_X.map(() => ({ v: 0 }));
-  let progressTarget = 0;
-  let progress = 0;
-  let beat = -1;
   let activeStep = -2;
   let hovered = null;
-  const camTarget = new Vector3();
+  const camTarget = new Vector3(0, 1.5, -0.3);
   const tmp = new Vector3();
   const orbPos = SERVICES.map(() => new Vector3());
 
   // Kadraj: basamaklar + portal
   stage.setSubject(new Vector3(0, 1.75, -0.4), 2.95, 0.98);
 
-  function cameraAt(p) {
-    let i = 0;
-    while (i < KEYS.length - 2 && p > KEYS[i + 1].p) i++;
-    const a = KEYS[i];
-    const b = KEYS[i + 1];
-    const u = smooth(clamp01((p - a.p) / (b.p - a.p)));
-    camTarget.set(
-      MathUtils.lerp(a.t[0], b.t[0], u),
-      MathUtils.lerp(a.t[1], b.t[1], u),
-      MathUtils.lerp(a.t[2], b.t[2], u),
-    );
-    const portrait = stage.width / stage.height < 0.9;
-    return {
-      az: MathUtils.lerp(a.az, b.az, u),
-      el: MathUtils.lerp(a.el, b.el, u),
-      k: portrait ? MathUtils.lerp(a.kp, b.kp, u) : MathUtils.lerp(a.k, b.k, u),
-    };
-  }
-
   stage.onFrame((dt, time) => {
     set.update(dt, time);
-    progress += (progressTarget - progress) * (1 - Math.exp(-dt * 7));
-    if (dt === 0) progress = progressTarget;
-    const p = progress;
 
-    // Kamera
-    const c = cameraAt(p);
+    // Kamera: sabit kadraj, hafif süzülme ve parmak/fare ile çok az eğilme
     const drift = intro.done ? 1 : 0;
-    const az = c.az + stage.pointer.x * 0.08 + Math.sin(time * 0.17) * 0.025 * drift;
-    const el = c.el + intro.el - stage.pointer.y * 0.04 + Math.sin(time * 0.13) * 0.012 * drift;
-    const dist = stage.frameDistance * c.k * intro.k;
+    const az = stage.pointer.x * 0.08 + Math.sin(time * 0.17) * 0.03 * drift;
+    const el = 0.12 + intro.el - stage.pointer.y * 0.04 + Math.sin(time * 0.13) * 0.012 * drift;
+    const dist = stage.frameDistance * intro.k;
     const cosEl = Math.cos(el);
     stage.camera.position.set(
       camTarget.x + Math.sin(az) * cosEl * dist,
@@ -188,8 +153,8 @@ export function createStudio(stage, { onBeat, onStep, onHover } = {}) {
 
     // Kemerler ve basamaklar (giriş animasyonu)
     arches.forEach((m, i) => { m.position.y = (1 - intro.arch) * (-5.5 - i * 0.4); });
-    steps.forEach((s, i) => {
-      s.scale.y = Math.max(0.0001, stepState[i].v);
+    steps.forEach((st, i) => {
+      st.scale.y = Math.max(0.0001, stepState[i].v);
       treads[i].visible = stepState[i].v > 0.98;
     });
 
@@ -199,39 +164,29 @@ export function createStudio(stage, { onBeat, onStep, onHover } = {}) {
     head.scale.setScalar(intro.arrow > 0.985 ? 1 : 0.0001);
     materials.gold.emissiveIntensity = 0.62 + Math.sin(time * 2.2) * 0.12;
 
-    // Basamak vurgusu (2. bölüm)
-    const nextBeat = p < 0.3 ? 0 : p < 0.68 ? 1 : 2;
-    if (nextBeat !== beat) {
-      beat = nextBeat;
-      if (onBeat) onBeat(beat);
+    // Peyderpey döngüsü
+    let stepIdx = -1;
+    if (intro.done) {
+      const tc = (time - intro.at) % CYCLE;
+      stepIdx = tc < STEP_START ? -1 : Math.min(3, Math.floor((tc - STEP_START) / STEP_EACH));
     }
-    const stepIdx = beat === 1 ? Math.max(0, Math.min(3, Math.floor((p - 0.34) / 0.07))) : -1;
     if (stepIdx !== activeStep) {
       activeStep = stepIdx;
       if (onStep) onStep(stepIdx);
     }
     treads.forEach((t, i) => {
-      const on = beat === 1 ? (i <= activeStep ? (i === activeStep ? 2.4 : 0.9) : 0.12) : beat === 2 ? 0.7 : 0.14;
+      const on = i <= activeStep ? (i === activeStep ? 2.4 : 0.9) : 0.14;
       t.material.emissiveIntensity += (on - t.material.emissiveIntensity) * (1 - Math.exp(-dt * 6));
     });
 
-    // Küreler: dağınıktan halkaya
-    const ring = sstep(0.64, 0.8, p);
-    const ringRot = (p - 0.64) * 2.6 + time * 0.06;
+    // Küreler sahnenin çevresinde yavaşça döner
     orbs.forEach((o, i) => {
-      const s = SCATTER[i];
-      const a1 = MathUtils.degToRad(s.a) + time * 0.07;
-      const sx = Math.sin(a1) * s.r;
-      const sz = Math.cos(a1) * s.r + 0.1;
-      const sy = s.y + Math.sin(time * 0.9 + i * 1.7) * 0.14;
-      const a2 = (i / 6) * Math.PI * 2 + ringRot;
-      const rx = Math.sin(a2) * 2.55;
-      const rz = Math.cos(a2) * 2.55 + 0.1;
-      const ry = 2.55 + Math.sin(time * 1.1 + i) * 0.06;
+      const sc = SCATTER[i];
+      const a1 = MathUtils.degToRad(sc.a) + time * 0.07;
       o.position.set(
-        MathUtils.lerp(sx, rx, ring),
-        MathUtils.lerp(sy, ry, ring),
-        MathUtils.lerp(sz, rz, ring),
+        Math.sin(a1) * sc.r,
+        sc.y + Math.sin(time * 0.9 + i * 1.7) * 0.14,
+        Math.cos(a1) * sc.r + 0.1,
       );
       orbPos[i].copy(o.position);
       const target = (hovered === o ? 1.2 : 1) * intro.orb;
@@ -257,7 +212,7 @@ export function createStudio(stage, { onBeat, onStep, onHover } = {}) {
   });
 
   // HTML etiketleri her karede 3D konumlarına bağlanır
-  function bindLabels(stepEls, orbEls) {
+  function bindLabels(stepEls, orbEls = []) {
     stepEls.forEach((el, i) => {
       stage.addLabel(el, (v) => v.set(STEP_X[i], STEP_H[i] * Math.max(stepState[i].v, 0.0001) + 0.02, 0.78));
     });
@@ -266,33 +221,32 @@ export function createStudio(stage, { onBeat, onStep, onHover } = {}) {
     });
   }
 
+  function finishIntro() {
+    intro.done = true;
+    intro.at = stage.time;
+    stage.startMonitoring(0.6);
+  }
+
   function playIntro(skip = false) {
     if (skip) {
-      intro.k = 1;
-      intro.el = 0;
-      intro.arch = 1;
+      Object.assign(intro, { k: 1, el: 0, arch: 1, orb: 1, arrow: 1, particles: 1 });
       stepState.forEach((st) => { st.v = 1; });
-      intro.orb = 1;
-      intro.arrow = 1;
-      intro.particles = 1;
-      intro.done = true;
-      return;
+      finishIntro();
+      return null;
     }
-    const tl = gsap.timeline({ onComplete: () => { intro.done = true; stage.startMonitoring(0.6); } });
-    tl.to(intro, { k: 1, el: 0, duration: 2.6, ease: 'expo.out' }, 0);
-    tl.to(intro, { arch: 1, duration: 1.6, ease: 'expo.out' }, 0);
+    const tl = gsap.timeline({ onComplete: finishIntro });
+    tl.to(intro, { k: 1, el: 0, duration: 2.2, ease: 'expo.out' }, 0);
+    tl.to(intro, { arch: 1, duration: 1.4, ease: 'expo.out' }, 0);
     stepState.forEach((st, i) => {
-      tl.to(st, { v: 1, duration: 0.85, ease: 'power3.out' }, 0.35 + i * 0.16);
+      tl.to(st, { v: 1, duration: 0.8, ease: 'power3.out' }, 0.3 + i * 0.14);
     });
-    tl.to(intro, { arrow: 1, duration: 1.3, ease: 'power2.inOut' }, 1.05);
-    tl.to(intro, { orb: 1, duration: 1.1, ease: 'back.out(1.7)' }, 1.0);
-    tl.to(intro, { particles: 1, duration: 2, ease: 'none' }, 0.6);
+    tl.to(intro, { arrow: 1, duration: 1.1, ease: 'power2.inOut' }, 0.9);
+    tl.to(intro, { orb: 1, duration: 1, ease: 'back.out(1.7)' }, 0.85);
+    tl.to(intro, { particles: 1, duration: 1.6, ease: 'none' }, 0.5);
     return tl;
   }
 
   return {
-    setProgress(p) { progressTarget = clamp01(p); },
-    jumpProgress(p) { progressTarget = progress = clamp01(p); },
     bindLabels,
     playIntro,
     getHovered: () => (hovered ? SERVICES[hovered.userData.index] : null),
