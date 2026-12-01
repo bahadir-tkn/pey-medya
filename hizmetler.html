@@ -1,376 +1,508 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="tr">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <meta name="theme-color" content="#060A16">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Hizmetler | Pey Medya</title>
+  <meta name="description" content="Prodüksiyon ve içerik, sosyal medya yönetimi, Meta reklam yönetimi, kurumsal kimlik ve tasarım, web tasarım, yazılım ve otomasyon. Pey Medya'nın 360° hizmetleri.">
+  <meta name="theme-color" content="#141B7A">
   <meta name="format-detection" content="telephone=no">
-  <title>360° Hizmetler — Pey Medya</title>
-  <meta name="description" content="Pey Medya 360° dijital ajans hizmetleri: Prodüksiyon, içerik üretimi, sosyal medya yönetimi, Meta reklamları, grafik & kurumsal kimlik, web tasarım ve yazılım.">
-  <link rel="icon" type="image/png" href="assets/favicon.png">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="tr_TR">
+  <meta property="og:site_name" content="Pey Medya">
+  <meta property="og:title" content="Hizmetler | Pey Medya">
+  <meta property="og:description" content="Tek ekip, güçlü sonuç. Prodüksiyondan yazılıma 360° hizmetler.">
+  <meta property="og:image" content="assets/og-image.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="assets/favicon.png" type="image/png">
   <link rel="apple-touch-icon" href="assets/favicon.png">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css">
-  <script>
-    (function () {
-      var r = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      if (r) return;
-      var html = document.documentElement;
-      html.classList.add('js-motion');
-      try {
-        if (sessionStorage.getItem('pey_shutter_nav')) {
-          html.classList.add('has-shutter-enter');
-        }
-      } catch (_) {}
-    })();
-  </script>
+  <link rel="preload" href="assets/fonts/urbanist-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/urbanist-latin-ext.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="styles.css?v=4">
+  <script>document.documentElement.classList.add('js');</script>
+  <script src="assets/js/main.js?v=4" defer></script>
 </head>
 <body>
-  <div class="shutter-curtain" id="shutterCurtain" aria-hidden="true">
-    <div class="shutter-blade shutter-blade--top"></div>
-    <div class="shutter-slit"></div>
-    <div class="shutter-blade shutter-blade--bot"></div>
-  </div>
-  <a href="#main" class="sr-only">İçeriğe geç</a>
-  <div class="scroll-progress" aria-hidden="true"><div class="scroll-progress-fill" id="scrollProgressFill"></div></div>
+  <a class="skip-link" href="#icerik">İçeriğe geç</a>
 
-  <header class="nav" id="siteNav">
-    <div class="container nav-inner">
-      <a href="index.html" class="brand" aria-label="Pey Medya Ana Sayfa">
-        <span class="brand-mark">
-          <img src="assets/logo-nav.png" alt="Pey Medya" width="118" height="36">
-        </span>
+  <header class="site-header" data-header>
+    <div class="wrap header-inner">
+      <a class="brand" href="./" aria-label="Pey Medya ana sayfa">
+        <img src="assets/pey-logo.png" width="360" height="184" alt="Pey Medya">
       </a>
-
-      <ul class="nav-menu" id="navMenu">
-        <li><a class="nav-link" href="index.html">Ana Sayfa</a></li>
-        <li><a class="nav-link is-active" href="hizmetler.html" aria-current="page">Hizmetler</a></li>
-        <li><a class="nav-link" href="referanslar.html">Referanslar</a></li>
-        <li><a class="nav-link" href="iletisim.html">İletişim</a></li>
-        <li class="mobile-cta">
-          <a class="btn btn--cobalt" href="iletisim.html">Proje Başlat <svg class="ico"><use href="#i-arrow"/></svg></a>
-        </li>
-        <li class="mobile-drawer-foot" aria-label="Hızlı iletişim">
-          <p class="mobile-drawer-motto">“Peyderpey büyür, birlikte güçleniriz.”</p>
-          <div class="mobile-drawer-links">
-            <a href="https://www.instagram.com/peymedya/?hl=tr" target="_blank" rel="noopener"><svg class="ico"><use href="#i-instagram"/></svg> @peymedya</a>
-            <a href="mailto:iletisim@peymedya.com"><svg class="ico"><use href="#i-mail"/></svg> E-posta</a>
-          </div>
-        </li>
-      </ul>
-
-      <div class="nav-actions">
-        <a class="btn btn--dark btn--sm" href="iletisim.html">Proje Başlat <svg class="ico"><use href="#i-arrow"/></svg></a>
-        <a class="nav-mobile-quick" href="iletisim.html">Teklif Al</a>
-        <button class="nav-toggle" id="navToggle" type="button" aria-label="Menüyü aç" aria-expanded="false" aria-controls="navMenu">
-          <span></span><span></span>
-        </button>
-      </div>
+      <nav class="main-nav" aria-label="Ana menü">
+        <a href="hizmetler.html" aria-current="page">Hizmetler</a>
+        <a href="./#surec">Süreç</a>
+        <a href="./#biz-kimiz">Hakkımızda</a>
+        <a href="iletisim.html">İletişim</a>
+      </nav>
+      <a class="btn btn--sm header-cta" href="iletisim.html#planlayici">Teklif al</a>
+      <button class="menu-btn" type="button" aria-expanded="false" aria-controls="mobil-menu" aria-label="Menüyü aç" data-menu-btn>
+        <span data-menu-label>Menü</span>
+        <span class="menu-btn-lines" aria-hidden="true"></span>
+      </button>
     </div>
   </header>
 
-  <main id="main">
-    <!-- 3D Kaydırmalı Optik Sahneli Üst Alan -->
-    <section class="subpage-hero" id="subpageHero3d">
-      <canvas id="subpage3dCanvas" aria-hidden="true"></canvas>
-      <div class="subpage-flash-veil" id="subpageFlashVeil" aria-hidden="true"></div>
-      <div class="vf-corners vf-corners--sub" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
-      <div class="container">
-        <span class="eyebrow">360° Ajans Hizmetleri</span>
-        <h1 class="h1">Her bir marka <em>ayrı bir özel.</em></h1>
-        <p class="lead">
-          Fikirden sonuca sizi peyderpey taşıyoruz. Prodüksiyondan yazılıma kadar tüm dijital disiplinleri tek ekiple aynı çizgide yönetiyoruz.
-        </p>
+  <div class="mobile-menu" id="mobil-menu" data-menu inert>
+    <nav aria-label="Mobil menü">
+      <a href="./">Ana sayfa <svg class="icon" aria-hidden="true"><use href="assets/icons.svg#ic-chevron"/></svg></a>
+      <a href="hizmetler.html" aria-current="page">Hizmetler <svg class="icon" aria-hidden="true"><use href="assets/icons.svg#ic-chevron"/></svg></a>
+      <a href="./#surec">Süreç <svg class="icon" aria-hidden="true"><use href="assets/icons.svg#ic-chevron"/></svg></a>
+      <a href="./#biz-kimiz">Hakkımızda <svg class="icon" aria-hidden="true"><use href="assets/icons.svg#ic-chevron"/></svg></a>
+      <a href="iletisim.html">İletişim <svg class="icon" aria-hidden="true"><use href="assets/icons.svg#ic-chevron"/></svg></a>
+    </nav>
+    <div class="mobile-menu-foot">
+      <a class="btn btn--sand btn--block" href="iletisim.html#planlayici">Projeni planla</a>
+      <div class="mobile-menu-contact">
+        <a class="btn btn--light" href="https://ig.me/m/peymedya" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#ic-instagram"/></svg>Instagram</a>
+        <a class="btn btn--light" href="mailto:iletisim@peymedya.com"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#ic-mail"/></svg>E-posta</a>
+      </div>
+      <p class="mobile-menu-motto">Peyderpey büyür, birlikte güçleniriz.</p>
+    </div>
+  </div>
+
+  <main id="icerik">
+    <section class="page-hero on-royal" data-hero aria-labelledby="sayfa-baslik">
+      <div class="page-hero-arches" aria-hidden="true"><i></i><i></i><i></i></div>
+      <div class="wrap">
+        <p class="kicker">Hizmetler</p>
+        <h1 class="h1" id="sayfa-baslik">Tek ekip, güçlü sonuç.</h1>
+        <p class="lead">Prodüksiyondan yazılıma, markanızın ihtiyaç duyduğu her şeyi aynı strateji ve aynı ekiple üretiyoruz. İhtiyacınıza uygun olanı seçin, gerisini birlikte planlayalım.</p>
       </div>
     </section>
 
-    <!-- Alt Bölümler Hızlı Atlama Barı -->
-    <nav class="subnav" id="subnav" aria-label="Hizmet kategorileri">
-      <div class="subnav-inner">
-        <a href="#produksiyon" class="is-active">01 · Prodüksiyon &amp; İçerik</a>
-        <a href="#sosyal">02 · Sosyal Medya</a>
-        <a href="#reklam">03 · Meta Reklamları</a>
-        <a href="#tasarim">04 · Kurumsal Kimlik</a>
-        <a href="#web">05 · Web Tasarım</a>
-        <a href="#yazilim">06 · Yazılım &amp; Otomasyon</a>
-        <a href="#surec">Süreç</a>
+    <nav class="subnav" aria-label="Hizmet kategorileri">
+      <div class="subnav-track" data-subnav>
+        <a href="#produksiyon">Prodüksiyon</a>
+        <a href="#sosyal">Sosyal medya</a>
+        <a href="#reklam">Meta reklam</a>
+        <a href="#tasarim">Kimlik ve tasarım</a>
+        <a href="#web">Web tasarım</a>
+        <a href="#yazilim">Yazılım</a>
+        <a href="#calisma-modeli">Çalışma modeli</a>
       </div>
     </nav>
 
-    <!-- 01 · Prodüksiyon & İçerik Üretimi -->
-    <section class="section section--white hz-row" id="produksiyon" data-spy>
-      <div class="container hz-grid">
-        <div class="hz-copy" data-reveal>
-          <span class="hz-no">01 · PRODÜKSİYON &amp; İÇERİK ÜRETİMİ</span>
-          <h2>Fikri kadraja alıyoruz.</h2>
-          <p class="lead">
-            İçerik üretimi sadece video çekmek değil, doğru stratejiyi kurmakla başlar. Markanız için doğru fikri stüdyo ve mekân çekimleriyle bir araya getiriyoruz.
-          </p>
-          <ul class="check-list">
-            <li>Profesyonel fotoğraf ve video çekimi</li>
-            <li>Reels &amp; kısa format hikâye kurgusu</li>
-            <li>Ürün, mekân ve marka odaklı görsel üretim</li>
-            <li>Doğru ışık, kadraj ve renk yönetimi</li>
-          </ul>
-          <a class="btn btn--dark" href="iletisim.html?hizmet=Prodüksiyon%7Cİçerik%20Üretimi">Bu Alan İçin Teklif Al <svg class="ico"><use href="#i-arrow"/></svg></a>
+    <!-- 1. Prodüksiyon -->
+    <section class="svc-detail" id="produksiyon" aria-labelledby="produksiyon-baslik">
+      <div class="wrap svc-detail-grid">
+        <div class="svc-art">
+          <svg viewBox="0 0 400 480" role="img" aria-labelledby="art1">
+            <title id="art1">Kamera vizöründen görünen bir objektif</title>
+            <defs>
+              <clipPath id="kemer1"><path d="M0 480V200A200 200 0 0 1 400 200V480Z"/></clipPath>
+              <radialGradient id="lens1" cx="40%" cy="36%" r="72%">
+                <stop offset="0" stop-color="#5090C0"/>
+                <stop offset=".55" stop-color="#27329F"/>
+                <stop offset="1" stop-color="#0D1259"/>
+              </radialGradient>
+            </defs>
+            <g clip-path="url(#kemer1)">
+              <rect width="400" height="480" fill="#141B7A"/>
+              <path d="M30 480V212A170 170 0 0 1 370 212V480" fill="none" stroke="#D9C8B4" stroke-opacity=".28" stroke-width="1.5"/>
+              <g fill="none" stroke="#D9C8B4" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M72 172v-32h32"/>
+                <path d="M328 172v-32h-32"/>
+                <path d="M72 404v32h32"/>
+                <path d="M328 404v32h-32"/>
+              </g>
+              <circle cx="94" cy="166" r="6" fill="#F0605D"/>
+              <text x="108" y="171.5" font-family="Urbanist, sans-serif" font-size="15" font-weight="800" letter-spacing="1.5" fill="#F6F2EB">REC</text>
+              <text x="306" y="171.5" text-anchor="end" font-family="Urbanist, sans-serif" font-size="14" font-weight="700" letter-spacing=".5" fill="#D9C8B4">00:00:24</text>
+              <circle cx="200" cy="292" r="100" fill="#1C2590" stroke="#D9C8B4" stroke-opacity=".5" stroke-width="2"/>
+              <circle cx="200" cy="292" r="82" fill="#0D1259"/>
+              <circle cx="200" cy="292" r="68" fill="url(#lens1)"/>
+              <circle cx="200" cy="292" r="46" fill="none" stroke="#F6F2EB" stroke-opacity=".2" stroke-width="2"/>
+              <circle cx="200" cy="292" r="26" fill="#0D1259"/>
+              <ellipse cx="176" cy="266" rx="15" ry="9" transform="rotate(-32 176 266)" fill="#F6F2EB" fill-opacity=".78"/>
+              <circle cx="224" cy="316" r="5" fill="#F6F2EB" fill-opacity=".4"/>
+            </g>
+          </svg>
         </div>
-        <div class="hz-visual" data-reveal>
-          <div class="hz-frame" data-lb data-src="assets/posts/post-fikri-kadraja-aliyoruz.jpg" data-title="Prodüksiyon & İçerik Üretimi" data-text="Markanız için doğru fikri, doğru stratejiyle bir araya getiriyoruz.">
-            <img src="assets/posts/post-fikri-kadraja-aliyoruz.jpg" alt="Pey Medya Prodüksiyon — Fikri Kadraja Alıyoruz" width="540" height="675" loading="lazy">
-          </div>
+        <div class="svc-copy">
+          <p class="kicker">Prodüksiyon ve içerik</p>
+          <h2 class="h2" id="produksiyon-baslik">Bir fikir, doğru kadrajla çok daha güçlü anlatılır.</h2>
+          <p class="lead">İçerik üretimi sadece video çekmek değil, doğru stratejiyi kurmakla başlar. Fikrinizi görüntüye, görüntüyü güçlü bir hikâyeye dönüştürüyoruz.</p>
+          <ul class="feature-list">
+            <li><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#ic-check"/></svg>Profesyonel fotoğraf ve video çekimi</li>
+            <li><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#ic-check"/></svg>Reels ve kısa video prodüksiyonu</li>
+            <li><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#ic-check"/></svg>Kreatif kurgu ve montaj</li>
+            <li><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#ic-check"/></svg>Ürün, mekân ve marka odaklı içerik</li>
+          </ul>
+          <a class="btn" href="iletisim.html?hizmet=produksiyon#planlayici">Prodüksiyon için teklif al</a>
         </div>
       </div>
     </section>
 
-    <!-- 02 · Sosyal Medya Yönetimi -->
-    <section class="section hz-row is-rev" id="sosyal" data-spy>
-      <div class="container hz-grid">
-        <div class="hz-copy" data-reveal>
-          <span class="hz-no">02 · SOSYAL MEDYA YÖNETİMİ</span>
-          <h2>Sadece görünür olmak yetmez, anlamlı olmak gerek.</h2>
-          <p class="lead">
-            Trendleri takip ediyoruz ama işimizi trendlere bırakmıyoruz. Stratejiyle yönetiyor, içerikle dikkat çekiyor ve hesabınıza tutarlı bir kimlik kazandırıyoruz.
-          </p>
-          <ul class="check-list">
-            <li>Markaya özel içerik takvimi ve yayın planlaması</li>
-            <li>Düzenli tasarım ve video entegrasyonu</li>
-            <li>Bütüncül profil ve görsel feed mimarisi</li>
-            <li>Düzenli analiz ve gelişim adımları</li>
-          </ul>
-          <a class="btn btn--dark" href="iletisim.html?hizmet=Sosyal%20Medya">Sosyal Medya Planla <svg class="ico"><use href="#i-arrow"/></svg></a>
+    <!-- 2. Sosyal medya -->
+    <section class="svc-detail svc-detail--sand svc-detail--flip" id="sosyal" aria-labelledby="sosyal-baslik">
+      <div class="wrap svc-detail-grid">
+        <div class="svc-art">
+          <svg viewBox="0 0 400 480" role="img" aria-labelledby="art2">
+            <title id="art2">İçerik akışı planlanmış bir telefon ekranı</title>
+            <defs>
+              <clipPath id="kemer2"><path d="M0 480V200A200 200 0 0 1 400 200V480Z"/></clipPath>
+            </defs>
+            <g clip-path="url(#kemer2)">
+              <rect width="400" height="480" fill="#EADFD1"/>
+              <path d="M30 480V212A170 170 0 0 1 370 212V480" fill="none" stroke="#10164F" stroke-opacity=".12" stroke-width="1.5"/>
+              <rect x="112" y="116" width="176" height="336" rx="30" fill="#FFFFFF" stroke="#10164F" stroke-width="3"/>
+              <rect x="170" y="130" width="60" height="9" rx="4.5" fill="#10164F"/>
+              <circle cx="146" cy="174" r="16" fill="#141B7A"/>
+              <path d="M139 182v-8a7 7 0 0 1 14 0v8z" fill="#D9C8B4"/>
+              <rect x="170" y="164" width="74" height="8" rx="4" fill="#10164F" fill-opacity=".85"/>
+              <rect x="170" y="178" width="48" height="7" rx="3.5" fill="#10164F" fill-opacity=".3"/>
+              <rect x="129" y="204" width="44" height="44" rx="6" fill="#141B7A"/>
+              <rect x="179" y="204" width="44" height="44" rx="6" fill="#D9C8B4"/>
+              <rect x="229" y="204" width="44" height="44" rx="6" fill="#5090C0"/>
+              <rect x="129" y="254" width="44" height="44" rx="6" fill="#D9C8B4"/>
+              <rect x="179" y="254" width="44" height="44" rx="6" fill="#2347C6"/>
+              <rect x="229" y="254" width="44" height="44" rx="6" fill="#141B7A"/>
+              <rect x="129" y="304" width="44" height="44" rx="6" fill="#5090C0"/>
+              <rect x="179" y="304" width="44" height="44" rx="6" fill="#141B7A"/>
+              <rect x="229" y="304" width="44" height="44" rx="6" fill="#D9C8B4"/>
+              <path d="M190 292v-14a11 11 0 0 1 22 0v14z" fill="#F6F2EB"/>
+              <path d="M240 342v-14a11 11 0 0 1 22 0v14z" fill="#141B7A"/>
+              <rect x="129" y="364" width="144" height="9" rx="4.5" fill="#10164F" fill-opacity=".15"/>
+              <rect x="129" y="380" width="96" height="9" rx="4.5" fill="#10164F" fill-opacity=".1"/>
+              <circle cx="160" cy="420" r="5" fill="#10164F" fill-opacity=".3"/>
+              <circle cx="200" cy="420" r="5" fill="#10164F" fill-opacity=".3"/>
+              <circle cx="240" cy="420" r="5" fill="#10164F" fill-opacity=".3"/>
+              <circle cx="318" cy="158" r="34" fill="#141B7A"/>
+              <path d="M318 176l-13.5-13.5a8.5 8.5 0 0 1 12-12l1.5 1.5 1.5-1.5a8.5 8.5 0 0 1 12 12z" fill="#D9C8B4"/>
+              <rect x="36" y="284" width="104" height="50" rx="25" fill="#FFFFFF" stroke="#10164F" stroke-width="3"/>
+              <circle cx="64" cy="309" r="6" fill="#141B7A"/>
+              <circle cx="88" cy="309" r="6" fill="#2347C6" fill-opacity=".75"/>
+              <circle cx="112" cy="309" r="6" fill="#5090C0" fill-opacity=".6"/>
+            </g>
+          </svg>
         </div>
-        <div class="hz-visual" data-reveal>
-          <div class="hz-frame" data-lb data-src="assets/posts/sosyal-medya.jpg" data-title="Sosyal Medya Yönetimi" data-text="Sadece görünür olmak yetmez; planlı ve anlamlı iletişim gerekir.">
-            <img src="assets/posts/sosyal-medya.jpg" alt="Sosyal Medya Yönetimi" width="540" height="675" loading="lazy">
-          </div>
+        <div class="svc-copy">
+          <p class="kicker">Sosyal medya yönetimi</p>
+          <h2 class="h2" id="sosyal-baslik">Sadece paylaşmıyoruz, içeriğin arkasındaki sistemi kuruyoruz.</h2>
+          <p class="lead">Markanızı sadece görünür değil, hatırlanır hale getiren içerik ve iletişim stratejileri geliştiriyoruz. Trendleri takip ediyor, işimizi trendlere bırakmıyoruz.</p>
+          <ul class="feature-list">
+            <li><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#ic-check"/></svg>İçerik planlama ve yayın takvimi</li>
+            <li><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#ic-check"/></svg>Tutarlı bir tasarım dili</li>
+            <li><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#ic-check"/></svg>Düzenli paylaşım</li>
+            <li><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#ic-check"/></svg>Topluluk yönetimi</li>
+          </ul>
+          <a class="btn" href="iletisim.html?hizmet=sosyal#planlayici">Sosyal medya için teklif al</a>
         </div>
       </div>
     </section>
 
-    <!-- 03 · Performans & Meta Reklamları -->
-    <section class="section section--white hz-row" id="reklam" data-spy>
-      <div class="container hz-grid">
-        <div class="hz-copy" data-reveal>
-          <span class="hz-no">03 · REKLAM YÖNETİMİ &amp; DİJİTAL STRATEJİ</span>
-          <h2>Harcamalarınızı değil, potansiyel kazançlarınızı büyütün.</h2>
-          <p class="lead">
-            Müşteriniz sizi değil rakibinizin reklamını görüp ona yazıyor olabilir. Doğru hedef kitle, doğru kreatif ve veri odaklı optimizasyonla görünürlüğünüzü yönetiyoruz.
-          </p>
-          <ul class="check-list">
-            <li>Meta Ads (Instagram &amp; Facebook) reklam kurguları</li>
-            <li>Sektöre özel hedef kitle segmentasyonu</li>
-            <li>Reklam kreatiflerinin üretim ve test süreci</li>
-            <li>Veriye göre sürekli optimizasyon</li>
-          </ul>
-          <a class="btn btn--dark" href="iletisim.html?hizmet=Reklam%20Yönetimi">Reklam Kurgusu Planla <svg class="ico"><use href="#i-arrow"/></svg></a>
+    <!-- 3. Meta reklam -->
+    <section class="svc-detail" id="reklam" aria-labelledby="reklam-baslik">
+      <div class="wrap svc-detail-grid">
+        <div class="svc-art">
+          <svg viewBox="0 0 400 480" role="img" aria-labelledby="art3">
+            <title id="art3">Hedefin merkezine giden ok ve yükselen çubuklar</title>
+            <defs>
+              <clipPath id="kemer3"><path d="M0 480V200A200 200 0 0 1 400 200V480Z"/></clipPath>
+            </defs>
+            <g clip-path="url(#kemer3)">
+              <rect width="400" height="480" fill="#141B7A"/>
+              <path d="M30 480V212A170 170 0 0 1 370 212V480" fill="none" stroke="#D9C8B4" stroke-opacity=".28" stroke-width="1.5"/>
+              <circle cx="200" cy="214" r="98" fill="none" stroke="#D9C8B4" stroke-opacity=".3" stroke-width="2"/>
+              <circle cx="200" cy="214" r="72" fill="#1C2590" stroke="#D9C8B4" stroke-opacity=".55" stroke-width="2"/>
+              <circle cx="200" cy="214" r="46" fill="#27329F" stroke="#D9C8B4" stroke-width="2"/>
+              <circle cx="200" cy="214" r="20" fill="#D9C8B4"/>
+              <path d="M216 198L318 96" stroke="#F6F2EB" stroke-width="6" stroke-linecap="round"/>
+              <path d="M204 210L226.6 207.2L206.8 187.4Z" fill="#F6F2EB" stroke="#F6F2EB" stroke-width="3" stroke-linejoin="round"/>
+              <path d="M326 88l-6 22M326 88l-22 6M314 100l-6 22M314 100l-22 6" stroke="#D9C8B4" stroke-width="4" stroke-linecap="round" fill="none"/>
+              <rect x="96" y="396" width="40" height="100" rx="8" fill="#5090C0" fill-opacity=".5"/>
+              <rect x="152" y="370" width="40" height="126" rx="8" fill="#5090C0" fill-opacity=".75"/>
+              <rect x="208" y="342" width="40" height="154" rx="8" fill="#5090C0"/>
+              <rect x="264" y="312" width="40" height="184" rx="8" fill="#D9C8B4"/>
+            </g>
+          </svg>
         </div>
-        <div class="hz-visual" data-reveal>
-          <div class="hz-frame" data-lb data-src="assets/posts/post-meta-reklamlari.jpg" data-title="Meta Reklam Yönetimi" data-text="Reklam harcamalarınızı değil, potansiyel kazançlarınızı artırın.">
-            <img src="assets/posts/post-meta-reklamlari.jpg" alt="Meta Reklamları" width="540" height="675" loading="lazy">
-          </div>
+        <div class="svc-copy">
+          <p class="kicker">Meta reklam yönetimi</p>
+          <h2 class="h2" id="reklam-baslik">Görünmek yetmez, sonuç getirmeli.</h2>
+          <p class="lead">Müşteriniz sizi aramıyorsa, büyük ihtimalle rakibinizle konuşuyordur. Doğru hedefleme ve güçlü stratejiyle reklam bütçenizi daha verimli kullanmanızı sağlıyoruz.</p>
+          <ul class="feature-list">
+            <li><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#ic-check"/></svg>Hedef kitle analizi</li>
+            <li><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#ic-check"/></svg>Dönüşüm odaklı kampanya kurgusu</li>
+            <li><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#ic-check"/></svg>Reklam görsellerinin üretimi</li>
+            <li><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#ic-check"/></svg>Optimizasyon ve raporlama</li>
+          </ul>
+          <a class="btn" href="iletisim.html?hizmet=reklam#planlayici">Reklam yönetimi için teklif al</a>
         </div>
       </div>
     </section>
 
-    <!-- 04 · Grafik Tasarım & Kurumsal Kimlik -->
-    <section class="section hz-row is-rev" id="tasarim" data-spy>
-      <div class="container hz-grid">
-        <div class="hz-copy" data-reveal>
-          <span class="hz-no">04 · GRAFİK TASARIM &amp; KURUMSAL KİMLİK</span>
-          <h2>Markan nasıl hatırlanıyor?</h2>
-          <p class="lead">
-            Her fikri markanıza özel işliyoruz. Renklerden tipografiye, kurumsal gönderi şablonlarından kampanya görsellerine kadar akılda kalan bir tasarım dili kuruyoruz.
-          </p>
-          <ul class="check-list">
-            <li>Kurumsal kimlik ve marka görsel dili oluşturma</li>
-            <li>Kreatif reklam ve sosyal medya gönderi tasarımları</li>
-            <li>Kurumsal tutarlılık ve rehber tasarım sistemi</li>
-            <li>Özgün tipografi ve renk mimarisi</li>
-          </ul>
-          <a class="btn btn--dark" href="iletisim.html?hizmet=Kurumsal%20Kimlik">Kimlik Tasarımı Başlat <svg class="ico"><use href="#i-arrow"/></svg></a>
+    <!-- 4. Kurumsal kimlik -->
+    <section class="svc-detail svc-detail--sand svc-detail--flip" id="tasarim" aria-labelledby="tasarim-baslik">
+      <div class="wrap svc-detail-grid">
+        <div class="svc-art">
+          <svg viewBox="0 0 400 480" role="img" aria-labelledby="art4">
+            <title id="art4">Renk kartelası ve yazı tipi örneği</title>
+            <defs>
+              <clipPath id="kemer4"><path d="M0 480V200A200 200 0 0 1 400 200V480Z"/></clipPath>
+            </defs>
+            <g clip-path="url(#kemer4)">
+              <rect width="400" height="480" fill="#FFFFFF"/>
+              <path d="M30 480V212A170 170 0 0 1 370 212V480" fill="none" stroke="#10164F" stroke-opacity=".12" stroke-width="1.5"/>
+              <g transform="translate(262 418)">
+                <g transform="rotate(-34)">
+                  <rect x="-38" y="-268" width="76" height="280" rx="14" fill="#D9C8B4"/>
+                  <rect x="-26" y="-64" width="52" height="8" rx="4" fill="#FFFFFF" fill-opacity=".75"/>
+                  <circle cx="0" cy="-14" r="7" fill="#FFFFFF"/>
+                </g>
+                <g transform="rotate(-17)">
+                  <rect x="-38" y="-268" width="76" height="280" rx="14" fill="#5090C0"/>
+                  <rect x="-26" y="-64" width="52" height="8" rx="4" fill="#FFFFFF" fill-opacity=".75"/>
+                  <circle cx="0" cy="-14" r="7" fill="#FFFFFF"/>
+                </g>
+                <g>
+                  <rect x="-38" y="-268" width="76" height="280" rx="14" fill="#2347C6"/>
+                  <rect x="-26" y="-64" width="52" height="8" rx="4" fill="#FFFFFF" fill-opacity=".75"/>
+                  <circle cx="0" cy="-14" r="7" fill="#FFFFFF"/>
+                </g>
+                <g transform="rotate(17)">
+                  <rect x="-38" y="-268" width="76" height="280" rx="14" fill="#141B7A"/>
+                  <rect x="-26" y="-64" width="52" height="8" rx="4" fill="#FFFFFF" fill-opacity=".75"/>
+                  <circle cx="0" cy="-14" r="7" fill="#FFFFFF"/>
+                </g>
+              </g>
+              <rect x="48" y="222" width="172" height="196" rx="20" fill="#F5EFE7" stroke="#10164F" stroke-opacity=".14" stroke-width="1.5"/>
+              <text x="70" y="348" font-family="Urbanist, sans-serif" font-size="104" font-weight="800" letter-spacing="-4" fill="#10164F">Aa</text>
+              <rect x="72" y="370" width="92" height="9" rx="4.5" fill="#10164F" fill-opacity=".2"/>
+              <rect x="72" y="386" width="60" height="9" rx="4.5" fill="#10164F" fill-opacity=".12"/>
+              <circle cx="76" cy="248" r="8" fill="#141B7A"/>
+              <circle cx="98" cy="248" r="8" fill="#5090C0"/>
+              <circle cx="120" cy="248" r="8" fill="#D9C8B4"/>
+            </g>
+          </svg>
         </div>
-        <div class="hz-visual" data-reveal>
-          <div class="hz-frame" data-lb data-src="assets/posts/post-markan-nasil-hatirlaniyor.jpg" data-title="Grafik & Kurumsal Kimlik Tasarımı" data-text="Markan nasıl hatırlanıyor? Güçlü ve tutarlı görsel kimlik.">
-            <img src="assets/posts/post-markan-nasil-hatirlaniyor.jpg" alt="Markan Nasıl Hatırlanıyor?" width="540" height="675" loading="lazy">
-          </div>
+        <div class="svc-copy">
+          <p class="kicker">Kurumsal kimlik ve tasarım</p>
+          <h2 class="h2" id="tasarim-baslik">Markanız nasıl hatırlanıyor?</h2>
+          <p class="lead">Renkten tipografiye, logodan kampanya görsellerine kadar markanıza akılda kalan ve her yerde aynı güveni veren bir dil kuruyoruz.</p>
+          <ul class="feature-list">
+            <li><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#ic-check"/></svg>Logo ve kurumsal kimlik</li>
+            <li><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#ic-check"/></svg>Renk ve tipografi sistemi</li>
+            <li><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#ic-check"/></svg>Sosyal medya ve reklam tasarımları</li>
+            <li><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#ic-check"/></svg>Kreatif kampanya tasarımı</li>
+          </ul>
+          <a class="btn" href="iletisim.html?hizmet=kimlik#planlayici">Kimlik tasarımı için teklif al</a>
         </div>
       </div>
     </section>
 
-    <!-- 05 · Web Tasarım -->
-    <section class="section section--white hz-row" id="web" data-spy>
-      <div class="container hz-grid">
-        <div class="hz-copy" data-reveal>
-          <span class="hz-no">05 · WEB TASARIM &amp; DİJİTAL VİTRİN</span>
-          <h2>Dijitaldeki merkez üssünüz.</h2>
-          <p class="lead">
-            Reklam ve sosyal medyadan gelen kullanıcıyı güvenle karşılayan, markanızın karakterini doğrudan yansıtan modern, hızlı ve mobil uyumlu web deneyimleri tasarlıyoruz.
-          </p>
-          <ul class="check-list">
-            <li>Markaya özel modern arayüz (UI/UX) tasarımı</li>
-            <li>Masaüstü ve mobilde yüksek görsel uyum</li>
-            <li>Kurumsal tanıtım ve ürün vitrin mimarisi</li>
-            <li>Temiz kod yapısı ve arama motoru temelleri</li>
-          </ul>
-          <a class="btn btn--dark" href="iletisim.html?hizmet=Web%20Tasarım">Web Projesi Başlat <svg class="ico"><use href="#i-arrow"/></svg></a>
+    <!-- 5. Web -->
+    <section class="svc-detail" id="web" aria-labelledby="web-baslik">
+      <div class="wrap svc-detail-grid">
+        <div class="svc-art">
+          <svg viewBox="0 0 400 480" role="img" aria-labelledby="art5">
+            <title id="art5">Masaüstü ve telefonda aynı web sitesi</title>
+            <defs>
+              <clipPath id="kemer5"><path d="M0 480V200A200 200 0 0 1 400 200V480Z"/></clipPath>
+            </defs>
+            <g clip-path="url(#kemer5)">
+              <rect width="400" height="480" fill="#1C2590"/>
+              <path d="M30 480V212A170 170 0 0 1 370 212V480" fill="none" stroke="#D9C8B4" stroke-opacity=".28" stroke-width="1.5"/>
+              <rect x="40" y="150" width="300" height="236" rx="16" fill="#F6F2EB"/>
+              <path d="M40 166a16 16 0 0 1 16-16h268a16 16 0 0 1 16 16v14H40z" fill="#EADFD1"/>
+              <circle cx="60" cy="165" r="4.5" fill="#10164F" fill-opacity=".35"/>
+              <circle cx="74" cy="165" r="4.5" fill="#10164F" fill-opacity=".35"/>
+              <circle cx="88" cy="165" r="4.5" fill="#10164F" fill-opacity=".35"/>
+              <rect x="108" y="158" width="150" height="14" rx="7" fill="#FFFFFF"/>
+              <rect x="56" y="194" width="268" height="92" rx="10" fill="#141B7A"/>
+              <rect x="72" y="214" width="116" height="12" rx="6" fill="#F6F2EB"/>
+              <rect x="72" y="234" width="84" height="9" rx="4.5" fill="#F6F2EB" fill-opacity=".55"/>
+              <rect x="72" y="256" width="58" height="16" rx="8" fill="#D9C8B4"/>
+              <path d="M240 286v-30a30 30 0 0 1 60 0v30z" fill="#5090C0"/>
+              <rect x="56" y="298" width="82" height="72" rx="8" fill="#FFFFFF"/>
+              <rect x="149" y="298" width="82" height="72" rx="8" fill="#FFFFFF"/>
+              <rect x="242" y="298" width="82" height="72" rx="8" fill="#FFFFFF"/>
+              <rect x="66" y="308" width="18" height="18" rx="5" fill="#D9C8B4"/>
+              <rect x="159" y="308" width="18" height="18" rx="5" fill="#5090C0"/>
+              <rect x="252" y="308" width="18" height="18" rx="5" fill="#141B7A"/>
+              <rect x="66" y="336" width="56" height="7" rx="3.5" fill="#10164F" fill-opacity=".3"/>
+              <rect x="159" y="336" width="56" height="7" rx="3.5" fill="#10164F" fill-opacity=".3"/>
+              <rect x="252" y="336" width="56" height="7" rx="3.5" fill="#10164F" fill-opacity=".3"/>
+              <rect x="66" y="350" width="38" height="7" rx="3.5" fill="#10164F" fill-opacity=".15"/>
+              <rect x="159" y="350" width="38" height="7" rx="3.5" fill="#10164F" fill-opacity=".15"/>
+              <rect x="252" y="350" width="38" height="7" rx="3.5" fill="#10164F" fill-opacity=".15"/>
+              <rect x="282" y="258" width="94" height="184" rx="18" fill="#0D1259" stroke="#F6F2EB" stroke-width="3"/>
+              <rect x="315" y="268" width="28" height="6" rx="3" fill="#F6F2EB" fill-opacity=".4"/>
+              <rect x="293" y="284" width="72" height="48" rx="8" fill="#D9C8B4"/>
+              <path d="M314 332v-12a15 15 0 0 1 30 0v12z" fill="#141B7A"/>
+              <rect x="293" y="342" width="56" height="7" rx="3.5" fill="#F6F2EB" fill-opacity=".8"/>
+              <rect x="293" y="356" width="40" height="7" rx="3.5" fill="#F6F2EB" fill-opacity=".45"/>
+              <rect x="293" y="376" width="72" height="18" rx="9" fill="#2347C6"/>
+            </g>
+          </svg>
         </div>
-        <div class="hz-visual" data-reveal>
-          <div class="hz-frame" data-lb data-src="assets/posts/web-yazilim.jpg" data-title="Web Tasarım" data-text="Markanızın dijital vitrini için özel tasarlanmış arayüzler.">
-            <img src="assets/posts/web-yazilim.jpg" alt="Web Tasarım" width="540" height="675" loading="lazy">
-          </div>
+        <div class="svc-copy">
+          <p class="kicker">Web tasarım</p>
+          <h2 class="h2" id="web-baslik">Web sitesi yalnızca güzel görünmemeli, markanız için çalışmalı.</h2>
+          <p class="lead">Reklamdan ve sosyal medyadan gelen ziyaretçiyi güvenle karşılayan; hızlı, mobil uyumlu ve kullanıcı odaklı web siteleri tasarlıyoruz.</p>
+          <ul class="feature-list">
+            <li><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#ic-check"/></svg>Kurumsal web sitesi</li>
+            <li><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#ic-check"/></svg>Arayüz ve kullanıcı deneyimi tasarımı</li>
+            <li><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#ic-check"/></svg>Mobil uyum ve hız</li>
+            <li><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#ic-check"/></svg>E-ticaret çözümleri</li>
+          </ul>
+          <a class="btn" href="iletisim.html?hizmet=web#planlayici">Web sitesi için teklif al</a>
         </div>
       </div>
     </section>
 
-    <!-- 06 · Yazılım & Otomasyon -->
-    <section class="section hz-row is-rev" id="yazilim" data-spy style="border-bottom:0">
-      <div class="container hz-grid">
-        <div class="hz-copy" data-reveal>
-          <span class="hz-no">06 · YAZILIM &amp; OTOMASYON</span>
-          <h2>Siz sadece işinize odaklanın.</h2>
-          <p class="lead">
-            Siz işinize odaklanırken tüm süreçlerinizi yöneten sistemlerle operasyonel yükünüzü hafifletiyoruz. İhtiyacınıza göre şekillenen özel yazılım çözümleri geliştiriyoruz.
-          </p>
-          <ul class="check-list">
-            <li>İş akışlarına özel yazılım geliştirme</li>
-            <li>Süreç otomasyonu ve verimlilik araçları</li>
-            <li>Özel yönetim panelleri ve entegrasyonlar</li>
-            <li>Ölçeklenebilir dijital altyapı</li>
-          </ul>
-          <a class="btn btn--dark" href="iletisim.html?hizmet=Yazılım%20%26%20Otomasyon">Yazılım İhtiyacını Konuşalım <svg class="ico"><use href="#i-arrow"/></svg></a>
+    <!-- 6. Yazılım -->
+    <section class="svc-detail svc-detail--sand svc-detail--flip" id="yazilim" aria-labelledby="yazilim-baslik">
+      <div class="wrap svc-detail-grid">
+        <div class="svc-art">
+          <svg viewBox="0 0 400 480" role="img" aria-labelledby="art6">
+            <title id="art6">Birbirine bağlı otomasyon adımları</title>
+            <defs>
+              <clipPath id="kemer6"><path d="M0 480V200A200 200 0 0 1 400 200V480Z"/></clipPath>
+            </defs>
+            <g clip-path="url(#kemer6)">
+              <rect width="400" height="480" fill="#0D1259"/>
+              <path d="M30 480V212A170 170 0 0 1 370 212V480" fill="none" stroke="#D9C8B4" stroke-opacity=".28" stroke-width="1.5"/>
+              <g fill="none" stroke="#D9C8B4" stroke-width="3" stroke-linecap="round">
+                <path d="M110 186C110 214 160 210 168 236"/>
+                <path d="M292 192C292 214 240 210 232 236"/>
+                <path d="M178 300C170 324 112 322 112 350"/>
+                <path d="M222 300C230 324 290 326 290 356"/>
+              </g>
+              <circle cx="110" cy="186" r="5" fill="#D9C8B4"/>
+              <circle cx="292" cy="192" r="5" fill="#D9C8B4"/>
+              <circle cx="112" cy="350" r="5" fill="#D9C8B4"/>
+              <circle cx="290" cy="356" r="5" fill="#D9C8B4"/>
+              <rect x="58" y="130" width="104" height="56" rx="16" fill="#1C2590" stroke="#D9C8B4" stroke-opacity=".5" stroke-width="1.5"/>
+              <circle cx="82" cy="158" r="9" fill="#5090C0"/>
+              <rect x="100" y="150" width="48" height="7" rx="3.5" fill="#F6F2EB" fill-opacity=".85"/>
+              <rect x="100" y="162" width="32" height="7" rx="3.5" fill="#F6F2EB" fill-opacity=".4"/>
+              <rect x="240" y="136" width="104" height="56" rx="16" fill="#1C2590" stroke="#D9C8B4" stroke-opacity=".5" stroke-width="1.5"/>
+              <circle cx="264" cy="164" r="9" fill="#D9C8B4"/>
+              <rect x="282" y="156" width="48" height="7" rx="3.5" fill="#F6F2EB" fill-opacity=".85"/>
+              <rect x="282" y="168" width="32" height="7" rx="3.5" fill="#F6F2EB" fill-opacity=".4"/>
+              <rect x="130" y="236" width="140" height="64" rx="18" fill="#F6F2EB"/>
+              <text x="200" y="279" text-anchor="middle" font-family="Urbanist, sans-serif" font-size="30" font-weight="800" fill="#141B7A">&lt;/&gt;</text>
+              <rect x="56" y="350" width="112" height="60" rx="16" fill="#1C2590" stroke="#D9C8B4" stroke-opacity=".5" stroke-width="1.5"/>
+              <rect x="70" y="368" width="44" height="24" rx="12" fill="#5090C0"/>
+              <circle cx="102" cy="380" r="9" fill="#F6F2EB"/>
+              <rect x="124" y="376" width="30" height="8" rx="4" fill="#F6F2EB" fill-opacity=".5"/>
+              <rect x="234" y="356" width="112" height="60" rx="16" fill="#D9C8B4"/>
+              <circle cx="258" cy="386" r="12" fill="#141B7A"/>
+              <path d="M252.5 386.5l4 4 7.5-8.5" fill="none" stroke="#D9C8B4" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+              <rect x="278" y="378" width="52" height="8" rx="4" fill="#141B7A" fill-opacity=".6"/>
+              <rect x="278" y="390" width="36" height="7" rx="3.5" fill="#141B7A" fill-opacity=".3"/>
+            </g>
+          </svg>
         </div>
-        <div class="hz-visual" data-reveal>
-          <div class="hz-frame" data-lb data-src="assets/posts/post-calisin-yazilim.jpg" data-title="Yazılım & Otomasyon Sistemleri" data-text="Siz işinize odaklanırken tüm süreçlerinizi yöneten sistemler.">
-            <img src="assets/posts/post-calisin-yazilim.jpg" alt="Yazılım ve Otomasyon" width="540" height="675" loading="lazy">
-          </div>
+        <div class="svc-copy">
+          <p class="kicker">Yazılım ve otomasyon</p>
+          <h2 class="h2" id="yazilim-baslik">Dijitalde sadece görünmeyin, çalışın.</h2>
+          <p class="lead">Siz işinize odaklanırken süreçlerinizi yöneten sistemler kuruyoruz. İhtiyacınıza göre şekillenen özel yazılımlarla operasyon yükünüzü hafifletiyoruz.</p>
+          <ul class="feature-list">
+            <li><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#ic-check"/></svg>Özel yazılım geliştirme</li>
+            <li><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#ic-check"/></svg>Mobil uygulama geliştirme</li>
+            <li><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#ic-check"/></svg>Süreç otomasyonu</li>
+            <li><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#ic-check"/></svg>Yönetim panelleri ve entegrasyonlar</li>
+          </ul>
+          <a class="btn" href="iletisim.html?hizmet=yazilim#planlayici">Yazılım için teklif al</a>
         </div>
       </div>
     </section>
 
-    <!-- Peyderpey 4 Adımlı Süreç Çizelgesi -->
-    <section class="section" id="surec" data-spy>
-      <div class="container">
-        <div class="section-head" data-reveal>
-          <span class="eyebrow">Peyderpey Süreç</span>
-          <h2 class="h2">Fikirden sonuca <em>dört adımda.</em></h2>
-          <p class="lead">Her markayla rastgele denemeler değil, ölçülebilir sonuç üreten planlı bir yol haritası izliyoruz.</p>
-        </div>
-
-        <div class="process-timeline" data-reveal>
-          <div class="process-line" aria-hidden="true"><div class="process-line-fill"></div></div>
-
-          <article class="process-step">
-            <span class="process-num">01</span>
-            <h3>Keşif &amp; Analiz</h3>
-            <p>Markanızın sektör konumunu, hedef kitlesini ve dijital fırsatlarını verilerle inceliyoruz.</p>
+    <!-- Çalışma modeli -->
+    <section class="section section--white" id="calisma-modeli" aria-labelledby="model-baslik">
+      <div class="wrap">
+        <header class="section-head">
+          <h2 class="h2" id="model-baslik">İhtiyacınıza uygun çözüm.</h2>
+          <p class="lead">İster tek bir alanda destek alın, ister tüm dijital işlerinizi tek ekibe bırakın.</p>
+        </header>
+        <div class="models">
+          <article class="model">
+            <h3>Tek hizmet</h3>
+            <p>Sadece prodüksiyon, reklam yönetimi ya da web sitesi gibi tek bir alanda, net bir kapsamla çalışırız.</p>
+            <ul class="feature-list">
+              <li><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#ic-check"/></svg>İhtiyaca göre belirlenen kapsam</li>
+              <li><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#ic-check"/></svg>Odaklı ve hızlı başlangıç</li>
+              <li><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#ic-check"/></svg>İstediğiniz an diğer hizmetlere genişleme</li>
+            </ul>
+            <a class="btn btn--outline" href="iletisim.html#planlayici">Tek hizmet için yaz</a>
           </article>
-
-          <article class="process-step">
-            <span class="process-num">02</span>
-            <h3>Strateji &amp; Kurgu</h3>
-            <p>Görsel dil, içerik takvimi ve reklam hedeflerini net bir yol haritasına oturtuyoruz.</p>
+          <article class="model model--royal on-royal">
+            <h3>360° tek ekip</h3>
+            <p>Strateji, içerik, reklam, tasarım ve yazılımı tek ekipte topluyoruz. Her şey aynı plan ve aynı dille ilerler.</p>
+            <ul class="feature-list">
+              <li><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#ic-check"/></svg>Tek muhatap, tek yol haritası</li>
+              <li><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#ic-check"/></svg>Her kanalda tutarlı marka dili</li>
+              <li><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#ic-check"/></svg>Birbirini besleyen içerik ve reklam</li>
+            </ul>
+            <a class="btn btn--sand" href="iletisim.html#planlayici">360° planlayalım</a>
           </article>
-
-          <article class="process-step">
-            <span class="process-num">03</span>
-            <h3>Prodüksiyon &amp; Tasarım</h3>
-            <p>Stüdyo çekimleri, kurumsal kimlik ve web altyapısını aynı kreatif çizgide üretiyoruz.</p>
-          </article>
-
-          <article class="process-step">
-            <span class="process-num">04</span>
-            <h3>Yayın &amp; Optimizasyon</h3>
-            <p>Kampanyaları canlı performans verileriyle ölçüyor, markanızı peyderpey büyütüyoruz.</p>
-          </article>
-        </div>
-      </div>
-    </section>
-
-    <!-- Alt Çağrı -->
-    <section class="section section--white">
-      <div class="container section-head section-head--center" style="margin-bottom:0" data-reveal>
-        <span class="eyebrow">Tek Ekip, Güçlü Sonuç</span>
-        <h2 class="h2">Markanız için doğru paketi <em>birlikte</em> kuralım.</h2>
-        <p class="lead">İhtiyacınız olan bir veya birden fazla disiplini seçip bizimle hemen iletişime geçebilirsiniz.</p>
-        <div class="chapter-actions" style="justify-content:center">
-          <a class="btn btn--cobalt" href="iletisim.html">Proje Talebi Oluştur <svg class="ico"><use href="#i-arrow"/></svg></a>
-          <a class="btn btn--outline" href="referanslar.html">Referanslarımızı Gör</a>
         </div>
       </div>
     </section>
   </main>
 
-  <footer class="footer">
-    <div class="container">
-      <div class="footer-top">
-        <div class="footer-brand">
-          <a href="index.html" class="footer-logo-mark" aria-label="Pey Medya Ana Sayfa">
-            <img src="assets/logo-nav.png" alt="Pey Medya" width="132" height="40">
-          </a>
-          <div class="footer-motto">“Peyderpey büyür, birlikte güçleniriz.”</div>
-          <p>Fikirle başlar, üretimle şekillendirir ve dijitalde kalıcı izler bırakırız. Tek ekip, güçlü sonuç.</p>
-          <div class="footer-social">
-            <a href="https://www.instagram.com/peymedya/?hl=tr" target="_blank" rel="noopener" aria-label="Instagram @peymedya">
-              <svg class="ico"><use href="#i-instagram"/></svg>
-            </a>
-            <a href="mailto:iletisim@peymedya.com" aria-label="E-posta iletisim@peymedya.com">
-              <svg class="ico"><use href="#i-mail"/></svg>
-            </a>
-          </div>
+  <footer class="site-footer on-royal" data-dock-hide>
+    <div class="wrap">
+      <div class="footer-cta">
+        <div>
+          <h2 class="h2">Her fikrin bir PEY’i var.</h2>
+          <p>Fikrinizi anlatın, birlikte büyütelim.</p>
         </div>
-
-        <div class="footer-links">
-          <h4>Keşfet</h4>
+        <div class="footer-cta-actions">
+          <a class="btn btn--sand" href="https://ig.me/m/peymedya" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#ic-instagram"/></svg>Instagram’dan yaz</a>
+          <a class="btn btn--light" href="mailto:iletisim@peymedya.com"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#ic-mail"/></svg>E-posta gönder</a>
+        </div>
+      </div>
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <img src="assets/pey-logo.png" width="360" height="184" alt="Pey Medya" loading="lazy">
+          <p>Peyderpey büyür, birlikte güçleniriz. Fikirden sonuca tek ekip, güçlü sonuç.</p>
+        </div>
+        <nav class="footer-col" aria-labelledby="f-sayfalar">
+          <h2 id="f-sayfalar">Sayfalar</h2>
           <ul>
-            <li><a href="index.html">Ana Sayfa</a></li>
-            <li><a href="hizmetler.html">360° Hizmetler</a></li>
-            <li><a href="referanslar.html">Referanslar</a></li>
+            <li><a href="./">Ana sayfa</a></li>
+            <li><a href="hizmetler.html">Hizmetler</a></li>
+            <li><a href="./#surec">Süreç</a></li>
             <li><a href="iletisim.html">İletişim</a></li>
           </ul>
-        </div>
-
-        <div class="footer-links">
-          <h4>Disiplinler</h4>
+        </nav>
+        <nav class="footer-col" aria-labelledby="f-hizmetler">
+          <h2 id="f-hizmetler">Hizmetler</h2>
           <ul>
-            <li><a href="hizmetler.html#produksiyon">Prodüksiyon &amp; İçerik</a></li>
-            <li><a href="hizmetler.html#sosyal">Sosyal Medya Yönetimi</a></li>
-            <li><a href="hizmetler.html#reklam">Meta Reklam Yönetimi</a></li>
-            <li><a href="hizmetler.html#tasarim">Kurumsal Kimlik &amp; Tasarım</a></li>
-            <li><a href="hizmetler.html#web">Web Tasarım</a></li>
-            <li><a href="hizmetler.html#yazilim">Yazılım &amp; Otomasyon</a></li>
+            <li><a href="#produksiyon">Prodüksiyon</a></li>
+            <li><a href="#sosyal">Sosyal medya</a></li>
+            <li><a href="#reklam">Meta reklamları</a></li>
+            <li><a href="#tasarim">Kurumsal kimlik</a></li>
+            <li><a href="#web">Web tasarım</a></li>
+            <li><a href="#yazilim">Yazılım</a></li>
           </ul>
-        </div>
-
-        <div class="footer-links">
-          <h4>Doğrudan Ulaşın</h4>
+        </nav>
+        <div class="footer-col footer-col--contact">
+          <h2>İletişim</h2>
           <ul>
-            <li><a href="https://www.instagram.com/peymedya/?hl=tr" target="_blank" rel="noopener">@peymedya (Instagram)</a></li>
-            <li><a href="mailto:iletisim@peymedya.com">iletisim@peymedya.com</a></li>
+            <li><a href="https://www.instagram.com/peymedya/" target="_blank" rel="noopener">Instagram: @peymedya</a></li>
+            <li><a href="mailto:iletisim@peymedya.com">iletisim@<wbr>peymedya.com</a></li>
           </ul>
         </div>
       </div>
-
       <div class="footer-bottom">
-        <span>© <span id="year">2026</span> Pey Medya — Tüm hakları saklıdır.</span>
-        <span>Fikirden sonuca peyderpey.</span>
+        <span>© <span data-year>2026</span> Pey Medya</span>
+        <span>Fikirden sonuca, peyderpey.</span>
       </div>
     </div>
   </footer>
 
-  <script src="assets/js/vendor/gsap.min.js"></script>
-  <script src="assets/js/vendor/ScrollTrigger.min.js"></script>
-  <script src="assets/js/vendor/SplitText.min.js"></script>
-  <script src="assets/js/vendor/Flip.min.js"></script>
-  <script src="assets/js/vendor/lenis.min.js"></script>
-  <script src="assets/js/three.bundle.js"></script>
-  <script src="assets/js/camera-model-data.js"></script>
-  <script src="assets/js/motion.js"></script>
-  <script src="assets/js/monolith-3d.js"></script>
-  <script src="assets/js/app.js"></script>
+  <div class="dock" data-dock inert>
+    <a class="dock-icon" href="https://ig.me/m/peymedya" target="_blank" rel="noopener" aria-label="Instagram’dan yaz"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#ic-instagram"/></svg></a>
+    <a class="dock-icon" href="mailto:iletisim@peymedya.com" aria-label="E-posta gönder"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#ic-mail"/></svg></a>
+    <a class="btn btn--sand" href="iletisim.html#planlayici">Teklif al</a>
+  </div>
 </body>
 </html>
