@@ -20,11 +20,34 @@
   <link rel="apple-touch-icon" href="assets/favicon.png">
   <link rel="preload" href="assets/fonts/urbanist-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/urbanist-latin-ext.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="styles.css?v=4">
-  <script>document.documentElement.classList.add('js');</script>
-  <script src="assets/js/main.js?v=4" defer></script>
+  <link rel="modulepreload" href="assets/js/fx.js?v=6">
+  <link rel="stylesheet" href="styles.css?v=6">
+  <script>
+    (function () {
+      var d = document.documentElement;
+      d.classList.add('js');
+      if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      d.classList.add('fx-pin');
+      try {
+        if (!sessionStorage.getItem('pey-seen')) d.classList.add('has-preloader');
+        else if (sessionStorage.getItem('pey-cover')) d.classList.add('is-covered');
+      } catch (e) {}
+    })();
+  </script>
+  <script src="assets/js/main.js?v=6" defer></script>
+  <script type="module" src="assets/js/fx.js?v=6"></script>
 </head>
 <body>
+  <div class="curtain" data-curtain aria-hidden="true">
+    <div class="curtain-sweep"></div>
+    <div class="curtain-veil"></div>
+    <div class="curtain-brand">
+      <svg class="curtain-mark" viewBox="0 0 120 150"><path pathLength="1" d="M8 148V62A52 52 0 0 1 112 62V148"/></svg>
+      <img class="curtain-logo" src="assets/pey-logo.png" width="360" height="184" alt="">
+      <span class="curtain-count"><span data-count>0</span></span>
+    </div>
+  </div>
+
   <a class="skip-link" href="#icerik">İçeriğe geç</a>
 
   <header class="site-header" data-header>
@@ -65,12 +88,34 @@
   </div>
 
   <main id="icerik">
-    <section class="page-hero on-royal" data-hero aria-labelledby="sayfa-baslik">
-      <div class="page-hero-arches" aria-hidden="true"><i></i><i></i><i></i></div>
-      <div class="wrap">
-        <p class="kicker">Hizmetler</p>
-        <h1 class="h1" id="sayfa-baslik">Tek ekip, güçlü sonuç.</h1>
-        <p class="lead">Prodüksiyondan yazılıma, markanızın ihtiyaç duyduğu her şeyi aynı strateji ve aynı ekiple üretiyoruz. İhtiyacınıza uygun olanı seçin, gerisini birlikte planlayalım.</p>
+    <section class="hero3d hero3d--page on-royal" data-hero data-hero3d="orbit" aria-labelledby="sayfa-baslik">
+      <div class="hero3d-stage" data-stage>
+        <canvas class="hero3d-canvas" data-canvas aria-hidden="true"></canvas>
+        <div class="hero3d-shade" aria-hidden="true"></div>
+        <div class="hero3d-tags" aria-hidden="true">
+          <a class="tag tag--orb" data-orb-tag href="#produksiyon" tabindex="-1">Prodüksiyon</a>
+          <a class="tag tag--orb" data-orb-tag href="#sosyal" tabindex="-1">Sosyal medya</a>
+          <a class="tag tag--orb" data-orb-tag href="#reklam" tabindex="-1">Meta reklam</a>
+          <a class="tag tag--orb" data-orb-tag href="#tasarim" tabindex="-1">Kimlik</a>
+          <a class="tag tag--orb" data-orb-tag href="#web" tabindex="-1">Web</a>
+          <a class="tag tag--orb" data-orb-tag href="#yazilim" tabindex="-1">Yazılım</a>
+        </div>
+        <div class="hero3d-copy">
+          <div class="wrap hero3d-beats">
+            <div class="beat is-active">
+              <div class="beat-text" data-hero-copy>
+                <p class="kicker">Hizmetler</p>
+                <h1 class="display" id="sayfa-baslik">Tek ekip, güçlü sonuç.</h1>
+                <p class="lead beat-lead">Prodüksiyondan yazılıma, markanızın ihtiyaç duyduğu her şeyi aynı strateji ve aynı ekiple üretiyoruz.</p>
+              </div>
+              <div class="beat-actions" data-hero-cta>
+                <a class="btn btn--sand" href="iletisim.html#planlayici">Teklif al</a>
+                <a class="btn btn--light" href="#produksiyon">Hizmetleri gez</a>
+              </div>
+            </div>
+          </div>
+        </div>
+        <p class="drag-hint" aria-hidden="true">Küreleri sürükleyin</p>
       </div>
     </section>
 
@@ -86,342 +131,338 @@
       </div>
     </nav>
 
-    <!-- 1. Prodüksiyon -->
     <section class="svc-detail" id="produksiyon" aria-labelledby="produksiyon-baslik">
       <div class="wrap svc-detail-grid">
-        <div class="svc-art">
-          <svg viewBox="0 0 400 480" role="img" aria-labelledby="art1">
-            <title id="art1">Kamera vizöründen görünen bir objektif</title>
-            <defs>
-              <clipPath id="kemer1"><path d="M0 480V200A200 200 0 0 1 400 200V480Z"/></clipPath>
-              <radialGradient id="lens1" cx="40%" cy="36%" r="72%">
-                <stop offset="0" stop-color="#5090C0"/>
-                <stop offset=".55" stop-color="#27329F"/>
-                <stop offset="1" stop-color="#0D1259"/>
-              </radialGradient>
-            </defs>
-            <g clip-path="url(#kemer1)">
+        <div class="svc-art" data-anim data-arch>
+          <svg class="art" viewBox="0 0 400 480" role="img" aria-label="Kamera vizöründen görünen bir objektif">
+            <defs><clipPath id="k-h0"><path d="M0 480V200A200 200 0 0 1 400 200V480Z"/></clipPath><radialGradient id="l-h0" cx="40%" cy="36%" r="72%"><stop offset="0" stop-color="#5090C0"/><stop offset=".55" stop-color="#27329F"/><stop offset="1" stop-color="#0D1259"/></radialGradient></defs>
+            <g clip-path="url(#k-h0)">
               <rect width="400" height="480" fill="#141B7A"/>
               <path d="M30 480V212A170 170 0 0 1 370 212V480" fill="none" stroke="#D9C8B4" stroke-opacity=".28" stroke-width="1.5"/>
-              <g fill="none" stroke="#D9C8B4" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M72 172v-32h32"/>
-                <path d="M328 172v-32h-32"/>
-                <path d="M72 404v32h32"/>
-                <path d="M328 404v32h-32"/>
+              <g class="a-focus" fill="none" stroke="#D9C8B4" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M72 172v-32h32"/><path d="M328 172v-32h-32"/><path d="M72 404v32h32"/><path d="M328 404v32h-32"/>
               </g>
-              <circle cx="94" cy="166" r="6" fill="#F0605D"/>
+              <circle class="a-blink" cx="94" cy="166" r="6" fill="#F0605D"/>
               <text x="108" y="171.5" font-family="Urbanist, sans-serif" font-size="15" font-weight="800" letter-spacing="1.5" fill="#F6F2EB">REC</text>
-              <text x="306" y="171.5" text-anchor="end" font-family="Urbanist, sans-serif" font-size="14" font-weight="700" letter-spacing=".5" fill="#D9C8B4">00:00:24</text>
-              <circle cx="200" cy="292" r="100" fill="#1C2590" stroke="#D9C8B4" stroke-opacity=".5" stroke-width="2"/>
-              <circle cx="200" cy="292" r="82" fill="#0D1259"/>
-              <circle cx="200" cy="292" r="68" fill="url(#lens1)"/>
-              <circle cx="200" cy="292" r="46" fill="none" stroke="#F6F2EB" stroke-opacity=".2" stroke-width="2"/>
-              <circle cx="200" cy="292" r="26" fill="#0D1259"/>
-              <ellipse cx="176" cy="266" rx="15" ry="9" transform="rotate(-32 176 266)" fill="#F6F2EB" fill-opacity=".78"/>
-              <circle cx="224" cy="316" r="5" fill="#F6F2EB" fill-opacity=".4"/>
+              <text x="306" y="171.5" text-anchor="end" font-family="Urbanist, sans-serif" font-size="14" font-weight="700" fill="#D9C8B4">00:00:24</text>
+              <g class="a-pop" style="--d:.15">
+                <circle cx="200" cy="292" r="100" fill="#1C2590" stroke="#D9C8B4" stroke-opacity=".5" stroke-width="2"/>
+                <circle cx="200" cy="292" r="82" fill="#0D1259"/>
+                <circle cx="200" cy="292" r="68" fill="url(#l-h0)"/>
+                <circle class="a-spin" cx="200" cy="292" r="46" fill="none" stroke="#F6F2EB" stroke-opacity=".38" stroke-width="2" stroke-dasharray="20 9"/>
+                <circle cx="200" cy="292" r="26" fill="#0D1259"/>
+                <ellipse cx="176" cy="266" rx="15" ry="9" transform="rotate(-32 176 266)" fill="#F6F2EB" fill-opacity=".8"/>
+                <circle cx="224" cy="316" r="5" fill="#F6F2EB" fill-opacity=".4"/>
+              </g>
             </g>
           </svg>
         </div>
         <div class="svc-copy">
-          <p class="kicker">Prodüksiyon ve içerik</p>
-          <h2 class="h2" id="produksiyon-baslik">Bir fikir, doğru kadrajla çok daha güçlü anlatılır.</h2>
-          <p class="lead">İçerik üretimi sadece video çekmek değil, doğru stratejiyi kurmakla başlar. Fikrinizi görüntüye, görüntüyü güçlü bir hikâyeye dönüştürüyoruz.</p>
-          <ul class="feature-list">
+          <p class="kicker" data-rise>Prodüksiyon ve içerik</p>
+          <h2 class="h2" id="produksiyon-baslik" data-split>Bir fikir, doğru kadrajla çok daha güçlü anlatılır.</h2>
+          <p class="lead" data-rise>İçerik üretimi sadece video çekmek değil, doğru stratejiyi kurmakla başlar. Fikrinizi görüntüye, görüntüyü güçlü bir hikâyeye dönüştürüyoruz.</p>
+          <ul class="feature-list" data-stagger>
             <li><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#ic-check"/></svg>Profesyonel fotoğraf ve video çekimi</li>
             <li><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#ic-check"/></svg>Reels ve kısa video prodüksiyonu</li>
             <li><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#ic-check"/></svg>Kreatif kurgu ve montaj</li>
             <li><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#ic-check"/></svg>Ürün, mekân ve marka odaklı içerik</li>
           </ul>
-          <a class="btn" href="iletisim.html?hizmet=produksiyon#planlayici">Prodüksiyon için teklif al</a>
+          <a class="btn" href="iletisim.html?hizmet=produksiyon#planlayici" data-rise>Prodüksiyon için teklif al</a>
         </div>
       </div>
     </section>
-
-    <!-- 2. Sosyal medya -->
     <section class="svc-detail svc-detail--sand svc-detail--flip" id="sosyal" aria-labelledby="sosyal-baslik">
       <div class="wrap svc-detail-grid">
-        <div class="svc-art">
-          <svg viewBox="0 0 400 480" role="img" aria-labelledby="art2">
-            <title id="art2">İçerik akışı planlanmış bir telefon ekranı</title>
-            <defs>
-              <clipPath id="kemer2"><path d="M0 480V200A200 200 0 0 1 400 200V480Z"/></clipPath>
-            </defs>
-            <g clip-path="url(#kemer2)">
+        <div class="svc-art" data-anim data-arch>
+          <svg class="art" viewBox="0 0 400 480" role="img" aria-label="İçerik akışı planlanmış bir telefon ekranı">
+            <defs><clipPath id="k-h1"><path d="M0 480V200A200 200 0 0 1 400 200V480Z"/></clipPath></defs>
+            <g clip-path="url(#k-h1)">
               <rect width="400" height="480" fill="#EADFD1"/>
               <path d="M30 480V212A170 170 0 0 1 370 212V480" fill="none" stroke="#10164F" stroke-opacity=".12" stroke-width="1.5"/>
-              <rect x="112" y="116" width="176" height="336" rx="30" fill="#FFFFFF" stroke="#10164F" stroke-width="3"/>
-              <rect x="170" y="130" width="60" height="9" rx="4.5" fill="#10164F"/>
-              <circle cx="146" cy="174" r="16" fill="#141B7A"/>
-              <path d="M139 182v-8a7 7 0 0 1 14 0v8z" fill="#D9C8B4"/>
-              <rect x="170" y="164" width="74" height="8" rx="4" fill="#10164F" fill-opacity=".85"/>
-              <rect x="170" y="178" width="48" height="7" rx="3.5" fill="#10164F" fill-opacity=".3"/>
-              <rect x="129" y="204" width="44" height="44" rx="6" fill="#141B7A"/>
-              <rect x="179" y="204" width="44" height="44" rx="6" fill="#D9C8B4"/>
-              <rect x="229" y="204" width="44" height="44" rx="6" fill="#5090C0"/>
-              <rect x="129" y="254" width="44" height="44" rx="6" fill="#D9C8B4"/>
-              <rect x="179" y="254" width="44" height="44" rx="6" fill="#2347C6"/>
-              <rect x="229" y="254" width="44" height="44" rx="6" fill="#141B7A"/>
-              <rect x="129" y="304" width="44" height="44" rx="6" fill="#5090C0"/>
-              <rect x="179" y="304" width="44" height="44" rx="6" fill="#141B7A"/>
-              <rect x="229" y="304" width="44" height="44" rx="6" fill="#D9C8B4"/>
-              <path d="M190 292v-14a11 11 0 0 1 22 0v14z" fill="#F6F2EB"/>
-              <path d="M240 342v-14a11 11 0 0 1 22 0v14z" fill="#141B7A"/>
-              <rect x="129" y="364" width="144" height="9" rx="4.5" fill="#10164F" fill-opacity=".15"/>
-              <rect x="129" y="380" width="96" height="9" rx="4.5" fill="#10164F" fill-opacity=".1"/>
-              <circle cx="160" cy="420" r="5" fill="#10164F" fill-opacity=".3"/>
-              <circle cx="200" cy="420" r="5" fill="#10164F" fill-opacity=".3"/>
-              <circle cx="240" cy="420" r="5" fill="#10164F" fill-opacity=".3"/>
-              <circle cx="318" cy="158" r="34" fill="#141B7A"/>
-              <path d="M318 176l-13.5-13.5a8.5 8.5 0 0 1 12-12l1.5 1.5 1.5-1.5a8.5 8.5 0 0 1 12 12z" fill="#D9C8B4"/>
-              <rect x="36" y="284" width="104" height="50" rx="25" fill="#FFFFFF" stroke="#10164F" stroke-width="3"/>
-              <circle cx="64" cy="309" r="6" fill="#141B7A"/>
-              <circle cx="88" cy="309" r="6" fill="#2347C6" fill-opacity=".75"/>
-              <circle cx="112" cy="309" r="6" fill="#5090C0" fill-opacity=".6"/>
+              <g class="a-rise">
+                <rect x="112" y="116" width="176" height="336" rx="30" fill="#FFFFFF" stroke="#10164F" stroke-width="3"/>
+                <rect x="170" y="130" width="60" height="9" rx="4.5" fill="#10164F"/>
+                <circle cx="146" cy="174" r="16" fill="#141B7A"/>
+                <path d="M139 182v-8a7 7 0 0 1 14 0v8z" fill="#D9C8B4"/>
+                <rect x="170" y="164" width="74" height="8" rx="4" fill="#10164F" fill-opacity=".85"/>
+                <rect x="170" y="178" width="48" height="7" rx="3.5" fill="#10164F" fill-opacity=".3"/>
+                <rect class="a-pop" style="--d:0.25" x="129" y="204" width="44" height="44" rx="6" fill="#141B7A"/>
+                <rect class="a-pop" style="--d:0.31" x="179" y="204" width="44" height="44" rx="6" fill="#D9C8B4"/>
+                <rect class="a-pop" style="--d:0.37" x="229" y="204" width="44" height="44" rx="6" fill="#5090C0"/>
+                <rect class="a-pop" style="--d:0.43" x="129" y="254" width="44" height="44" rx="6" fill="#D9C8B4"/>
+                <rect class="a-pop" style="--d:0.49" x="179" y="254" width="44" height="44" rx="6" fill="#2347C6"/>
+                <rect class="a-pop" style="--d:0.55" x="229" y="254" width="44" height="44" rx="6" fill="#141B7A"/>
+                <rect class="a-pop" style="--d:0.61" x="129" y="304" width="44" height="44" rx="6" fill="#5090C0"/>
+                <rect class="a-pop" style="--d:0.67" x="179" y="304" width="44" height="44" rx="6" fill="#141B7A"/>
+                <rect class="a-pop" style="--d:0.73" x="229" y="304" width="44" height="44" rx="6" fill="#D9C8B4"/>
+                <path class="a-pop" style="--d:.8" d="M190 292v-14a11 11 0 0 1 22 0v14z" fill="#F6F2EB"/>
+                <rect x="129" y="364" width="144" height="9" rx="4.5" fill="#10164F" fill-opacity=".15"/>
+                <rect x="129" y="380" width="96" height="9" rx="4.5" fill="#10164F" fill-opacity=".1"/>
+                <circle cx="160" cy="420" r="5" fill="#10164F" fill-opacity=".3"/>
+                <circle cx="200" cy="420" r="5" fill="#10164F" fill-opacity=".3"/>
+                <circle cx="240" cy="420" r="5" fill="#10164F" fill-opacity=".3"/>
+              </g>
+              <g class="a-pop" style="--d:.7"><g class="a-pulse">
+                <circle cx="318" cy="158" r="34" fill="#141B7A"/>
+                <path d="M318 176l-13.5-13.5a8.5 8.5 0 0 1 12-12l1.5 1.5 1.5-1.5a8.5 8.5 0 0 1 12 12z" fill="#D9C8B4"/>
+              </g></g>
+              <g class="a-pop" style="--d:.95">
+                <rect x="36" y="284" width="104" height="50" rx="25" fill="#FFFFFF" stroke="#10164F" stroke-width="3"/>
+                <circle class="a-bounce" style="--d:0" cx="64" cy="309" r="6" fill="#141B7A"/>
+                <circle class="a-bounce" style="--d:.15" cx="88" cy="309" r="6" fill="#2347C6" fill-opacity=".75"/>
+                <circle class="a-bounce" style="--d:.3" cx="112" cy="309" r="6" fill="#5090C0" fill-opacity=".6"/>
+              </g>
             </g>
           </svg>
         </div>
         <div class="svc-copy">
-          <p class="kicker">Sosyal medya yönetimi</p>
-          <h2 class="h2" id="sosyal-baslik">Sadece paylaşmıyoruz, içeriğin arkasındaki sistemi kuruyoruz.</h2>
-          <p class="lead">Markanızı sadece görünür değil, hatırlanır hale getiren içerik ve iletişim stratejileri geliştiriyoruz. Trendleri takip ediyor, işimizi trendlere bırakmıyoruz.</p>
-          <ul class="feature-list">
+          <p class="kicker" data-rise>Sosyal medya yönetimi</p>
+          <h2 class="h2" id="sosyal-baslik" data-split>Sadece paylaşmıyoruz, içeriğin arkasındaki sistemi kuruyoruz.</h2>
+          <p class="lead" data-rise>Markanızı sadece görünür değil, hatırlanır hale getiren içerik ve iletişim stratejileri geliştiriyoruz. Trendleri takip ediyor, işimizi trendlere bırakmıyoruz.</p>
+          <ul class="feature-list" data-stagger>
             <li><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#ic-check"/></svg>İçerik planlama ve yayın takvimi</li>
             <li><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#ic-check"/></svg>Tutarlı bir tasarım dili</li>
             <li><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#ic-check"/></svg>Düzenli paylaşım</li>
             <li><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#ic-check"/></svg>Topluluk yönetimi</li>
           </ul>
-          <a class="btn" href="iletisim.html?hizmet=sosyal#planlayici">Sosyal medya için teklif al</a>
+          <a class="btn" href="iletisim.html?hizmet=sosyal#planlayici" data-rise>Sosyal medya için teklif al</a>
         </div>
       </div>
     </section>
-
-    <!-- 3. Meta reklam -->
     <section class="svc-detail" id="reklam" aria-labelledby="reklam-baslik">
       <div class="wrap svc-detail-grid">
-        <div class="svc-art">
-          <svg viewBox="0 0 400 480" role="img" aria-labelledby="art3">
-            <title id="art3">Hedefin merkezine giden ok ve yükselen çubuklar</title>
-            <defs>
-              <clipPath id="kemer3"><path d="M0 480V200A200 200 0 0 1 400 200V480Z"/></clipPath>
-            </defs>
-            <g clip-path="url(#kemer3)">
+        <div class="svc-art" data-anim data-arch>
+          <svg class="art" viewBox="0 0 400 480" role="img" aria-label="Hedefin merkezine giden ok ve yükselen çubuklar">
+            <defs><clipPath id="k-h2"><path d="M0 480V200A200 200 0 0 1 400 200V480Z"/></clipPath></defs>
+            <g clip-path="url(#k-h2)">
               <rect width="400" height="480" fill="#141B7A"/>
               <path d="M30 480V212A170 170 0 0 1 370 212V480" fill="none" stroke="#D9C8B4" stroke-opacity=".28" stroke-width="1.5"/>
-              <circle cx="200" cy="214" r="98" fill="none" stroke="#D9C8B4" stroke-opacity=".3" stroke-width="2"/>
-              <circle cx="200" cy="214" r="72" fill="#1C2590" stroke="#D9C8B4" stroke-opacity=".55" stroke-width="2"/>
-              <circle cx="200" cy="214" r="46" fill="#27329F" stroke="#D9C8B4" stroke-width="2"/>
-              <circle cx="200" cy="214" r="20" fill="#D9C8B4"/>
-              <path d="M216 198L318 96" stroke="#F6F2EB" stroke-width="6" stroke-linecap="round"/>
-              <path d="M204 210L226.6 207.2L206.8 187.4Z" fill="#F6F2EB" stroke="#F6F2EB" stroke-width="3" stroke-linejoin="round"/>
-              <path d="M326 88l-6 22M326 88l-22 6M314 100l-6 22M314 100l-22 6" stroke="#D9C8B4" stroke-width="4" stroke-linecap="round" fill="none"/>
-              <rect x="96" y="396" width="40" height="100" rx="8" fill="#5090C0" fill-opacity=".5"/>
-              <rect x="152" y="370" width="40" height="126" rx="8" fill="#5090C0" fill-opacity=".75"/>
-              <rect x="208" y="342" width="40" height="154" rx="8" fill="#5090C0"/>
-              <rect x="264" y="312" width="40" height="184" rx="8" fill="#D9C8B4"/>
+              <circle class="a-pop" style="--d:.05" cx="200" cy="214" r="98" fill="none" stroke="#D9C8B4" stroke-opacity=".3" stroke-width="2"/>
+              <circle class="a-pop" style="--d:.12" cx="200" cy="214" r="72" fill="#1C2590" stroke="#D9C8B4" stroke-opacity=".55" stroke-width="2"/>
+              <circle class="a-pop" style="--d:.19" cx="200" cy="214" r="46" fill="#27329F" stroke="#D9C8B4" stroke-width="2"/>
+              <circle class="a-pop" style="--d:.26" cx="200" cy="214" r="20" fill="#D9C8B4"/>
+              <circle class="a-ripple" cx="200" cy="214" r="20" fill="none" stroke="#D9C8B4" stroke-width="2"/>
+              <g class="a-fly" style="--d:.55">
+                <path d="M216 198L318 96" stroke="#F6F2EB" stroke-width="6" stroke-linecap="round"/>
+                <path d="M204 210L226.6 207.2L206.8 187.4Z" fill="#F6F2EB" stroke="#F6F2EB" stroke-width="3" stroke-linejoin="round"/>
+                <path d="M326 88l-6 22M326 88l-22 6M314 100l-6 22M314 100l-22 6" stroke="#D9C8B4" stroke-width="4" stroke-linecap="round" fill="none"/>
+              </g>
+              <rect class="a-grow" style="--d:.2" x="96" y="396" width="40" height="100" rx="8" fill="#5090C0" fill-opacity=".5"/>
+              <rect class="a-grow" style="--d:.32" x="152" y="370" width="40" height="126" rx="8" fill="#5090C0" fill-opacity=".75"/>
+              <rect class="a-grow" style="--d:.44" x="208" y="342" width="40" height="154" rx="8" fill="#5090C0"/>
+              <rect class="a-grow" style="--d:.56" x="264" y="312" width="40" height="184" rx="8" fill="#D9C8B4"/>
             </g>
           </svg>
         </div>
         <div class="svc-copy">
-          <p class="kicker">Meta reklam yönetimi</p>
-          <h2 class="h2" id="reklam-baslik">Görünmek yetmez, sonuç getirmeli.</h2>
-          <p class="lead">Müşteriniz sizi aramıyorsa, büyük ihtimalle rakibinizle konuşuyordur. Doğru hedefleme ve güçlü stratejiyle reklam bütçenizi daha verimli kullanmanızı sağlıyoruz.</p>
-          <ul class="feature-list">
+          <p class="kicker" data-rise>Meta reklam yönetimi</p>
+          <h2 class="h2" id="reklam-baslik" data-split>Görünmek yetmez, sonuç getirmeli.</h2>
+          <p class="lead" data-rise>Müşteriniz sizi aramıyorsa, büyük ihtimalle rakibinizle konuşuyordur. Doğru hedefleme ve güçlü stratejiyle reklam bütçenizi daha verimli kullanmanızı sağlıyoruz.</p>
+          <ul class="feature-list" data-stagger>
             <li><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#ic-check"/></svg>Hedef kitle analizi</li>
             <li><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#ic-check"/></svg>Dönüşüm odaklı kampanya kurgusu</li>
             <li><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#ic-check"/></svg>Reklam görsellerinin üretimi</li>
             <li><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#ic-check"/></svg>Optimizasyon ve raporlama</li>
           </ul>
-          <a class="btn" href="iletisim.html?hizmet=reklam#planlayici">Reklam yönetimi için teklif al</a>
+          <a class="btn" href="iletisim.html?hizmet=reklam#planlayici" data-rise>Reklam yönetimi için teklif al</a>
         </div>
       </div>
     </section>
-
-    <!-- 4. Kurumsal kimlik -->
     <section class="svc-detail svc-detail--sand svc-detail--flip" id="tasarim" aria-labelledby="tasarim-baslik">
       <div class="wrap svc-detail-grid">
-        <div class="svc-art">
-          <svg viewBox="0 0 400 480" role="img" aria-labelledby="art4">
-            <title id="art4">Renk kartelası ve yazı tipi örneği</title>
-            <defs>
-              <clipPath id="kemer4"><path d="M0 480V200A200 200 0 0 1 400 200V480Z"/></clipPath>
-            </defs>
-            <g clip-path="url(#kemer4)">
+        <div class="svc-art" data-anim data-arch>
+          <svg class="art" viewBox="0 0 400 480" role="img" aria-label="Renk kartelası ve yazı tipi örneği">
+            <defs><clipPath id="k-h3"><path d="M0 480V200A200 200 0 0 1 400 200V480Z"/></clipPath></defs>
+            <g clip-path="url(#k-h3)">
               <rect width="400" height="480" fill="#FFFFFF"/>
               <path d="M30 480V212A170 170 0 0 1 370 212V480" fill="none" stroke="#10164F" stroke-opacity=".12" stroke-width="1.5"/>
-              <g transform="translate(262 418)">
-                <g transform="rotate(-34)">
-                  <rect x="-38" y="-268" width="76" height="280" rx="14" fill="#D9C8B4"/>
-                  <rect x="-26" y="-64" width="52" height="8" rx="4" fill="#FFFFFF" fill-opacity=".75"/>
-                  <circle cx="0" cy="-14" r="7" fill="#FFFFFF"/>
-                </g>
-                <g transform="rotate(-17)">
-                  <rect x="-38" y="-268" width="76" height="280" rx="14" fill="#5090C0"/>
-                  <rect x="-26" y="-64" width="52" height="8" rx="4" fill="#FFFFFF" fill-opacity=".75"/>
-                  <circle cx="0" cy="-14" r="7" fill="#FFFFFF"/>
-                </g>
-                <g>
-                  <rect x="-38" y="-268" width="76" height="280" rx="14" fill="#2347C6"/>
-                  <rect x="-26" y="-64" width="52" height="8" rx="4" fill="#FFFFFF" fill-opacity=".75"/>
-                  <circle cx="0" cy="-14" r="7" fill="#FFFFFF"/>
-                </g>
-                <g transform="rotate(17)">
-                  <rect x="-38" y="-268" width="76" height="280" rx="14" fill="#141B7A"/>
-                  <rect x="-26" y="-64" width="52" height="8" rx="4" fill="#FFFFFF" fill-opacity=".75"/>
-                  <circle cx="0" cy="-14" r="7" fill="#FFFFFF"/>
-                </g>
+              <g class="a-fan" style="--r:-34deg; --d:0.1">
+                <rect x="224" y="150" width="76" height="280" rx="14" fill="#D9C8B4"/>
+                <rect x="236" y="354" width="52" height="8" rx="4" fill="#FFFFFF" fill-opacity=".75"/>
+                <circle cx="262" cy="404" r="7" fill="#FFFFFF"/>
               </g>
-              <rect x="48" y="222" width="172" height="196" rx="20" fill="#F5EFE7" stroke="#10164F" stroke-opacity=".14" stroke-width="1.5"/>
-              <text x="70" y="348" font-family="Urbanist, sans-serif" font-size="104" font-weight="800" letter-spacing="-4" fill="#10164F">Aa</text>
-              <rect x="72" y="370" width="92" height="9" rx="4.5" fill="#10164F" fill-opacity=".2"/>
-              <rect x="72" y="386" width="60" height="9" rx="4.5" fill="#10164F" fill-opacity=".12"/>
-              <circle cx="76" cy="248" r="8" fill="#141B7A"/>
-              <circle cx="98" cy="248" r="8" fill="#5090C0"/>
-              <circle cx="120" cy="248" r="8" fill="#D9C8B4"/>
+              <g class="a-fan" style="--r:-17deg; --d:0.2">
+                <rect x="224" y="150" width="76" height="280" rx="14" fill="#5090C0"/>
+                <rect x="236" y="354" width="52" height="8" rx="4" fill="#FFFFFF" fill-opacity=".75"/>
+                <circle cx="262" cy="404" r="7" fill="#FFFFFF"/>
+              </g>
+              <g class="a-fan" style="--r:0deg; --d:0.3">
+                <rect x="224" y="150" width="76" height="280" rx="14" fill="#2347C6"/>
+                <rect x="236" y="354" width="52" height="8" rx="4" fill="#FFFFFF" fill-opacity=".75"/>
+                <circle cx="262" cy="404" r="7" fill="#FFFFFF"/>
+              </g>
+              <g class="a-fan" style="--r:17deg; --d:0.4">
+                <rect x="224" y="150" width="76" height="280" rx="14" fill="#141B7A"/>
+                <rect x="236" y="354" width="52" height="8" rx="4" fill="#FFFFFF" fill-opacity=".75"/>
+                <circle cx="262" cy="404" r="7" fill="#FFFFFF"/>
+              </g>
+              <g class="a-rise" style="--d:.45">
+                <rect x="48" y="222" width="172" height="196" rx="20" fill="#F5EFE7" stroke="#10164F" stroke-opacity=".14" stroke-width="1.5"/>
+                <text x="70" y="348" font-family="Urbanist, sans-serif" font-size="104" font-weight="800" letter-spacing="-4" fill="#10164F">Aa</text>
+                <rect x="72" y="370" width="92" height="9" rx="4.5" fill="#10164F" fill-opacity=".2"/>
+                <rect x="72" y="386" width="60" height="9" rx="4.5" fill="#10164F" fill-opacity=".12"/>
+                <circle cx="76" cy="248" r="8" fill="#141B7A"/>
+                <circle cx="98" cy="248" r="8" fill="#5090C0"/>
+                <circle cx="120" cy="248" r="8" fill="#D9C8B4"/>
+              </g>
             </g>
           </svg>
         </div>
         <div class="svc-copy">
-          <p class="kicker">Kurumsal kimlik ve tasarım</p>
-          <h2 class="h2" id="tasarim-baslik">Markanız nasıl hatırlanıyor?</h2>
-          <p class="lead">Renkten tipografiye, logodan kampanya görsellerine kadar markanıza akılda kalan ve her yerde aynı güveni veren bir dil kuruyoruz.</p>
-          <ul class="feature-list">
+          <p class="kicker" data-rise>Kurumsal kimlik ve tasarım</p>
+          <h2 class="h2" id="tasarim-baslik" data-split>Markanız nasıl hatırlanıyor?</h2>
+          <p class="lead" data-rise>Renkten tipografiye, logodan kampanya görsellerine kadar markanıza akılda kalan ve her yerde aynı güveni veren bir dil kuruyoruz.</p>
+          <ul class="feature-list" data-stagger>
             <li><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#ic-check"/></svg>Logo ve kurumsal kimlik</li>
             <li><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#ic-check"/></svg>Renk ve tipografi sistemi</li>
             <li><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#ic-check"/></svg>Sosyal medya ve reklam tasarımları</li>
             <li><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#ic-check"/></svg>Kreatif kampanya tasarımı</li>
           </ul>
-          <a class="btn" href="iletisim.html?hizmet=kimlik#planlayici">Kimlik tasarımı için teklif al</a>
+          <a class="btn" href="iletisim.html?hizmet=kimlik#planlayici" data-rise>Kimlik tasarımı için teklif al</a>
         </div>
       </div>
     </section>
-
-    <!-- 5. Web -->
     <section class="svc-detail" id="web" aria-labelledby="web-baslik">
       <div class="wrap svc-detail-grid">
-        <div class="svc-art">
-          <svg viewBox="0 0 400 480" role="img" aria-labelledby="art5">
-            <title id="art5">Masaüstü ve telefonda aynı web sitesi</title>
-            <defs>
-              <clipPath id="kemer5"><path d="M0 480V200A200 200 0 0 1 400 200V480Z"/></clipPath>
-            </defs>
-            <g clip-path="url(#kemer5)">
+        <div class="svc-art" data-anim data-arch>
+          <svg class="art" viewBox="0 0 400 480" role="img" aria-label="Masaüstü ve telefonda aynı web sitesi">
+            <defs><clipPath id="k-h4"><path d="M0 480V200A200 200 0 0 1 400 200V480Z"/></clipPath></defs>
+            <g clip-path="url(#k-h4)">
               <rect width="400" height="480" fill="#1C2590"/>
               <path d="M30 480V212A170 170 0 0 1 370 212V480" fill="none" stroke="#D9C8B4" stroke-opacity=".28" stroke-width="1.5"/>
-              <rect x="40" y="150" width="300" height="236" rx="16" fill="#F6F2EB"/>
-              <path d="M40 166a16 16 0 0 1 16-16h268a16 16 0 0 1 16 16v14H40z" fill="#EADFD1"/>
-              <circle cx="60" cy="165" r="4.5" fill="#10164F" fill-opacity=".35"/>
-              <circle cx="74" cy="165" r="4.5" fill="#10164F" fill-opacity=".35"/>
-              <circle cx="88" cy="165" r="4.5" fill="#10164F" fill-opacity=".35"/>
-              <rect x="108" y="158" width="150" height="14" rx="7" fill="#FFFFFF"/>
-              <rect x="56" y="194" width="268" height="92" rx="10" fill="#141B7A"/>
-              <rect x="72" y="214" width="116" height="12" rx="6" fill="#F6F2EB"/>
-              <rect x="72" y="234" width="84" height="9" rx="4.5" fill="#F6F2EB" fill-opacity=".55"/>
-              <rect x="72" y="256" width="58" height="16" rx="8" fill="#D9C8B4"/>
-              <path d="M240 286v-30a30 30 0 0 1 60 0v30z" fill="#5090C0"/>
-              <rect x="56" y="298" width="82" height="72" rx="8" fill="#FFFFFF"/>
-              <rect x="149" y="298" width="82" height="72" rx="8" fill="#FFFFFF"/>
-              <rect x="242" y="298" width="82" height="72" rx="8" fill="#FFFFFF"/>
-              <rect x="66" y="308" width="18" height="18" rx="5" fill="#D9C8B4"/>
-              <rect x="159" y="308" width="18" height="18" rx="5" fill="#5090C0"/>
-              <rect x="252" y="308" width="18" height="18" rx="5" fill="#141B7A"/>
-              <rect x="66" y="336" width="56" height="7" rx="3.5" fill="#10164F" fill-opacity=".3"/>
-              <rect x="159" y="336" width="56" height="7" rx="3.5" fill="#10164F" fill-opacity=".3"/>
-              <rect x="252" y="336" width="56" height="7" rx="3.5" fill="#10164F" fill-opacity=".3"/>
-              <rect x="66" y="350" width="38" height="7" rx="3.5" fill="#10164F" fill-opacity=".15"/>
-              <rect x="159" y="350" width="38" height="7" rx="3.5" fill="#10164F" fill-opacity=".15"/>
-              <rect x="252" y="350" width="38" height="7" rx="3.5" fill="#10164F" fill-opacity=".15"/>
-              <rect x="282" y="258" width="94" height="184" rx="18" fill="#0D1259" stroke="#F6F2EB" stroke-width="3"/>
-              <rect x="315" y="268" width="28" height="6" rx="3" fill="#F6F2EB" fill-opacity=".4"/>
-              <rect x="293" y="284" width="72" height="48" rx="8" fill="#D9C8B4"/>
-              <path d="M314 332v-12a15 15 0 0 1 30 0v12z" fill="#141B7A"/>
-              <rect x="293" y="342" width="56" height="7" rx="3.5" fill="#F6F2EB" fill-opacity=".8"/>
-              <rect x="293" y="356" width="40" height="7" rx="3.5" fill="#F6F2EB" fill-opacity=".45"/>
-              <rect x="293" y="376" width="72" height="18" rx="9" fill="#2347C6"/>
+              <g class="a-rise">
+                <rect x="40" y="150" width="300" height="236" rx="16" fill="#F6F2EB"/>
+                <path d="M40 166a16 16 0 0 1 16-16h268a16 16 0 0 1 16 16v14H40z" fill="#EADFD1"/>
+                <circle cx="60" cy="165" r="4.5" fill="#10164F" fill-opacity=".35"/>
+                <circle cx="74" cy="165" r="4.5" fill="#10164F" fill-opacity=".35"/>
+                <circle cx="88" cy="165" r="4.5" fill="#10164F" fill-opacity=".35"/>
+                <rect x="108" y="158" width="150" height="14" rx="7" fill="#FFFFFF"/>
+                <g class="a-wipe" style="--d:.3">
+                  <rect x="56" y="194" width="268" height="92" rx="10" fill="#141B7A"/>
+                  <rect x="72" y="214" width="116" height="12" rx="6" fill="#F6F2EB"/>
+                  <rect x="72" y="234" width="84" height="9" rx="4.5" fill="#F6F2EB" fill-opacity=".55"/>
+                  <rect x="72" y="256" width="58" height="16" rx="8" fill="#D9C8B4"/>
+                  <path d="M240 286v-30a30 30 0 0 1 60 0v30z" fill="#5090C0"/>
+                </g>
+                <g class="a-pop" style="--d:.5">
+                  <rect x="56" y="298" width="82" height="72" rx="8" fill="#FFFFFF"/>
+                  <rect x="66" y="308" width="18" height="18" rx="5" fill="#D9C8B4"/>
+                  <rect x="66" y="336" width="56" height="7" rx="3.5" fill="#10164F" fill-opacity=".3"/>
+                  <rect x="66" y="350" width="38" height="7" rx="3.5" fill="#10164F" fill-opacity=".15"/>
+                </g>
+                <g class="a-pop" style="--d:.6">
+                  <rect x="149" y="298" width="82" height="72" rx="8" fill="#FFFFFF"/>
+                  <rect x="159" y="308" width="18" height="18" rx="5" fill="#5090C0"/>
+                  <rect x="159" y="336" width="56" height="7" rx="3.5" fill="#10164F" fill-opacity=".3"/>
+                  <rect x="159" y="350" width="38" height="7" rx="3.5" fill="#10164F" fill-opacity=".15"/>
+                </g>
+                <g class="a-pop" style="--d:.7">
+                  <rect x="242" y="298" width="82" height="72" rx="8" fill="#FFFFFF"/>
+                  <rect x="252" y="308" width="18" height="18" rx="5" fill="#141B7A"/>
+                  <rect x="252" y="336" width="56" height="7" rx="3.5" fill="#10164F" fill-opacity=".3"/>
+                  <rect x="252" y="350" width="38" height="7" rx="3.5" fill="#10164F" fill-opacity=".15"/>
+                </g>
+              </g>
+              <g class="a-rise" style="--d:.6">
+                <rect x="282" y="258" width="94" height="184" rx="18" fill="#0D1259" stroke="#F6F2EB" stroke-width="3"/>
+                <rect x="315" y="268" width="28" height="6" rx="3" fill="#F6F2EB" fill-opacity=".4"/>
+                <rect x="293" y="284" width="72" height="48" rx="8" fill="#D9C8B4"/>
+                <path d="M314 332v-12a15 15 0 0 1 30 0v12z" fill="#141B7A"/>
+                <rect x="293" y="342" width="56" height="7" rx="3.5" fill="#F6F2EB" fill-opacity=".8"/>
+                <rect x="293" y="356" width="40" height="7" rx="3.5" fill="#F6F2EB" fill-opacity=".45"/>
+                <rect x="293" y="376" width="72" height="18" rx="9" fill="#2347C6"/>
+              </g>
             </g>
           </svg>
         </div>
         <div class="svc-copy">
-          <p class="kicker">Web tasarım</p>
-          <h2 class="h2" id="web-baslik">Web sitesi yalnızca güzel görünmemeli, markanız için çalışmalı.</h2>
-          <p class="lead">Reklamdan ve sosyal medyadan gelen ziyaretçiyi güvenle karşılayan; hızlı, mobil uyumlu ve kullanıcı odaklı web siteleri tasarlıyoruz.</p>
-          <ul class="feature-list">
+          <p class="kicker" data-rise>Web tasarım</p>
+          <h2 class="h2" id="web-baslik" data-split>Web sitesi yalnızca güzel görünmemeli, markanız için çalışmalı.</h2>
+          <p class="lead" data-rise>Reklamdan ve sosyal medyadan gelen ziyaretçiyi güvenle karşılayan; hızlı, mobil uyumlu ve kullanıcı odaklı web siteleri tasarlıyoruz.</p>
+          <ul class="feature-list" data-stagger>
             <li><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#ic-check"/></svg>Kurumsal web sitesi</li>
             <li><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#ic-check"/></svg>Arayüz ve kullanıcı deneyimi tasarımı</li>
             <li><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#ic-check"/></svg>Mobil uyum ve hız</li>
             <li><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#ic-check"/></svg>E-ticaret çözümleri</li>
           </ul>
-          <a class="btn" href="iletisim.html?hizmet=web#planlayici">Web sitesi için teklif al</a>
+          <a class="btn" href="iletisim.html?hizmet=web#planlayici" data-rise>Web sitesi için teklif al</a>
         </div>
       </div>
     </section>
-
-    <!-- 6. Yazılım -->
     <section class="svc-detail svc-detail--sand svc-detail--flip" id="yazilim" aria-labelledby="yazilim-baslik">
       <div class="wrap svc-detail-grid">
-        <div class="svc-art">
-          <svg viewBox="0 0 400 480" role="img" aria-labelledby="art6">
-            <title id="art6">Birbirine bağlı otomasyon adımları</title>
-            <defs>
-              <clipPath id="kemer6"><path d="M0 480V200A200 200 0 0 1 400 200V480Z"/></clipPath>
-            </defs>
-            <g clip-path="url(#kemer6)">
+        <div class="svc-art" data-anim data-arch>
+          <svg class="art" viewBox="0 0 400 480" role="img" aria-label="Birbirine bağlı otomasyon adımları">
+            <defs><clipPath id="k-h5"><path d="M0 480V200A200 200 0 0 1 400 200V480Z"/></clipPath></defs>
+            <g clip-path="url(#k-h5)">
               <rect width="400" height="480" fill="#0D1259"/>
               <path d="M30 480V212A170 170 0 0 1 370 212V480" fill="none" stroke="#D9C8B4" stroke-opacity=".28" stroke-width="1.5"/>
               <g fill="none" stroke="#D9C8B4" stroke-width="3" stroke-linecap="round">
+                <path class="a-draw" style="--d:.35" pathLength="1" d="M110 186C110 214 160 210 168 236"/>
+                <path class="a-draw" style="--d:.45" pathLength="1" d="M292 192C292 214 240 210 232 236"/>
+                <path class="a-draw" style="--d:.55" pathLength="1" d="M178 300C170 324 112 322 112 350"/>
+                <path class="a-draw" style="--d:.65" pathLength="1" d="M222 300C230 324 290 326 290 356"/>
+              </g>
+              <g fill="none" stroke="#FFF3DE" stroke-width="3" stroke-linecap="round" class="a-flow">
                 <path d="M110 186C110 214 160 210 168 236"/>
                 <path d="M292 192C292 214 240 210 232 236"/>
                 <path d="M178 300C170 324 112 322 112 350"/>
                 <path d="M222 300C230 324 290 326 290 356"/>
               </g>
-              <circle cx="110" cy="186" r="5" fill="#D9C8B4"/>
-              <circle cx="292" cy="192" r="5" fill="#D9C8B4"/>
-              <circle cx="112" cy="350" r="5" fill="#D9C8B4"/>
-              <circle cx="290" cy="356" r="5" fill="#D9C8B4"/>
-              <rect x="58" y="130" width="104" height="56" rx="16" fill="#1C2590" stroke="#D9C8B4" stroke-opacity=".5" stroke-width="1.5"/>
-              <circle cx="82" cy="158" r="9" fill="#5090C0"/>
-              <rect x="100" y="150" width="48" height="7" rx="3.5" fill="#F6F2EB" fill-opacity=".85"/>
-              <rect x="100" y="162" width="32" height="7" rx="3.5" fill="#F6F2EB" fill-opacity=".4"/>
-              <rect x="240" y="136" width="104" height="56" rx="16" fill="#1C2590" stroke="#D9C8B4" stroke-opacity=".5" stroke-width="1.5"/>
-              <circle cx="264" cy="164" r="9" fill="#D9C8B4"/>
-              <rect x="282" y="156" width="48" height="7" rx="3.5" fill="#F6F2EB" fill-opacity=".85"/>
-              <rect x="282" y="168" width="32" height="7" rx="3.5" fill="#F6F2EB" fill-opacity=".4"/>
-              <rect x="130" y="236" width="140" height="64" rx="18" fill="#F6F2EB"/>
-              <text x="200" y="279" text-anchor="middle" font-family="Urbanist, sans-serif" font-size="30" font-weight="800" fill="#141B7A">&lt;/&gt;</text>
-              <rect x="56" y="350" width="112" height="60" rx="16" fill="#1C2590" stroke="#D9C8B4" stroke-opacity=".5" stroke-width="1.5"/>
-              <rect x="70" y="368" width="44" height="24" rx="12" fill="#5090C0"/>
-              <circle cx="102" cy="380" r="9" fill="#F6F2EB"/>
-              <rect x="124" y="376" width="30" height="8" rx="4" fill="#F6F2EB" fill-opacity=".5"/>
-              <rect x="234" y="356" width="112" height="60" rx="16" fill="#D9C8B4"/>
-              <circle cx="258" cy="386" r="12" fill="#141B7A"/>
-              <path d="M252.5 386.5l4 4 7.5-8.5" fill="none" stroke="#D9C8B4" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-              <rect x="278" y="378" width="52" height="8" rx="4" fill="#141B7A" fill-opacity=".6"/>
-              <rect x="278" y="390" width="36" height="7" rx="3.5" fill="#141B7A" fill-opacity=".3"/>
+              <g class="a-pop" style="--d:.1">
+                <rect x="58" y="130" width="104" height="56" rx="16" fill="#1C2590" stroke="#D9C8B4" stroke-opacity=".5" stroke-width="1.5"/>
+                <circle cx="82" cy="158" r="9" fill="#5090C0"/>
+                <rect x="100" y="150" width="48" height="7" rx="3.5" fill="#F6F2EB" fill-opacity=".85"/>
+                <rect x="100" y="162" width="32" height="7" rx="3.5" fill="#F6F2EB" fill-opacity=".4"/>
+              </g>
+              <g class="a-pop" style="--d:.2">
+                <rect x="240" y="136" width="104" height="56" rx="16" fill="#1C2590" stroke="#D9C8B4" stroke-opacity=".5" stroke-width="1.5"/>
+                <circle cx="264" cy="164" r="9" fill="#D9C8B4"/>
+                <rect x="282" y="156" width="48" height="7" rx="3.5" fill="#F6F2EB" fill-opacity=".85"/>
+                <rect x="282" y="168" width="32" height="7" rx="3.5" fill="#F6F2EB" fill-opacity=".4"/>
+              </g>
+              <g class="a-pop" style="--d:.3">
+                <rect x="130" y="236" width="140" height="64" rx="18" fill="#F6F2EB"/>
+                <text x="200" y="279" text-anchor="middle" font-family="Urbanist, sans-serif" font-size="30" font-weight="800" fill="#141B7A">&lt;/&gt;</text>
+              </g>
+              <g class="a-pop" style="--d:.75">
+                <rect x="56" y="350" width="112" height="60" rx="16" fill="#1C2590" stroke="#D9C8B4" stroke-opacity=".5" stroke-width="1.5"/>
+                <rect x="70" y="368" width="44" height="24" rx="12" fill="#5090C0"/>
+                <circle class="a-knob" cx="102" cy="380" r="9" fill="#F6F2EB"/>
+                <rect x="124" y="376" width="30" height="8" rx="4" fill="#F6F2EB" fill-opacity=".5"/>
+              </g>
+              <g class="a-pop" style="--d:.85">
+                <rect x="234" y="356" width="112" height="60" rx="16" fill="#D9C8B4"/>
+                <circle cx="258" cy="386" r="12" fill="#141B7A"/>
+                <path d="M252.5 386.5l4 4 7.5-8.5" fill="none" stroke="#D9C8B4" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+                <rect x="278" y="378" width="52" height="8" rx="4" fill="#141B7A" fill-opacity=".6"/>
+                <rect x="278" y="390" width="36" height="7" rx="3.5" fill="#141B7A" fill-opacity=".3"/>
+              </g>
             </g>
           </svg>
         </div>
         <div class="svc-copy">
-          <p class="kicker">Yazılım ve otomasyon</p>
-          <h2 class="h2" id="yazilim-baslik">Dijitalde sadece görünmeyin, çalışın.</h2>
-          <p class="lead">Siz işinize odaklanırken süreçlerinizi yöneten sistemler kuruyoruz. İhtiyacınıza göre şekillenen özel yazılımlarla operasyon yükünüzü hafifletiyoruz.</p>
-          <ul class="feature-list">
+          <p class="kicker" data-rise>Yazılım ve otomasyon</p>
+          <h2 class="h2" id="yazilim-baslik" data-split>Dijitalde sadece görünmeyin, çalışın.</h2>
+          <p class="lead" data-rise>Siz işinize odaklanırken süreçlerinizi yöneten sistemler kuruyoruz. İhtiyacınıza göre şekillenen özel yazılımlarla operasyon yükünüzü hafifletiyoruz.</p>
+          <ul class="feature-list" data-stagger>
             <li><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#ic-check"/></svg>Özel yazılım geliştirme</li>
             <li><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#ic-check"/></svg>Mobil uygulama geliştirme</li>
             <li><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#ic-check"/></svg>Süreç otomasyonu</li>
             <li><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#ic-check"/></svg>Yönetim panelleri ve entegrasyonlar</li>
           </ul>
-          <a class="btn" href="iletisim.html?hizmet=yazilim#planlayici">Yazılım için teklif al</a>
+          <a class="btn" href="iletisim.html?hizmet=yazilim#planlayici" data-rise>Yazılım için teklif al</a>
         </div>
       </div>
     </section>
 
-    <!-- Çalışma modeli -->
     <section class="section section--white" id="calisma-modeli" aria-labelledby="model-baslik">
       <div class="wrap">
         <header class="section-head">
-          <h2 class="h2" id="model-baslik">İhtiyacınıza uygun çözüm.</h2>
-          <p class="lead">İster tek bir alanda destek alın, ister tüm dijital işlerinizi tek ekibe bırakın.</p>
+          <h2 class="h2" id="model-baslik" data-split>İhtiyacınıza uygun çözüm.</h2>
+          <p class="lead" data-rise>İster tek bir alanda destek alın, ister tüm dijital işlerinizi tek ekibe bırakın.</p>
         </header>
-        <div class="models">
+        <div class="models" data-stagger>
           <article class="model">
             <h3>Tek hizmet</h3>
             <p>Sadece prodüksiyon, reklam yönetimi ya da web sitesi gibi tek bir alanda, net bir kapsamla çalışırız.</p>
@@ -451,10 +492,10 @@
     <div class="wrap">
       <div class="footer-cta">
         <div>
-          <h2 class="h2">Her fikrin bir PEY’i var.</h2>
-          <p>Fikrinizi anlatın, birlikte büyütelim.</p>
+          <h2 class="h2 footer-title" data-wave>Her fikrin bir PEY’i var.</h2>
+          <p data-rise>Fikrinizi anlatın, birlikte büyütelim.</p>
         </div>
-        <div class="footer-cta-actions">
+        <div class="footer-cta-actions" data-rise>
           <a class="btn btn--sand" href="https://ig.me/m/peymedya" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#ic-instagram"/></svg>Instagram’dan yaz</a>
           <a class="btn btn--light" href="mailto:iletisim@peymedya.com"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#ic-mail"/></svg>E-posta gönder</a>
         </div>
