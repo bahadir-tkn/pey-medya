@@ -20,32 +20,27 @@
   <link rel="apple-touch-icon" href="assets/favicon.png">
   <link rel="preload" href="assets/fonts/urbanist-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/urbanist-latin-ext.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="modulepreload" href="assets/js/fx.js?v=6">
-  <link rel="stylesheet" href="styles.css?v=7">
+  <link rel="modulepreload" href="assets/js/fx/fx.js?v=8">
+  <link rel="stylesheet" href="styles.css?v=8">
   <script>
     (function () {
       var d = document.documentElement;
       d.classList.add('js');
-      if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-      d.classList.add('fx-pin');
       try {
-        if (!sessionStorage.getItem('pey-seen')) d.classList.add('has-preloader');
-        else if (sessionStorage.getItem('pey-cover')) d.classList.add('is-covered');
+        if (sessionStorage.getItem('pey-cover')) {
+          sessionStorage.removeItem('pey-cover');
+          if (!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) d.classList.add('is-covered');
+        }
       } catch (e) {}
     })();
   </script>
-  <script src="assets/js/main.js?v=6" defer></script>
-  <script type="module" src="assets/js/fx.js?v=6"></script>
+  <script src="assets/js/main.js?v=8" defer></script>
+  <script type="module" src="assets/js/fx/fx.js?v=8"></script>
 </head>
 <body>
   <div class="curtain" data-curtain aria-hidden="true">
     <div class="curtain-sweep"></div>
     <div class="curtain-veil"></div>
-    <div class="curtain-brand">
-      <svg class="curtain-mark" viewBox="0 0 120 150"><path pathLength="1" d="M8 148V62A52 52 0 0 1 112 62V148"/></svg>
-      <img class="curtain-logo" src="assets/pey-logo.png" width="360" height="184" alt="">
-      <span class="curtain-count"><span data-count>0</span></span>
-    </div>
   </div>
 
   <a class="skip-link" href="#icerik">İçeriğe geç</a>

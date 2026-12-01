@@ -1409,7 +1409,9 @@ html.menu-open { overflow: hidden; }
    3D ve hareket katmanı
    ========================================================================== */
 
-/* ---------- Perde: açılış ve sayfa geçişi ---------- */
+/* ---------- Sayfa geçişi ----------
+   Ayrılırken alttan kemerli panel yükselir (JS). Yeni sayfada kemer açılışı
+   tamamen CSS ile ilk karede başlar; hiçbir yüklemeyi beklemez. */
 @property --r {
   syntax: "<length>";
   inherits: false;
@@ -1421,6 +1423,7 @@ html.menu-open { overflow: hidden; }
   z-index: 200;
   pointer-events: none;
 }
+.curtain.is-active { pointer-events: auto; }
 .curtain-veil {
   --r: 0vh;
   position: absolute;
@@ -1430,11 +1433,15 @@ html.menu-open { overflow: hidden; }
   mask: radial-gradient(ellipse calc(var(--r) * .62) var(--r) at 50% 100%, transparent 98.6%, #000 100%);
   visibility: hidden;
 }
-.has-preloader .curtain,
-.is-covered .curtain,
-.curtain.is-active { pointer-events: auto; }
-.has-preloader .curtain-veil,
-.is-covered .curtain-veil { visibility: visible; }
+.is-covered .curtain-veil {
+  visibility: visible;
+  animation: veil-open .85s cubic-bezier(.7, 0, .2, 1) .04s forwards;
+}
+@keyframes veil-open {
+  0% { --r: 0vh; opacity: 1; }
+  90% { --r: 185vh; opacity: 1; }
+  100% { --r: 185vh; opacity: 0; visibility: hidden; }
+}
 .curtain-sweep {
   position: absolute;
   left: -20%;
@@ -1448,63 +1455,6 @@ html.menu-open { overflow: hidden; }
   visibility: hidden;
 }
 .curtain.is-active .curtain-sweep { visibility: visible; }
-.curtain-brand {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  align-content: center;
-  gap: 0;
-  opacity: 0;
-  visibility: hidden;
-}
-.has-preloader .curtain-brand { opacity: 1; visibility: visible; }
-.curtain-mark {
-  grid-area: 1 / 1;
-  width: 132px;
-  height: 165px;
-  overflow: visible;
-}
-.curtain-mark path {
-  fill: none;
-  stroke: var(--sand);
-  stroke-width: 1.6;
-  stroke-linecap: round;
-  stroke-dasharray: 1;
-  stroke-dashoffset: 1;
-  animation: draw 1.8s var(--ease) .15s forwards;
-}
-.curtain-logo {
-  grid-area: 1 / 1;
-  width: 86px;
-  height: auto;
-  margin-top: 34px;
-  animation: fade-in .9s ease .45s both;
-}
-.curtain-count {
-  margin-top: 22px;
-  font-size: .9rem;
-  font-weight: 700;
-  letter-spacing: .06em;
-  color: var(--sand);
-  font-variant-numeric: tabular-nums;
-}
-.curtain-count::after { content: "%"; margin-left: 2px; opacity: .6; }
-/* Yedek: efekt paketi yüklenmezse perde kendiliğinden açılır */
-html:not(.curtain-js).has-preloader .curtain-veil,
-html:not(.curtain-js).is-covered .curtain-veil {
-  animation: veil-auto 1.1s 2.6s cubic-bezier(.7, 0, .2, 1) forwards;
-}
-html:not(.curtain-js).has-preloader .curtain-brand { animation: veil-fade .4s 2.5s forwards; }
-html:not(.curtain-js).has-preloader .curtain,
-html:not(.curtain-js).is-covered .curtain { animation: curtain-release 0s 3.7s forwards; }
-@keyframes veil-auto {
-  0% { --r: 0vh; opacity: 1; }
-  85% { --r: 185vh; opacity: 1; }
-  100% { --r: 185vh; opacity: 0; visibility: hidden; }
-}
-@keyframes veil-fade { to { opacity: 0; visibility: hidden; } }
-@keyframes curtain-release { to { pointer-events: none; } }
 
 /* ---------- 3D giriş sahnesi ---------- */
 .hero3d {
@@ -1517,11 +1467,6 @@ html:not(.curtain-js).is-covered .curtain { animation: curtain-release 0s 3.7s f
   height: 100svh;
   min-height: 540px;
   overflow: hidden;
-}
-.fx-pin.fx-ready .hero3d[data-hero3d="studio"]:not(.is-static) { height: 330svh; }
-.fx-pin.fx-ready .hero3d[data-hero3d="studio"]:not(.is-static) .hero3d-stage {
-  position: sticky;
-  top: 0;
 }
 .hero3d-canvas {
   position: absolute;
@@ -1592,13 +1537,6 @@ html:not(.curtain-js).is-covered .curtain { animation: curtain-release 0s 3.7s f
   gap: 10px;
 }
 .beat-actions .btn { flex: 1 1 0; padding-inline: 16px; }
-.beat-steps span {
-  display: block;
-  opacity: .3;
-  transition: opacity .5s ease, color .5s ease;
-}
-.beat-steps span.is-on { opacity: 1; }
-.beat-steps span:last-child.is-on { color: var(--sand); }
 .split-line { padding-bottom: .06em; margin-bottom: -.06em; }
 @media (max-width: 959px) {
   .beat-text { max-width: 30rem; }
@@ -1616,6 +1554,22 @@ html:not(.curtain-js).is-covered .curtain { animation: curtain-release 0s 3.7s f
   }
   .beat-actions { margin-top: 12px; }
   .beat-actions .btn { flex: none; padding-inline: 26px; }
+}
+
+/* Giriş metni ilk karede, JS beklemeden belirir (yalnızca 'backwards': sonra GSAP'a karışmaz) */
+@media (prefers-reduced-motion: no-preference) {
+  .hero3d .beat-text > *,
+  .hero3d .beat-actions > *,
+  .hero3d .channels > * { animation: hero-in .8s var(--ease) backwards; }
+  .hero3d .beat-text > :nth-child(2) { animation-delay: .08s; }
+  .hero3d .beat-text > :nth-child(3) { animation-delay: .16s; }
+  .hero3d .beat-actions > :nth-child(1),
+  .hero3d .channels > :nth-child(1) { animation-delay: .22s; }
+  .hero3d .beat-actions > :nth-child(2),
+  .hero3d .channels > :nth-child(2) { animation-delay: .28s; }
+}
+@keyframes hero-in {
+  from { opacity: 0; transform: translateY(18px); }
 }
 
 /* 3D nesnelere bağlı etiketler (konumları her karede JS ile güncellenir) */
@@ -1665,7 +1619,8 @@ html:not(.curtain-js).is-covered .curtain { animation: curtain-release 0s 3.7s f
   transition: max-width .55s var(--ease), padding .55s var(--ease);
 }
 .tag--step.is-active span { max-width: 190px; padding: 0 10px 0 8px; }
-.hero3d[data-beat="1"] .tag--step { opacity: 1; }
+.hero3d.is-ready .tag--step { opacity: 1; }
+.tag--step.is-done b { background: var(--sand-light); }
 .tag--orb {
   padding: 6px 12px;
   border-radius: 999px;
@@ -1681,88 +1636,8 @@ html:not(.curtain-js).is-covered .curtain { animation: curtain-release 0s 3.7s f
   pointer-events: none;
   transition: opacity .45s ease, background-color .2s, color .2s;
 }
-.hero3d[data-beat="2"] .tag--orb,
 .hero3d--page.is-ready .tag--orb { opacity: 1; pointer-events: auto; }
 .tag--orb.is-hot { background: var(--sand); color: var(--ink); }
-
-/* Kaydırma rayı */
-.hero3d-rail {
-  position: absolute;
-  right: max(10px, calc((100vw - var(--maxw)) / 2 - 28px));
-  top: 50%;
-  display: none;
-  gap: 22px;
-  justify-items: center;
-  translate: 0 -50%;
-}
-.fx-pin.fx-ready .hero3d.has-3d .hero3d-rail { display: grid; }
-.rail-track {
-  position: absolute;
-  top: 4px;
-  bottom: 4px;
-  left: 50%;
-  width: 2px;
-  margin-left: -1px;
-  border-radius: 2px;
-  background: rgba(246, 242, 235, .2);
-}
-.rail-fill {
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  background: var(--sand);
-  transform: scaleY(0);
-  transform-origin: top;
-}
-.hero3d-rail button {
-  position: relative;
-  width: 12px;
-  height: 12px;
-  padding: 0;
-  border: 2px solid rgba(246, 242, 235, .55);
-  border-radius: 50%;
-  background: var(--royal);
-  pointer-events: auto;
-  transition: background-color .3s, border-color .3s;
-}
-.hero3d-rail button.is-on { background: var(--sand); border-color: var(--sand); }
-
-.scroll-cue {
-  position: absolute;
-  left: 50%;
-  bottom: calc(20px + env(safe-area-inset-bottom));
-  display: none;
-  align-items: center;
-  gap: 10px;
-  translate: -50% 0;
-  color: var(--on-royal-2);
-  font-size: .8rem;
-  font-weight: 700;
-  letter-spacing: .04em;
-  transition: opacity .4s;
-}
-.scroll-cue i {
-  position: relative;
-  width: 1.5px;
-  height: 34px;
-  overflow: hidden;
-  background: rgba(246, 242, 235, .2);
-}
-.scroll-cue i::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: var(--sand);
-  animation: cue 1.8s var(--ease) infinite;
-}
-@keyframes cue {
-  0% { transform: translateY(-100%); }
-  60%, 100% { transform: translateY(100%); }
-}
-@media (min-width: 960px) {
-  .fx-pin.fx-ready .hero3d.has-3d .scroll-cue { display: flex; }
-  .hero3d:not([data-beat="0"]) .scroll-cue { opacity: 0; }
-}
 
 .drag-hint {
   position: absolute;
@@ -1790,8 +1665,7 @@ html:not(.curtain-js).is-covered .curtain { animation: curtain-release 0s 3.7s f
 .hero3d-fallback { display: none; }
 .hero3d.is-static .hero3d-stage { height: auto; min-height: 100svh; }
 .hero3d.is-static .hero3d-copy { position: relative; }
-.hero3d.is-static .beat:not([data-beat="0"]) { display: none; }
-.hero3d.is-static .beat[data-beat="0"] { opacity: 1; visibility: visible; justify-content: flex-start; }
+.hero3d.is-static .beat { justify-content: flex-start; }
 .hero3d.is-static .hero3d-fallback {
   display: block;
   width: min(100% - 2 * var(--gutter), 520px);

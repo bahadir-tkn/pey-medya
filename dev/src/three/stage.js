@@ -40,11 +40,12 @@ const FinishShader = {
   `,
 };
 
-// Kalite kademeleri: telefon "mid" ile başlar, yavaşsa kendiliğinden düşer
+// Kalite kademeleri. Telefon "mid" ile başlar: düşük çözünürlük, ışık parlaması ve cam kırılması
+// yok, saniyede 30 kare. Yine de yavaşsa "low" kademesine kendiliğinden düşer.
 export const TIERS = [
-  { name: 'high', dpr: 2, shadow: 2048, bloom: true, glass: true, particles: 1, transmission: 1 },
-  { name: 'mid', dpr: 1.6, shadow: 1024, bloom: true, glass: true, particles: 0.7, transmission: 0.5 },
-  { name: 'low', dpr: 1, shadow: 0, bloom: false, glass: false, particles: 0.4, transmission: 0.5 },
+  { name: 'high', dpr: 2, shadow: 2048, bloom: true, glass: true, particles: 1, transmission: 1, fps: 60 },
+  { name: 'mid', dpr: 1.25, shadow: 1024, bloom: false, glass: false, particles: 0.45, transmission: 0.5, fps: 30 },
+  { name: 'low', dpr: 1, shadow: 0, bloom: false, glass: false, particles: 0.25, transmission: 0.5, fps: 30 },
 ];
 
 export function webglAvailable() {
@@ -82,14 +83,17 @@ export class Stage {
     this.raycaster = new Raycaster();
     this.coarse = window.matchMedia('(pointer: coarse)').matches;
     this.labels = [];
+    this.labelsDirty = true;
     this._v = new Vector3();
+    this.lastRender = 0;
+    this.scrollIdleAt = 0;
 
     const renderer = new WebGLRenderer({
       canvas,
       antialias: true,
       alpha: false,
       stencil: false,
-      powerPreference: 'high-performance',
+      powerPreference: this.coarse ? 'default' : 'high-performance',
     });
     renderer.outputColorSpace = SRGBColorSpace;
     renderer.toneMapping = NeutralToneMapping;
@@ -106,13 +110,8 @@ export class Stage {
     this.scene.environmentIntensity = 0.5;
     pmrem.dispose();
 
-    this.composer = new EffectComposer(renderer);
-    this.composer.addPass(new RenderPass(this.scene, this.camera));
-    this.bloom = new UnrealBloomPass(new Vector2(256, 256), 0.38, 0.5, 0.94);
-    this.composer.addPass(this.bloom);
-    this.composer.addPass(new OutputPass());
-    this.finish = new ShaderPass(FinishShader);
-    this.composer.addPass(this.finish);
+    // Işık parlaması ve gren yalnızca güçlü cihazlarda; telefonda bellek ayrılmaz
+    this.composer = null;
 
     this.timer = new Timer();
     this.tick = this.tick.bind(this);
@@ -139,11 +138,28 @@ export class Stage {
     };
     window.addEventListener('pointermove', this.onPointerMove, { passive: true });
 
+    // Telefonda kaydırma sürerken çizimi duraklat: kaydırma akıcı kalır, telefon ısınmaz
+    this.onScroll = () => { this.scrollIdleAt = performance.now() + 180; };
+    if (this.coarse) window.addEventListener('scroll', this.onScroll, { passive: true });
+
     this.applyTier(this.tierIndex, true);
     this.resize();
   }
 
   get tier() { return TIERS[this.tierIndex]; }
+
+  ensureComposer() {
+    if (this.composer) return;
+    this.composer = new EffectComposer(this.renderer);
+    this.composer.addPass(new RenderPass(this.scene, this.camera));
+    this.bloom = new UnrealBloomPass(new Vector2(256, 256), 0.38, 0.5, 0.94);
+    this.composer.addPass(this.bloom);
+    this.composer.addPass(new OutputPass());
+    this.finish = new ShaderPass(FinishShader);
+    this.composer.addPass(this.finish);
+  }
+
+  invalidateLabels() { this.labelsDirty = true; }
 
   onFrame(fn) { this.updaters.push(fn); }
   onTier(fn) { this.tierListeners.push(fn); }
@@ -185,8 +201,11 @@ export class Stage {
     const dpr = Math.min(window.devicePixelRatio || 1, this.tier.dpr);
     this.renderer.setPixelRatio(dpr);
     this.renderer.setSize(W, H, false);
-    this.composer.setPixelRatio(dpr);
-    this.composer.setSize(W, H);
+    if (this.composer) {
+      this.composer.setPixelRatio(dpr);
+      this.composer.setSize(W, H);
+    }
+    this.labelsDirty = true;
     this.applyFraming();
     if (this.onResize) this.onResize(W, H);
     if (!this.running) this.renderOnce();
@@ -195,8 +214,8 @@ export class Stage {
   applyTier(index, initial = false) {
     this.tierIndex = Math.max(0, Math.min(TIERS.length - 1, index));
     const t = this.tier;
-    this.bloom.enabled = t.bloom;
-    this.usePost = t.bloom;
+    if (t.bloom) this.ensureComposer();
+    this.usePost = t.bloom && !!this.composer;
     this.renderer.shadowMap.enabled = t.shadow > 0;
     this.renderer.transmissionResolutionScale = t.transmission;
     if (!initial) {
@@ -235,9 +254,13 @@ export class Stage {
     const W = this.width;
     const H = this.height;
     const m = 8;
-    for (const l of this.labels) {
-      l.w = l.el.offsetWidth;
-      l.h = l.el.offsetHeight;
+    // Boyutlar yalnızca gerektiğinde ölçülür; her karede ölçmek kaydırmayı yavaşlatır
+    if (this.labelsDirty) {
+      for (const l of this.labels) {
+        l.w = l.el.offsetWidth;
+        l.h = l.el.offsetHeight;
+      }
+      this.labelsDirty = false;
     }
     for (const l of this.labels) {
       const v = l.getWorld(this._v);
@@ -279,20 +302,32 @@ export class Stage {
   tick(now) {
     if (!this.running) return;
     this.raf = requestAnimationFrame(this.tick);
+    const t = performance.now();
+    if (this.coarse && t < this.scrollIdleAt) {
+      this.timer.update(now);
+      return;
+    }
+    // Kare sınırı (telefonda 30)
+    if (t - this.lastRender < 1000 / this.tier.fps - 4) return;
+    this.lastRender = t;
     this.timer.update(now);
-    const dt = Math.max(0, Math.min(this.timer.getDelta(), 0.05)) * this.timeScale;
+    const raw = this.timer.getDelta();
+    const dt = Math.max(0, Math.min(raw, 0.05)) * this.timeScale;
     this.time += dt;
     this.pointer.lerp(this.pointerTarget, 1 - Math.pow(0.0015, dt));
     for (const fn of this.updaters) fn(dt, this.time);
     this.render();
     this.updateLabels();
-    this.monitor(dt);
+    this.monitor(raw * (this.tier.fps / 60));
   }
 
   render() {
-    this.finish.uniforms.uTime.value = this.time;
-    if (this.usePost) this.composer.render();
-    else this.renderer.render(this.scene, this.camera);
+    if (this.usePost) {
+      this.finish.uniforms.uTime.value = this.time;
+      this.composer.render();
+      return;
+    }
+    this.renderer.render(this.scene, this.camera);
   }
 
   renderOnce() {
@@ -307,6 +342,7 @@ export class Stage {
     this.io.disconnect();
     document.removeEventListener('visibilitychange', this.onVisibility);
     window.removeEventListener('pointermove', this.onPointerMove);
+    window.removeEventListener('scroll', this.onScroll);
     this.renderer.dispose();
   }
 }
